@@ -314,7 +314,6 @@ export function App({ presenter }: { presenter: boolean }) {
         {stage !== 'decision' && stage !== 'preview' && <button className="quiet" onClick={finish}>{t.finish}</button>}
       </nav>}
       <main className={`screen screen-${stage}`} ref={content}><div className="screen-content" key={`${stage}-${stage === 'quiz' ? questionIndex : ''}`}>{body}</div>{status && <p className="callout" role="status">{status}</p>}</main>
-      <footer className="app-footer"><span>{t.concept}</span><a href="/pitch"><Icon name="document" />{t.pitch}</a></footer>
     </div>
     {presenter && <aside className="presenter-panel" lang="en">
       <h2>Presenter controls</h2>

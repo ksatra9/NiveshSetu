@@ -11,7 +11,7 @@ export type GlossaryTerm = typeof glossaryTerms[number];
 const en = {
   practice: 'Practice', practiceMoney: 'Practice money', fictional: 'Fictional prices', language: 'Language',
   invited: ['What if my first ₹100', 'becomes ₹90?'], inviteNote: 'Try it with practice money. No money leaves your account.',
-  try: 'Try with ₹100', how: 'How this works', pitch: 'Stage 1 pitch', concept: 'Independent hackathon concept',
+  try: 'Try with ₹100', how: 'How this works',
   ten: '10 units to start', startPrice: '{price} per unit', practiceNote: 'Illustration only · ₹100 is a fictional amount.',
   howCopy: 'Ask a question, try a fictional mutual fund example and check what you learned. The ₹100 is practice money and represents no investment minimum.',
   close: 'Close', back: 'Back', finish: 'Finish for now', progress: 'Step {step} of 5',
@@ -69,7 +69,7 @@ type Copy = typeof en;
 const hi: Copy = {
   practice: 'अभ्यास', practiceMoney: 'अभ्यास के पैसे', fictional: 'काल्पनिक कीमतें', language: 'भाषा',
   invited: ['अगर मेरे पहले ₹100', 'घटकर ₹90 हो जाएँ?'], inviteNote: 'अभ्यास के पैसों से आज़माएँ। आपके खाते से पैसे नहीं कटेंगे।',
-  try: '₹100 से आज़माएँ', how: 'यह कैसे काम करता है', pitch: 'पहले चरण की पिच', concept: 'स्वतंत्र हैकाथॉन प्रोटोटाइप',
+  try: '₹100 से आज़माएँ', how: 'यह कैसे काम करता है',
   ten: 'शुरुआत में 10 यूनिट', startPrice: '{price} प्रति यूनिट', practiceNote: 'सिर्फ़ उदाहरण · ₹100 एक काल्पनिक रकम है।',
   howCopy: 'अपना सवाल पूछें, म्यूचुअल फंड का काल्पनिक उदाहरण देखें और अपनी समझ जाँचें। ₹100 सिर्फ़ अभ्यास की रकम है। असली निवेश की न्यूनतम रकम अलग हो सकती है।',
   close: 'बंद करें', back: 'पीछे', finish: 'अभी के लिए समाप्त करें', progress: 'चरण {step} / 5',
@@ -125,7 +125,7 @@ const hi: Copy = {
 const hinglish: Copy = {
   practice: 'Practice', practiceMoney: 'Practice ke paise', fictional: 'Kalpanik prices', language: 'Language',
   invited: ['Agar mere pehle ₹100', 'ghatkar ₹90 ho jaayein?'], inviteNote: 'Practice ke paison se try karein. Aapke account se paise nahi niklenge.',
-  try: '₹100 se try karein', how: 'Yeh kaise kaam karta hai', pitch: 'Stage 1 pitch', concept: 'Independent hackathon concept',
+  try: '₹100 se try karein', how: 'Yeh kaise kaam karta hai',
   ten: 'Shuruaat mein 10 units', startPrice: '{price} per unit', practiceNote: 'Sirf example · ₹100 ek kalpanik amount hai.',
   howCopy: 'Sawaal poochhiye, mutual fund ka kalpanik example try karein aur apni samajh check karein. ₹100 practice ki rakam hai. Asli minimum investment alag ho sakta hai.',
   close: 'Band karein', back: 'Peechhe', finish: 'Abhi ke liye finish karein', progress: 'Step {step} of 5',

@@ -1,6 +1,6 @@
 # Pehla Kadam
 
-An independent Theme 5: Investments and Wealth prototype for first-time savers. A fictional ₹100 mutual fund example lets a learner change the price of ten units, see the total change and rewind the illustration.
+A Theme 5: Investments and Wealth practice experience for first-time savers. A fictional ₹100 mutual fund example lets a learner change the price of ten units, see the total change and rewind the illustration.
 
 ## Run locally
 
@@ -13,7 +13,6 @@ npm run dev
 
 - `/` opens the practice flow in English, Hindi or Hinglish.
 - `/presenter` opens the same flow with AI and fixed-sequence modes, session events and editable definitions. Fixed mode advances through loss, fixed return and recurring lessons for typed submissions. Feedback on personal advice applies in either mode and topic chips open the selected topic directly.
-- `/pitch` opens the editable Stage 1 pitch page. Fill the team fields and choose **Print / Save PDF** when the proposal is final. The submission PDF is intentionally prepared separately after the final review.
 - [Demo script](DEMO.md) runs through the loss example and a second question from a fresh session.
 
 ## Check the build

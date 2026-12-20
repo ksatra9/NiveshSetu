@@ -1,3 +1,4 @@
+import { useWorkspace, api, saveProfile, monthly } from "./api";
 import { Continue } from "./journey/Path";
 import { Link } from "react-router-dom";
 import { marketImpact } from "./crisis/calculations";
@@ -39,6 +40,7 @@ import {
 import { Card, Field, Note, ProfileFields, Stats, useDemo } from "./ui";
 import { Chart, Portfolio, colors } from "./Charts";
 export function Twin() {
+  const { data, run: submit, busy } = useWorkspace();
   const { p } = useDemo(),
     [draft, set] = useState<Scenario>(baseline),
     [run, apply] = useState(baseline);
@@ -61,11 +63,42 @@ export function Twin() {
   return (
     <>
       <div className="row">
-        <span className="sample">Hypothetical scenarios · Demo data</span>
+        <span className="sample">Hypothetical scenarios</span>
         <Link className="deepLink" to="/ai-companion#crisis">
           Explore the 2020 decline and cash emergencies <ArrowRight size={16} />
         </Link>
       </div>
+      <details className="card">
+        <summary>Saved simulations ({data.simulations.length})</summary>
+        {data.simulations.map((item) => (
+          <details key={item.created_at}>
+            <summary>
+              {item.title} · {item.created_at.slice(0, 10)}
+            </summary>
+            <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {JSON.stringify(
+                {
+                  inputs: item.input_parameters,
+                  results: item.simulation_results,
+                },
+                null,
+                2,
+              )}
+            </pre>
+          </details>
+        ))}
+        <button
+          disabled={busy}
+          onClick={() =>
+            submit(
+              () => api("dashboards/digital-twin", { years: 5 }),
+              "Saved projection",
+            )
+          }
+        >
+          Save 5-year projection · 8% growth, 6% inflation
+        </button>
+      </details>
       <div
         className="scenarioChoices"
         role="group"
@@ -121,6 +154,10 @@ export function Twin() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              void submit(
+                () => api("workspace/scenario", { ...draft, amount }),
+                "Simulation saved",
+              );
               apply(draft);
               setStarting(amount);
               if (matchMedia("(max-width:850px)").matches)
@@ -227,7 +264,7 @@ export function Twin() {
             Each month adds reduced income less normal expenses to cash. The
             one-time expense and decline occur in month one. This separate
             {money(starting)} virtual example stays invested. Coverage equals
-            cash divided by monthly essentials.
+            cash divided by monthly essentials and EMI.
           </p>
         </details>
       </Card>
@@ -236,9 +273,14 @@ export function Twin() {
   );
 }
 export function Shadow() {
+  const { data, demo, run, busy } = useWorkspace();
+  const wallet = data.wallet;
   const { tx, rate, update } = useDemo(),
     [amount, set] = useState(NaN);
-  const last = portfolio(tx, rate).at(-1);
+  const last = {
+    Virtual: wallet.portfolio_total_value,
+    Contributed: tx.reduce((sum, t) => sum + (t.roundup ?? 0), 0) / 100,
+  };
   const missing = transactions.filter(
     (t) =>
       !tx.some(
@@ -248,7 +290,9 @@ export function Shadow() {
           row.paise === t.paise,
       ),
   );
-  const delta = (last?.Virtual ?? 0) - (last?.Contributed ?? 0);
+  const delta =
+    wallet.portfolio_total_value -
+    wallet.holdings.reduce((n, h) => n + h.invested_amount, 0);
   const merchants: Record<string, typeof Store> = {
     Groceries: ShoppingBasket,
     Dining: Coffee,
@@ -272,13 +316,13 @@ export function Shadow() {
           <strong>{money(last?.Virtual ?? 0, 2)}</strong>
           <span>
             {delta > 0 ? "+" : ""}
-            {money(delta, 2)} at {rate}% illustrative change
+            {money(delta, 2)} virtual gain/loss
           </span>
         </div>
         <div>
           <p>Total virtual round-ups</p>
           <strong>{money(last?.Contributed ?? 0, 2)}</strong>
-          <span>Across {tx.length} sample transactions</span>
+          <span>Across {tx.length} virtual transactions</span>
         </div>
         <div className="roundExample">
           <p>How round-ups work</p>
@@ -288,7 +332,62 @@ export function Shadow() {
           </span>
         </div>
       </div>
-      {missing.length > 0 && (
+      <Card title="Virtual wallet">
+        <form
+          className="actions"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = new FormData(e.currentTarget);
+            const kind = form.get("operation");
+            void run(
+              () =>
+                api("dashboards/shadow-wallet/" + kind, {
+                  amount: Number(form.get("amount")),
+                  asset_type: form.get("asset"),
+                  idempotency_key: crypto.randomUUID(),
+                }),
+              "Virtual wallet updated",
+            );
+          }}
+        >
+          <b>Balance {money(wallet.wallet.virtual_cash_balance, 2)}</b>
+          <select aria-label="Operation" name="operation">
+            <option value="invest">Invest virtually</option>
+            <option value="deposit">Add virtual funds</option>
+          </select>
+          <select aria-label="Virtual asset" name="asset">
+            <option value="index_basket">Index</option>
+            <option value="gold_synthetic">Gold</option>
+            <option value="debt_basket">Debt</option>
+            <option value="fd_synthetic">FD</option>
+          </select>
+          <input
+            name="amount"
+            aria-label="Virtual amount"
+            type="number"
+            min=".01"
+            step=".01"
+            max="1000000"
+            required
+          />
+          <button disabled={busy}>Confirm virtual entry</button>
+        </form>
+        <details>
+          <summary>Holdings and ledger</summary>
+          {wallet.holdings.map((h, i) => (
+            <p key={i}>
+              {h.asset_name} · {money(h.current_value, 2)}
+            </p>
+          ))}
+          {wallet.ledger.map((l, i) => (
+            <p key={i}>
+              {l.entry_type} · {money(l.amount, 2)} →{" "}
+              {money(l.balance_after, 2)}
+            </p>
+          ))}
+        </details>
+      </Card>
+      {demo && missing.length > 0 && (
         <div className="row">
           <p>Explore more examples without changing your existing purchases.</p>
           <button
@@ -297,14 +396,14 @@ export function Shadow() {
               update({ tx: [...tx, ...missing] }, "Sample purchases added");
             }}
           >
-            Load sample purchases
+            Load recorded purchases
           </button>
         </div>
       )}
       <div className="workbench reverse">
         <Portfolio />
         <Card
-          title="Add sample transaction"
+          title="Add virtual transaction"
           extra={<ReceiptText color="#1466e8" />}
         >
           <form
@@ -325,7 +424,7 @@ export function Shadow() {
                     },
                   ],
                 },
-                "Sample transaction added",
+                "Transaction recorded",
               );
               show("All");
               form.reset();
@@ -386,7 +485,7 @@ export function Shadow() {
         </Card>
       </div>
       <Card
-        title="Sample transactions"
+        title="Transactions"
         extra={
           <select
             aria-label="Filter by category"
@@ -430,13 +529,13 @@ export function Shadow() {
                         <span className="icon blue">
                           <Icon size={16} />
                         </span>
-                        {t.merchant}
+                        {t.merchant} · {t.source}
                       </span>
                     </td>
                     <td>{t.category}</td>
                     <td>{money(t.paise / 100, 2)}</td>
                     <td className="positive">
-                      {money(roundUp(t.paise) / 100, 2)}
+                      {money((t.roundup ?? roundUp(t.paise)) / 100, 2)}
                     </td>
                   </tr>
                 );
@@ -454,8 +553,11 @@ export function Shadow() {
   );
 }
 export function Sip() {
-  const { p, update } = useDemo();
-  const [fixed, change] = useState(3000),
+  const { p } = useDemo();
+  const { data, run, busy } = useWorkspace();
+  const [fixed, change] = useState(
+      data.sip.plan?.target_monthly_amount ?? data.financial?.monthly_sip ?? 0,
+    ),
     [months, length] = useState(12),
     [event, toggle] = useState(true);
   const [draft, set] = useState(p),
@@ -504,7 +606,21 @@ export function Sip() {
               e.preventDefault();
               change(f);
               length(n);
-              update({ p: draft }, "Profile and comparison updated");
+              void run(async () => {
+                if (draft !== p) await saveProfile(draft, data);
+                await api("dashboards/adaptive-sip/plan", {
+                  target_monthly_amount: f,
+                  minimum_amount: 0,
+                  maximum_amount: f,
+                });
+                await api("dashboards/adaptive-sip/compute", {
+                  monthly_income: draft.income,
+                  monthly_expenses: metrics(draft).expenses,
+                  emergency_fund: draft.savings,
+                  contribution_month:
+                    new Date().toISOString().slice(0, 7) + "-01",
+                });
+              }, "Virtual SIP plan saved");
             }}
           >
             <div className="fields">
@@ -538,7 +654,18 @@ export function Sip() {
                 />
                 Simulate an emergency in month 3
               </label>
-              <button className="primary">Update profile & compare</button>
+              <button disabled={busy} className="primary">
+                Update profile & compare
+              </button>
+              <details>
+                <summary>Virtual contribution history</summary>
+                {data.sip.history.map((h, i) => (
+                  <p key={i}>
+                    {h.contribution_month} · {money(h.adaptive_sip_amount, 2)}{" "}
+                    {h.pause_reason}
+                  </p>
+                ))}
+              </details>
             </div>
           </form>
         </Card>
@@ -589,11 +716,12 @@ export function Sip() {
   );
 }
 export function Analytics() {
+  const { data, demo } = useWorkspace();
   const { p, tx, rate } = useDemo(),
     [period, periodSet] = useState(6),
-    { history, alerts } = historyFor(p, period);
+    { history, alerts } = monthly(data.transactions, period);
   const { expenses, surplus } = metrics(p);
-  const latest = portfolio(tx, rate).at(-1);
+
   const cats = [
     { name: "Essential", value: p.essential },
     { name: "Discretionary", value: p.extra },
@@ -615,7 +743,7 @@ export function Analytics() {
       .join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = "sample-finances.csv";
+    a.download = "virtual-finances.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -623,7 +751,9 @@ export function Analytics() {
     <>
       <div className="row">
         <div className="actions">
-          <span className="sample">Sample data</span>
+          <span className="sample">
+            {demo ? "Synthetic demo" : "Saved data"}
+          </span>
           {[3, 6].map((v) => (
             <button
               aria-pressed={period === v}
@@ -641,7 +771,7 @@ export function Analytics() {
       </div>
       <Stats
         items={[
-          ["Income", money(p.income), "June · Demo profile", ArrowDownToLine],
+          ["Income", money(p.income), "Monthly profile", ArrowDownToLine],
           [
             "Expenses",
             money(expenses),
@@ -658,8 +788,8 @@ export function Analytics() {
           ],
           [
             "Virtual portfolio",
-            money(latest?.Virtual || 0, 2),
-            "From " + tx.length + " sample purchases",
+            money(data.wallet.portfolio_total_value, 2),
+            "From " + tx.length + " recorded purchases",
             Coins,
           ],
         ]}
@@ -671,7 +801,7 @@ export function Analytics() {
               <div className="donut" style={{ height: 190 }}>
                 <div>
                   <b>{money(expenses)}</b>
-                  <small>June spending</small>
+                  <small>Budget</small>
                 </div>
                 <ResponsiveContainer>
                   <PieChart>
@@ -710,29 +840,53 @@ export function Analytics() {
         </Card>
         <Card
           title="Cash flow trend"
-          extra={
-            <span className="sample">{period === 6 ? "Jan" : "Apr"} – Jun</span>
-          }
+          extra={<span className="sample">Recent records</span>}
         >
-          <Chart data={history} keys={["Income", "Expenses", "Savings"]} />
+          {!history.length ? (
+            <p>No transactions recorded.</p>
+          ) : (
+            <Chart data={history} keys={["Income", "Expenses", "Savings"]} />
+          )}
           <p>
             Savings were positive in{" "}
-            {history.filter((d) => d.Savings > 0).length} of {period} months.
-            June uses your demo profile. Earlier months use illustrative
-            variations. Savings are income minus total spending.
+            {history.filter((d) => d.Savings > 0).length} of {history.length}{" "}
+            recorded months. Based on recorded transactions. Savings are income
+            minus total spending.
           </p>
         </Card>
       </div>
+      <Card title="Recorded spending by category">
+        {Array.from(new Set(tx.map((t) => t.category))).map((c) => (
+          <p key={c}>
+            {c} ·{" "}
+            {money(
+              tx
+                .filter((t) => t.category === c)
+                .reduce((n, t) => n + t.paise, 0) / 100,
+              2,
+            )}
+          </p>
+        ))}
+        {history.length > 0 && (
+          <p>
+            Monthly cash flow forecast using the recorded average ·{" "}
+            {money(
+              history.reduce((n, r) => n + r.Savings, 0) / history.length,
+              2,
+            )}
+          </p>
+        )}
+      </Card>
       <div className="split">
         <Portfolio />
         <Card
           title="Spending alerts"
-          extra={<span className="sample">{alerts.length} flagged</span>}
+          extra={<span className="sample">{alerts.length+data.anomalies.length} flagged</span>}
         >
           <p>
-            We flag sample months when expenses including debt exceed 80% of
-            income.
+            We flag months when expenses including debt exceed 80% of income.
           </p>
+          {data.anomalies.map((item,i)=><p key={i}>{item.date} · {item.category} · {money(item.amount,2)} was unusually high for the recorded purchases.</p>)}
           {alerts.length ? (
             alerts.map((d) => (
               <div className="row py-4 border-b border-slate-100" key={d.label}>

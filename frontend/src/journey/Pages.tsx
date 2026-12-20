@@ -24,13 +24,7 @@ import {
   options,
   type Source,
 } from "./content";
-import {
-  loadProgress,
-  saveProgress,
-  empty,
-  finish,
-  type Progress,
-} from "./progress";
+import { empty, finish, type Progress } from "./progress";
 import { Continue } from "./Path";
 
 function Reference({ id }: { id: Source }) {
@@ -113,8 +107,11 @@ function Quiz() {
   );
 }
 
+import { api, useWorkspace } from "../api";
 export function Learn() {
-  const [state, set] = useState(loadProgress),
+  const { data, refresh } = useWorkspace();
+  const queue = useRef(Promise.resolve());
+  const [state, set] = useState(data.reading),
     [saved, store] = useState(true),
     [reset, confirm] = useState(false),
     [concern, select] = useState<number | null>(null);
@@ -124,7 +121,13 @@ export function Learn() {
   const [title, description, example, reason, source] = lessons[current];
   function save(next: Progress) {
     set(next);
-    store(saveProgress(next));
+    queue.current = queue.current
+      .then(async () => {
+        await api("workspace/reading", next, "PUT");
+        await refresh();
+        store(true);
+      })
+      .catch(() => store(false));
   }
   function read(i: number) {
     save({ ...state, current: i });
@@ -172,8 +175,7 @@ export function Learn() {
       </section>
       {!saved && (
         <p role="alert">
-          Browser storage is unavailable. Progress changes may not survive a
-          refresh.
+          Saving failed. Progress changes may not survive a refresh.
         </p>
       )}
       <section className="concerns">
@@ -304,8 +306,8 @@ export function Learn() {
       {reset && (
         <Modal title="Reset learning progress?" close={() => confirm(false)}>
           <p>
-            This clears lesson completion and your place on this device. Your
-            profile, purchases and chat stay unchanged.
+            This clears lesson completion and your place in this reading path.
+            Your profile, purchases and chat stay unchanged.
           </p>
           <div className="actions mt-4">
             <button onClick={() => confirm(false)}>Cancel</button>

@@ -16,30 +16,73 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Modal, useDemo } from "./ui";
-import {
-  prompts,
-  groups,
-  shortcuts,
-  respond,
-  remember,
-  history,
-} from "./companion";
+import { prompts, groups } from "./companion";
+import { api, useWorkspace } from "./api";
+import { Results, type Action } from "./Results";
+import { Voice, Playback } from "./Voice";
+const questions = [
+  "I am afraid of losing money",
+  "Explain SIP and mutual funds",
+  "Create my learning roadmap",
+  "Test my financial knowledge with five questions",
+  "Simulate three months of job loss",
+  "Simulate a 30% market crash on 10000",
+  "Compare parallel lives in cash, FD, gold and mutual funds",
+  "Start my virtual financial life",
+  "Is 5% daily return a scam?",
+  "I want to save 2 lakh in three years. How much every month?",
+  "Where am I spending most of my money?",
+  "मुझे म्यूचुअल फंड और एफडी के बीच का अंतर समझाओ।",
+];
+type Reply = Message & {
+  components?: any[];
+  warnings?: string[];
+  suggested_questions?: string[];
+  language?: string;
+  id?: string;
+};
+type Thread = { id: string; title: string };
 import type { Message } from "./demo";
 import Simulator from "./crisis/Simulator";
 import robot from "./companion.svg";
 
-function Answer({ message: m }: { message: Message }) {
+function Answer({
+  message: m,
+  act,
+  locked,
+  ask,
+}: {
+  message: Reply;
+  act: Action;
+  locked: boolean;
+  ask: (s: string) => void;
+}) {
   const [state, change] = useState("Copy response");
   return (
     <div className="answer">
       <img src={robot} alt="" />
       <div>
         <div className="statLabel">
-          NiveshSetu AI <small>{"backend" in m && m.backend ? "Team backend" : "Prepared example"}</small>
+          NiveshSetu AI <small>{m.language}</small>
         </div>
         <p className={m.unsupported ? "warning" : ""}>{m.text}</p>
         {m.result && <div className="calcResult">{m.result}</div>}
-        {m.quiz && <Quiz />}
+        <Results cards={m.components || []} act={act} locked={locked} />
+        {m.warnings?.map((w) => (
+          <small key={w} style={{ display: "block" }}>
+            {w}
+          </small>
+        ))}
+        {!locked && (
+          <div className="actions">
+            {m.suggested_questions?.map((q) => (
+              <button key={q} onClick={() => ask(q)}>
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+        <Playback text={m.text} language={m.language || "en"} />
         <div className="actions">
           {m.link && (
             <Link className="deepLink" to={"/" + m.link}>
@@ -80,9 +123,9 @@ export default function Chat() {
     [input, set] = useState(""),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
-    [messages, add] = useState(history),
+    [messages, add] = useState<Reply[]>([]),
     [confirm, request] = useState(false),
-    [saved, store] = useState(true),
+    [threads, store] = useState<Thread[]>([]),
     [older, setOlder] = useState(false);
   const list = useRef<HTMLDivElement>(null),
     timer = useRef(0),
@@ -92,81 +135,230 @@ export default function Chat() {
     if (follow.current && list.current)
       list.current.scrollTop = list.current.scrollHeight;
   }, [messages, busy]);
-  async function ask(question: string) {
-    const q = question.trim();
-    if (busy) return;
-    if (!q) {
-      fail("Enter a question or choose a prompt.");
-      return;
-    }
-    const next = [...messages, { user: true, text: q }];
-    follow.current = true;
-    setOlder(false);
-    fail("");
-    set("");
-    wait(true);
-    add(next);
-    if (connected) {
-      try {
-        const res = await fetch("/agent-api/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.current},body:JSON.stringify({message:q,language:({English:"en",Hindi:"hi",Hinglish:"hinglish",Marathi:"mr"} as Record<string,string>)[lang],conversation_id:thread.current,client_message_id:crypto.randomUUID()}),signal:AbortSignal.timeout(60000)});
-        if(!res.ok) throw Error();
-        const data=await res.json();
-        const text=data.assistant_message?.content;
-        if(typeof text!=="string") throw Error();
-        thread.current=data.conversation_id ?? data.assistant_message.conversation_id;
-        const conversation=[...next,{user:false,text,backend:true}];
-        add(conversation); store(remember(conversation));
-      } catch { fail("The team service could not answer. Check the connection and retry."); set(q); add(messages); }
-      finally {wait(false);}
-      return;
-    }
-    timer.current = window.setTimeout(() => {
-      const conversation = [...next, respond(p, q)];
-      add(conversation);
-      store(remember(conversation));
-      wait(false);
-    }, 500);
+  const { refresh, run } = useWorkspace();
+  const [thread, choose] = useState(""),
+    [query, search] = useState(""),
+    [cursor, page] = useState<number>(),
+    [mode, describe] = useState("Connecting…");
+  const controller = useRef<AbortController | null>(null);
+  const retry = useRef<{ text: string; id: string } | null>(null);
+  const language = (
+    {
+      English: "en",
+      Hindi: "hi",
+      Hinglish: "hinglish",
+      Marathi: "mr",
+    } as Record<string, string>
+  )[lang];
+  async function listThreads() {
+    const result = await api("conversations?limit=100");
+    store(result.conversations);
+    return result.conversations as Thread[];
   }
-  const session=useRef(""), thread=useRef<string|undefined>(undefined);
-  const [connected,connect]=useState(false);
-  async function connectDemo() {
+  async function loadThread(id: string, before?: number) {
     wait(true);
     try {
-      const r=await fetch("/agent-api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:"practice@example.com",password:"local-demo-session"}),signal:AbortSignal.timeout(8000)});
-      if(!r.ok) throw Error();
-      const d=await r.json();
-      if(d.mode!=="demo_offline" || !d.access_token) throw Error();
-      session.current=d.access_token; connect(true); fail("");
-    } catch {fail("Local practice service unavailable. Prepared examples are available.");}
-    finally {wait(false);}
+      const result = await api(
+        "conversations/" +
+          id +
+          "/messages?limit=40" +
+          (before ? "&cursor_seq=" + before : ""),
+      );
+      const rows = result.messages.map((m: any) => ({
+        ...m,
+        user: m.role === "user",
+        text: m.content,
+      }));
+      add((prev) => (before ? [...rows, ...prev] : rows));
+      page(result.next_cursor);
+      choose(id);
+      sessionStorage.setItem("active-chat", id);
+      retry.current = null;
+      fail("");
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  useEffect(() => {
+    wait(true);
+    void (async () => {
+      const h = await api("health");
+      describe(
+        h.gemini_mode === "live"
+          ? "Gemini enabled · check reply warnings"
+          : "Local tools · Gemini disabled",
+      );
+      const rows = await listThreads();
+      const last = sessionStorage.getItem("active-chat");
+      if (rows.length && last !== "")
+        await loadThread(rows.find((r) => r.id === last)?.id || rows[0].id);
+    })()
+      .catch((e) => fail(e.message))
+      .finally(() => wait(false));
+    return () => controller.current?.abort();
+  }, []);
+  async function ask(
+    question: string,
+    action_type?: string,
+    action_payload?: Record<string, unknown>,
+  ) {
+    const q = question.trim();
+    if (busy || !q || controller.current) return;
+    if (action_type === "review_goal") {
+      const goal_name = window.prompt(
+        "Goal name (confirm to save this target)",
+        String(action_payload?.goal_name || "Personal goal"),
+      );
+      if (!goal_name) return;
+      const date = new Date();
+      date.setDate(1);
+      date.setMonth(date.getMonth() + Number(action_payload?.months || 12));
+      await run(
+        () =>
+          api("goals", {
+            goal_name,
+            target_amount: Number(action_payload?.target_amount),
+            target_date:
+              action_payload?.target_date || date.toISOString().slice(0, 10),
+          }),
+        "Goal saved",
+      );
+      return;
+    }
+    const abort = new AbortController();
+    controller.current = abort;
+    wait(true);
+    fail("");
+    set("");
+    follow.current = true;
+    add([...messages, { user: true, text: q }]);
+    const id =
+      retry.current?.text === q ? retry.current.id : crypto.randomUUID();
+    retry.current = { text: q, id };
+    try {
+      let conversation_id = thread;
+      if (!conversation_id) {
+        const created = await api("conversations", {
+          title: q.slice(0, 48),
+          language,
+        });
+        conversation_id = created.conversation.id;
+        choose(conversation_id);
+        sessionStorage.setItem("active-chat", conversation_id);
+      }
+      const args = { conversation_id, client_message_id: id };
+      const d = await api(
+        action_type ? "chat/action" : "chat/stream",
+        action_type
+          ? { ...args, action_type, action_payload }
+          : { ...args, message: q, language },
+        "POST",
+        abort.signal,
+        (text) =>
+          add([...messages, { user: true, text: q }, { user: false, text }]),
+      );
+      retry.current = null;
+      add([
+        ...messages,
+        { user: true, text: q },
+        { ...d, id: d.message_id, text: d.message, user: false },
+      ]);
+      void Promise.all([listThreads(), refresh()]).catch((e) =>
+        fail(e.message),
+      );
+    } catch (e) {
+      fail(
+        abort.signal.aborted
+          ? "Stopped waiting. Check history before retrying."
+          : (e as Error).message,
+      );
+      if (!action_type) set(q);
+      add(messages);
+    } finally {
+      wait(false);
+      controller.current = null;
+    }
   }
   function clear() {
-    thread.current=undefined;
-    clearTimeout(timer.current);
-    add([]);
-    wait(false);
     request(false);
+    choose("");
+    sessionStorage.setItem("active-chat", "");
+    add([]);
     set("");
     fail("");
-    setOlder(false);
-    store(remember([]));
-    follow.current = true;
+    page(undefined);
+    retry.current = null;
+  }
+  async function manage(remove: boolean) {
+    const title = remove ? "" : window.prompt("Conversation title")?.trim();
+    if (remove ? !window.confirm("Delete this conversation?") : !title) return;
+    try {
+      await api(
+        "conversations/" + thread,
+        remove ? undefined : { title },
+        remove ? "DELETE" : "PATCH",
+      );
+      if (remove) clear();
+      await listThreads();
+    } catch (e) {
+      fail((e as Error).message);
+    }
   }
   return (
     <>
+      <details className="card">
+        <summary>Conversation history</summary>
+        <div className="actions">
+          <input
+            aria-label="Search conversations"
+            placeholder="Search conversations"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <select
+            aria-label="Saved chats"
+            disabled={busy}
+            value={thread}
+            onChange={(e) =>
+              e.target.value ? loadThread(e.target.value) : clear()
+            }
+          >
+            <option value="">New chat</option>
+            {threads
+              .filter((t) =>
+                t.title.toLowerCase().includes(query.toLowerCase()),
+              )
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+          </select>
+          <button disabled={busy || !thread} onClick={() => manage(false)}>
+            Rename
+          </button>
+          <button disabled={busy || !thread} onClick={() => manage(true)}>
+            Delete
+          </button>
+          {cursor && (
+            <button disabled={busy} onClick={() => loadThread(thread, cursor)}>
+              Earlier messages
+            </button>
+          )}
+        </div>
+      </details>
       <section className="chatShell card" aria-label="Companion chat">
         <div className="chatHead row">
           <div className="statLabel">
             <img src={robot} alt="" />
             <div>
               <h2>NiveshSetu AI</h2>
-              <span className="connection">
-                Demo responses · AI not connected
-              </span>
+              <span className="connection">{mode}</span>
             </div>
           </div>
           <div className="actions">
-            {!connected && <button disabled={busy} onClick={connectDemo}>Connect local practice service</button>}
             <span className="language">
               <Languages size={16} />
               <select
@@ -177,7 +369,6 @@ export default function Chat() {
                 {["English", "Hindi", "Hinglish", "Marathi"].map((l) => (
                   <option value={l} key={l}>
                     {l}
-                    {l !== "English" ? " (preview)" : ""}
                   </option>
                 ))}
               </select>
@@ -191,11 +382,6 @@ export default function Chat() {
             </button>
           </div>
         </div>
-        {!connected && lang !== "English" && (
-          <p className="warning" role="status">
-            {lang} responses aren’t available yet. Samples remain in English.
-          </p>
-        )}
         {!messages.length ? (
           <div className="welcome">
             <div className="mascot">
@@ -206,7 +392,7 @@ export default function Chat() {
             <h2>Your money questions deserve simple answers.</h2>
             <p>
               Hi {p.name.trim().split(" ")[0]}! Choose a topic to explore a
-              prepared example.
+              guided example.
             </p>
             <div className="promptGrid">
               {[7, 8, 11, 3].map((n, i) => {
@@ -262,7 +448,13 @@ export default function Chat() {
                     {m.text}
                   </div>
                 ) : (
-                  <Answer key={i} message={m} />
+                  <Answer
+                    key={m.id || i}
+                    message={m}
+                    ask={ask}
+                    act={ask}
+                    locked={busy || i !== messages.length - 1}
+                  />
                 ),
               )}
               {busy && (
@@ -319,6 +511,16 @@ export default function Chat() {
               ))}
             </div>
           </details>
+          <div className="actions">
+            {busy ? (
+              <button onClick={() => controller.current?.abort()}>Stop</button>
+            ) : (
+              <Voice language={language} preview={set} fail={fail} />
+            )}
+            {error && input && (
+              <button onClick={() => ask(input)}>Retry</button>
+            )}
+          </div>
           <form
             className="composer"
             onSubmit={(e) => {
@@ -358,9 +560,7 @@ export default function Chat() {
           {error && <p role="alert">{error}</p>}
           <div className="row historyLine">
             <small>
-              {saved
-                ? "English examples · New chat clears this tab’s conversation."
-                : "Tab storage unavailable. History changes may not persist."}
+              Virtual learning only · Review voice text before sending.
             </small>
             <a className="deepLink" href="#crisis">
               Explore crisis simulator <ArrowDown size={15} />
@@ -371,24 +571,21 @@ export default function Chat() {
       {confirm && (
         <Modal title="Start a new chat?" close={() => request(false)}>
           <p>
-            This clears the conversation and draft in this tab. Your demo
-            profile and transactions stay as they are.
+            Previous chats remain in history. Your profile and transactions stay
+            as they are.
           </p>
           <div className="actions mt-5">
             <button onClick={() => request(false)}>Cancel</button>
             <button className="primary" onClick={clear}>
-              Clear conversation
+              Start new chat
             </button>
           </div>
         </Modal>
       )}
-      <Simulator />
+      <Simulator ask={ask} />
       {show && (
-        <Modal title="12 planned capabilities" close={() => open(false)}>
-          <p>
-            Choose a topic to run a related English example. These features are
-            previews.
-          </p>
+        <Modal title="12 capabilities" close={() => open(false)}>
+          <p>Choose a topic to start a guided exercise.</p>
           {groups.map(([title, ...items], g) => (
             <section key={title}>
               <h3 className="my-3">{title}</h3>
@@ -398,7 +595,7 @@ export default function Chat() {
                     key={item}
                     onClick={() => {
                       open(false);
-                      ask(prompts[shortcuts[g * 4 + i]]);
+                      ask(questions[g * 4 + i]);
                     }}
                   >
                     {item}

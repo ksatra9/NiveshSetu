@@ -10,7 +10,8 @@ export const roundUp = (paise: number) => (1000 - (paise % 1000)) % 1000;
 export function metrics(p: Profile) {
   const expenses = p.essential + p.extra + p.debt;
   const surplus = p.income - expenses;
-  const coverage = p.essential ? p.savings / p.essential : null;
+  const coverage =
+    p.essential + p.debt ? p.savings / (p.essential + p.debt) : null;
   const ratio = p.income ? (p.debt / p.income) * 100 : null;
   const score = Math.round(
     Math.min(30, 10 * (coverage ?? 0)) +
@@ -23,7 +24,7 @@ export function metrics(p: Profile) {
 export function portfolio(tx: Transaction[], rate: number) {
   let total = 0;
   return tx.map((t, i) => {
-    total += roundUp(t.paise);
+    total += t.roundup ?? roundUp(t.paise);
     return {
       label: String(i + 1),
       Contributed: total / 100,
@@ -40,17 +41,27 @@ export function simulate(p: Profile, s: Scenario, value: number) {
       label: i ? "M" + i : "Now",
       Cash: Math.max(0, balance),
       Gap: Math.max(0, -balance),
-      Coverage: p.essential ? Math.max(0, balance) / p.essential : null,
+      Coverage:
+        p.essential + p.debt
+          ? Math.max(0, balance) / (p.essential + p.debt)
+          : null,
       Virtual: value * (i ? 1 - s.drop / 100 : 1),
     };
   });
 }
 export function sip(p: Profile, fixed: number, n: number, event: boolean) {
-  const cap = Math.max(0, metrics(p).surplus);
+  const { surplus, expenses } = metrics(p);
+  const reserve = expenses ? p.savings / expenses : 6;
+  const cap =
+    surplus <= 0 || reserve < 1.5
+      ? 0
+      : reserve < 3
+        ? Math.min(fixed * 0.5, surplus * 0.5)
+        : Math.min(fixed, surplus * 0.35);
   return Array.from({ length: n }, (_, i) => ({
     label: "M" + (i + 1),
     Fixed: fixed,
-    Adaptive: event && i === 2 ? 0 : Math.min(cap, fixed),
+    Adaptive: event && i === 2 ? 0 : Math.round(cap * 100) / 100,
   }));
 }
 export function trends(p: Profile) {

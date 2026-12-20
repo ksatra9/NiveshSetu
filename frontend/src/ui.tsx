@@ -8,10 +8,14 @@ import {
 } from "react";
 import { X, Info, type LucideIcon } from "lucide-react";
 
+import { useWorkspace } from "./api";
 import type { Demo, Profile } from "./demo";
 
 export const Context = createContext<
-  Demo & { update: (d: Partial<Demo>, msg?: string) => void; edit: () => void }
+  Demo & {
+    update: (d: Partial<Demo>, msg?: string) => Promise<boolean>;
+    edit: () => void;
+  }
 >(null!);
 export const useDemo = () => useContext(Context);
 export function Card({
@@ -138,7 +142,7 @@ export function ProfileFields({
             label={fields[k] + (k === "months" ? "" : " (₹)")}
             value={p[k]}
             on={(v) => set({ ...p, [k]: v })}
-            min={["target", "months"].includes(k) ? 1 : 0}
+            min={["income", "target", "months"].includes(k) ? 1 : 0}
             max={k === "months" ? 600 : undefined}
           />
         ))}
@@ -152,16 +156,18 @@ export function Editor({
   close: () => void;
   reset: () => void;
 }) {
+  const { demo, busy } = useWorkspace();
   const { p, update } = useDemo(),
     [draft, set] = useState(p);
   return (
-    <Modal title="Edit demo profile" close={close}>
-      <p>Use sample details only. Expenses are monthly.</p>
+    <Modal title="Edit profile" close={close}>
+      <p>{demo ? "Use sample details only." : ""} Expenses are monthly.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          update({ p: draft }, "Demo profile saved");
-          close();
+          void update({ p: draft }, "Profile saved").then(
+            (ok) => ok && close(),
+          );
         }}
       >
         <div className="fields my-5">
@@ -178,6 +184,16 @@ export function Editor({
             </label>
           ))}
           <ProfileFields p={draft} set={set} />
+          {!demo && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.consent}
+                onChange={(e) => set({ ...draft, consent: e.target.checked })}
+              />
+              Allow transaction analysis in chat
+            </label>
+          )}
           <label>
             Income stability
             <select
@@ -191,10 +207,12 @@ export function Editor({
           </label>
         </div>
         <div className="row">
-          <button type="button" className="link" onClick={reset}>
-            Reset demo data
+          <button hidden={!demo} type="button" className="link" onClick={reset}>
+            Reset demo profile
           </button>
-          <button className="primary">Save changes</button>
+          <button disabled={busy} className="primary">
+            Save changes
+          </button>
         </div>
       </form>
     </Modal>

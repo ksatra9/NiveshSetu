@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useMemo, useState, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -22,7 +22,16 @@ import {
   ChevronsUpDown,
   FlaskConical,
 } from "lucide-react";
-import { initial, load, save, type Demo } from "./demo";
+import { initial, type Demo } from "./demo";
+import Session from "./Session";
+import {
+  api,
+  sessionKey,
+  mapData,
+  saveProfile,
+  WorkspaceContext,
+  type Workspace,
+} from "./api";
 import { Context, Editor, Modal } from "./ui";
 import Readiness from "./Readiness";
 
@@ -104,9 +113,16 @@ const pages = [
     "Learn at your own pace with guided examples.",
   ],
 ] as const;
-function App() {
-  const [demo, set] = useState(load),
-    [menu, open] = useState(false),
+function App({ sample }: { sample: boolean }) {
+  const [data, assign] = useState<Workspace>(),
+    [error, fail] = useState(""),
+    [busy, wait] = useState(false),
+    [rate, setRate] = useState(5);
+  const demo = useMemo(
+    () => (data ? mapData(data, rate) : initial),
+    [data, rate],
+  );
+  const [menu, open] = useState(false),
     [editing, edit] = useState(false),
     [version, bump] = useState(0),
     [toast, tell] = useState("");
@@ -123,20 +139,97 @@ function App() {
       return () => clearTimeout(timer);
     }
   }, [toast]);
-  function update(d: Partial<Demo>, msg = "") {
-    const next = { ...demo, ...d };
-    set(next);
-    tell(msg);
+  async function refresh() {
+    const fresh = await api<Workspace>("workspace");
+    assign(fresh);
+    if (!fresh.financial) edit(true);
+  }
+  useEffect(() => {
+    refresh().catch((e) => fail(e.message));
+  }, []);
+  async function run(fn: () => Promise<unknown>, msg: string) {
+    if (busy) return false;
+    wait(true);
+    fail("");
     try {
-      save(next);
-    } catch {
-      tell("Storage unavailable. Changes last until refresh.");
+      await fn();
+      await refresh();
+      tell(msg);
+      return true;
+    } catch (e) {
+      fail((e as Error).message);
+      return false;
+    } finally {
+      wait(false);
     }
   }
+  if (!data)
+    return (
+      <div className="card" role="status">
+        {error || "Loading your workspace…"}
+        {error && <button onClick={() => location.reload()}>Retry</button>}
+      </div>
+    );
+  const current = data;
+  async function update(d: Partial<Demo>, msg = "") {
+    if (d.rate !== undefined) setRate(d.rate);
+    if (!d.p && !d.tx) return true;
+    return run(async () => {
+      if (d.p) await saveProfile(d.p, current);
+      if (d.tx) {
+        const transactions = d.tx.slice(demo.tx.length).map((t) => ({
+          amount: t.paise / 100,
+          category: t.category,
+          merchant_name: t.merchant,
+          transaction_type: "debit",
+          transaction_at: t.date + "T12:00:00Z",
+          source: sample ? "synthetic" : "manual_entry",
+          external_event_id: JSON.stringify([
+            t.date,
+            t.merchant,
+            t.paise,
+            t.category,
+          ]),
+        }));
+        if (transactions.length) {
+          const result = await api("dashboards/analytics/transactions", {
+            transactions,
+          });
+          if (!result.inserted_count)
+            throw Error("Duplicate purchase. No extra credit.");
+        }
+      }
+    }, msg);
+  }
   function reset() {
-    update(initial, "Demo data restored");
-    bump((v) => v + 1);
-    edit(false);
+    if (
+      sample &&
+      window.confirm("Restore the sample profile? Transactions stay unchanged.")
+    )
+      void update(
+        {
+          p: {
+            ...initial.p,
+            name: "Aarav Demo",
+            income: 35000,
+            essential: 18000,
+            extra: 4000,
+            debt: 5000,
+            savings: 50000,
+          },
+        },
+        "Profile restored",
+      ).then((ok) => {
+        if (ok) {
+          bump((v) => v + 1);
+          edit(false);
+        }
+      });
+  }
+  function logout() {
+    void api("auth/logout", {}).catch(() => {});
+    sessionStorage.removeItem(sessionKey);
+    location.assign("/");
   }
   function editor() {
     open(false);
@@ -165,6 +258,8 @@ function App() {
             {name}
           </NavLink>
         ))}
+        <a href="/">Pehla Kadam</a>
+        <button onClick={logout}>Sign out</button>
       </nav>
       <div className="mt-auto">
         <button
@@ -181,7 +276,8 @@ function App() {
           </span>
         </button>
         <div className="demo">
-          <FlaskConical size={17} /> Hackathon prototype · Demo data
+          <FlaskConical size={17} />{" "}
+          {sample ? "Synthetic demo · Virtual only" : "Virtual only"}
         </div>
         <button className="profile" onClick={editor}>
           <span className="avatar">
@@ -195,7 +291,7 @@ function App() {
           </span>
           <span className="truncate">
             {demo.p.name}
-            <small>Demo profile · Edit</small>
+            <small>Profile · Edit</small>
           </span>
           <ChevronsUpDown size={17} className="ml-auto" />
         </button>
@@ -203,87 +299,97 @@ function App() {
     </>
   );
   return (
-    <Context.Provider value={{ ...demo, update, edit: editor }}>
-      <aside>{sidebar}</aside>
-      {menu && (
-        <Modal title="Navigation" drawer close={() => open(false)}>
-          <div className="mobileNav">{sidebar}</div>
-        </Modal>
-      )}
-      <main>
-        <div className="wrap">
-          <header className="row">
-            <div className="flex items-center gap-2">
-              <button
-                className="mobile"
-                aria-label="Open navigation"
-                onClick={() => open(true)}
-              >
-                <Menu />
-              </button>
-              <div>
-                <h1>{page[1]}</h1>
-                <p>
-                  {page[4]}
-                  {page === pages[0]
-                    ? ", " + demo.p.name.trim().split(" ")[0] + "."
-                    : ""}
-                </p>
+    <WorkspaceContext.Provider
+      value={{ data, demo: sample, run, refresh, busy }}
+    >
+      <Context.Provider value={{ ...demo, update, edit: editor }}>
+        <aside>{sidebar}</aside>
+        {menu && (
+          <Modal title="Navigation" drawer close={() => open(false)}>
+            <div className="mobileNav">{sidebar}</div>
+          </Modal>
+        )}
+        <main>
+          <div className="wrap">
+            <header className="row">
+              <div className="flex items-center gap-2">
+                <button
+                  className="mobile"
+                  aria-label="Open navigation"
+                  onClick={() => open(true)}
+                >
+                  <Menu />
+                </button>
+                <div>
+                  <h1>{page[1]}</h1>
+                  <p>
+                    {page[4]}
+                    {page === pages[0]
+                      ? ", " + demo.p.name.trim().split(" ")[0] + "."
+                      : ""}
+                  </p>
+                </div>
               </div>
+              <button
+                className="edit"
+                onClick={editor}
+                aria-label="Edit profile"
+              >
+                <PencilLine size={17} />
+                <span>Edit profile</span>
+              </button>
+            </header>
+            <div className="mobile text-xs mb-4">
+              {sample ? "Synthetic demo · Virtual only" : "Virtual only"}
             </div>
-            <button
-              className="edit"
-              onClick={editor}
-              aria-label="Edit demo profile"
-            >
-              <PencilLine size={17} />
-              <span>Edit demo profile</span>
-            </button>
-          </header>
-          <div className="mobile text-xs mb-4">
-            Hackathon prototype · Demo data
+            {error && <p role="alert">{error}</p>}
+            {busy && <p role="status">Updating…</p>}
+            <div key={version} className="stack">
+              <Suspense fallback={<p role="status">Loading dashboard…</p>}>
+                {!data.financial ? (
+                  <button onClick={editor}>Complete your profile</button>
+                ) : (
+                  <Routes>
+                    {pages.map(([path, , , Screen]) => (
+                      <Route key={path} path={path} element={<Screen />} />
+                    ))}
+                    <Route
+                      path="*"
+                      element={<Navigate replace to={pages[0][0]} />}
+                    />
+                  </Routes>
+                )}
+              </Suspense>
+            </div>
+            <footer>
+              For education only. Market-linked investments can lose value.
+              Historical performance does not guarantee future results. No real
+              money moves. For personal securities advice, consult a{" "}
+              <a
+                href="https://investor.sebi.gov.in/investment_advisor.html"
+                target="_blank"
+                rel="noreferrer"
+              >
+                SEBI-registered investment adviser
+              </a>
+              .
+              <br />
+              Built for the Paytm Build for India AI Hackathon
+            </footer>
           </div>
-          <div key={version} className="stack">
-            <Suspense fallback={<p role="status">Loading dashboard…</p>}>
-              <Routes>
-                {pages.map(([path, , , Screen]) => (
-                  <Route key={path} path={path} element={<Screen />} />
-                ))}
-                <Route
-                  path="*"
-                  element={<Navigate replace to={pages[0][0]} />}
-                />
-              </Routes>
-            </Suspense>
+        </main>
+        {editing && <Editor close={() => edit(false)} reset={reset} />}{" "}
+        {toast && (
+          <div className="toast" role="status">
+            {toast}
           </div>
-          <footer>
-            For education only. Market-linked investments can lose value.
-            Historical performance does not guarantee future results. No real
-            money moves. For personal securities advice, consult a{" "}
-            <a
-              href="https://investor.sebi.gov.in/investment_advisor.html"
-              target="_blank"
-              rel="noreferrer"
-            >
-              SEBI-registered investment adviser
-            </a>
-            .
-            <br />
-            Built for the Paytm Build for India AI Hackathon
-          </footer>
-        </div>
-      </main>
-      {editing && <Editor close={() => edit(false)} reset={reset} />}{" "}
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-        </div>
-      )}
-    </Context.Provider>
+        )}
+      </Context.Provider>
+    </WorkspaceContext.Provider>
   );
 }
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <App />
+    <Session>{(sample) => <App sample={sample} />}</Session>
   </BrowserRouter>,
 );

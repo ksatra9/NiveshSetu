@@ -499,7 +499,7 @@ function Emergency() {
     </Card>
   );
 }
-export default function Simulator() {
+export default function Simulator({ ask }: { ask?: (q: string) => void } = {}) {
   return (
     <section
       className="crisis stack"
@@ -525,9 +525,14 @@ export default function Simulator() {
         Historical performance does not guarantee future results. Market-linked
         investments can lose value.
       </Note>
-      <button disabled>
+      <button
+        onClick={() => {
+          ask?.("Explain a market crash and how recovery works");
+          window.scrollTo(0, 0);
+        }}
+      >
         <Sparkles size={17} />
-        Ask AI to explain this — coming after backend integration
+        Ask about market recovery
       </button>
     </section>
   );

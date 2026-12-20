@@ -319,7 +319,7 @@ export function App({ presenter }: { presenter: boolean }) {
 
   return <div className={`workspace${presenter ? ' presenter-workspace' : ''}${stage === 'intelligence' ? ' intelligence-workspace' : ''}`}>
     <div className="app-shell">
-      <header className="app-header"><Brand /><label className="language-select"><Icon name="globe" /><select aria-label={t.language} value={language} onChange={(event) => { setLanguage(event.target.value as Language); setStatus(''); }}>{Object.entries(languages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select><Icon name="chevron" /></label></header>
+      <header className="app-header"><Brand /><a href="/financial-readiness" style={{fontSize:13,fontWeight:600}}>My money</a><label className="language-select"><Icon name="globe" /><select aria-label={t.language} value={language} onChange={(event) => { setLanguage(event.target.value as Language); setStatus(''); }}>{Object.entries(languages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select><Icon name="chevron" /></label></header>
       {stage !== 'invite' && stage !== 'exit' && stage !== 'readiness' && stage !== 'intelligence' && <nav className="app-nav" aria-label={t.progress.replace(' {step}', '')}>
         <button className="quiet" onClick={back}><Icon name="back" />{t.back}</button>
         {stages[stage] && <span>{fill(t.progress, { step: stages[stage] })}</span>}

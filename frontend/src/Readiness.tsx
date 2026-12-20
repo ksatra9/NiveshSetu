@@ -1,3 +1,4 @@
+import { useWorkspace } from "./api";
 import {
   ShieldCheck,
   Percent,
@@ -14,8 +15,18 @@ import { Link } from "react-router-dom";
 import { useDemo } from "./ui";
 import { metrics, money, budget, goalPace } from "./math";
 export default function Readiness() {
+  const { data, demo } = useWorkspace();
   const { p, edit } = useDemo(),
-    { score, coverage, surplus, ratio, expenses } = metrics(p);
+    { surplus, ratio, expenses } = metrics(p);
+  const latest = data.readiness?.latest;
+  if (!latest)
+    return (
+      <button onClick={edit}>
+        Enter positive income to calculate readiness
+      </button>
+    );
+  const score = latest.readiness_score,
+    coverage = latest.emergency_coverage_months;
   const angle = Math.PI * (1 - score / 100);
   const rows = budget(p);
   return (
@@ -23,7 +34,9 @@ export default function Readiness() {
       <Welcome />
       <div className="row snapshot">
         <h2>Your financial snapshot</h2>
-        <span className="sample">Sample data</span>
+        <span className="sample">
+          {demo ? "Synthetic demo" : "Saved profile"}
+        </span>
       </div>
       <div className="overview">
         <section className="scorePanel">
@@ -90,7 +103,7 @@ export default function Readiness() {
               ? "Enter essential expenses to see your savings cover."
               : "Savings cover " +
                 coverage.toFixed(1) +
-                " months of essentials."}{" "}
+                " months of essentials and EMI."}{" "}
             {surplus < 0
               ? "Spending exceeds income by " + money(-surplus) + "."
               : surplus
@@ -160,18 +173,38 @@ export default function Readiness() {
         <p>
           Monthly surplus is income minus essential and discretionary expenses
           and debt payments. Emergency coverage divides savings by essential
-          expenses. Debt ratio divides monthly payments by income.
+          expenses plus EMI. Debt ratio divides monthly payments by income.
         </p>
         <p>
-          We round the sum of four scores. Coverage earns 10 points per month up
-          to 30. Each positive percentage point of income left over earns 1.5
-          points up to 30. Debt earns 25 minus the debt percentage, with a
-          minimum of zero. Undefined ratios earn zero. Stable, variable and
-          uncertain income earn 15, 8 and 0 respectively. Scores of 40 and 70
-          start the next bands.
+          The score weights emergency coverage at 35%, savings rate at 25%, debt
+          load at 20% and income stability at 20%. Six months of coverage and a
+          30% savings rate earn full points in those categories. Debt points
+          fall to zero at 50% of income.
         </p>
+        <p>
+          Savings rate {(latest.savings_ratio * 100).toFixed(1)}% · Stability{" "}
+          {latest.income_stability_score}/100 · Unallocated surplus{" "}
+          {money(Math.max(0, surplus))}
+        </p>
+        <h3>Readiness history</h3>
+        {data.readiness?.history.map((h) => (
+          <p key={h.created_at}>
+            {new Date(h.created_at).toLocaleString()} · {h.readiness_score}/100
+          </p>
+        ))}
       </details>
 
+      {data.goals.length > 0 && (
+        <details className="card">
+          <summary>All saved goals</summary>
+          {data.goals.map((g, i) => (
+            <p key={i}>
+              {g.goal_name} · {money(g.current_savings || 0)} of{" "}
+              {money(g.target_amount)} by {g.target_date}
+            </p>
+          ))}
+        </details>
+      )}
       <div className="quickGrid">
         <section className="card">
           <div className="statLabel">

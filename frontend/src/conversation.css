@@ -272,3 +272,9 @@
     opacity: 1;
   }
 }
+
+.resultBlock { margin: 12px 0; padding: 14px; background: #f4f8ff; border-radius: 14px; min-width: 0; overflow-wrap:anywhere }
+.resultBlock .actions, .chatHead .actions {flex-wrap:wrap}
+.resultBlock button {white-space:normal; height:auto; text-align:left; padding:8px 12px}
+.chatShell .answer > div { min-width:0; max-width:100%; }
+@media(max-width:600px){.chatHead {flex-wrap:wrap}.chatShell .answer > div{max-width:calc(100% - 46px)}}

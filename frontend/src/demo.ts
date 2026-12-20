@@ -1,5 +1,6 @@
 export const profile = {
   name: "Priya Sharma",
+  consent:false,
   income: 45000,
   essential: 25000,
   extra: 7000,
@@ -16,6 +17,8 @@ export type Transaction = {
   category: string;
   date: string;
   paise: number;
+  roundup?: number;
+  source?:string;
 };
 export type Scenario = {
   loss: number;

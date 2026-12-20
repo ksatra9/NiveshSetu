@@ -1,9 +1,3 @@
-import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/noto-sans-devanagari';
-import { App } from './App.tsx';
-import './style.css';
-import './tailwind.css';
-
-const path = window.location.pathname.replace(/\/+$/, '');
-createRoot(document.getElementById('root')!).render(<App presenter={path === '/presenter'} />);
+const workspace = /^\/(financial-readiness|digital-twin|shadow-investment|adaptive-sip|analytics|ai-companion|learn-investing|compare-options)\/?$/
+if (workspace.test(location.pathname)) void import('../frontend/src/main')
+else void import('./practice')

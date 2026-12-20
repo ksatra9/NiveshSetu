@@ -290,6 +290,11 @@ class InMemorySupabaseStore:
                 "metadata": {"asset": "index_basket"}, "created_at": now,
             },
         ])
+        self.tables["financial_goals"].append({
+            "id": new_uuid(), "user_id": DEMO_USER_ID, "goal_name": "Education",
+            "target_amount": 200000, "target_date": f"{datetime.now().year + 3}-12-01",
+            "current_savings": 0, "goal_type": "education", "status": "active",
+        })
         # Seed sample synthetic transactions from JSON
         for idx, tx in enumerate(load_json_dataset("synthetic_transactions.json")["salaried_starter"]):
             self.tables["transactions"].append({
@@ -713,14 +718,15 @@ class SupabaseGateway:
         self._live_client: Any = None
         self.memory_store = InMemorySupabaseStore(seed_demo=True)
 
-        if not force_in_memory and self.url and self.service_role_key:
+        if not force_in_memory and not settings.DEMO_MODE:
+            if not self.url or not self.service_role_key:
+                raise RuntimeError("Live mode requires Supabase URL and server credentials.")
             try:
                 from supabase import create_client
 
                 self._live_client = create_client(self.url, self.service_role_key)
             except Exception as exc:
-                logger.warning("Could not initialize live Supabase client, using in-memory store: %s", exc)
-                self._live_client = None
+                raise RuntimeError("Unable to initialize Supabase") from None
 
     @property
     def is_live(self) -> bool:

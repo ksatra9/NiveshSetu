@@ -31,7 +31,8 @@ class Settings(BaseSettings):
     SUPABASE_JWKS_URL: str = ""
 
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-helium"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    LIVE_AI: bool = False
 
     SARVAM_API_KEY: str = ""
     SARVAM_BASE_URL: str = "https://api.sarvam.ai"

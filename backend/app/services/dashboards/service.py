@@ -51,22 +51,7 @@ SYNTHETIC_ASSET_PRICES: dict[str, tuple[str, float]] = {
 def _require_fp(user_id: str) -> dict[str, Any]:
     fp = FinancialProfileRepository().get_by_user(user_id)
     if fp is None:
-        return {
-            "monthly_income": 35000.0,
-            "monthly_essential_expenses": 18000.0,
-            "monthly_discretionary_expenses": 4000.0,
-            "monthly_emi": 5000.0,
-            "total_debt": 45000.0,
-            "emergency_fund": 50000.0,
-            "cash_savings": 12000.0,
-            "fd_value": 30000.0,
-            "gold_value": 20000.0,
-            "mutual_fund_value": 0.0,
-            "monthly_sip": 2000.0,
-            "income_type": "salaried",
-            "risk_tolerance": "conservative",
-            "data_source": "synthetic",
-        }
+        raise InvalidInputError("Save your financial profile first.")
     return fp
 
 
@@ -244,7 +229,22 @@ def shadow_invest(user_id: str, req: VirtualInvestRequest) -> dict[str, Any]:
     p_repo = PortfolioRepository()
     wallet = w_repo.get_or_create_wallet(user_id)
     asset_name, unit_price = SYNTHETIC_ASSET_PRICES[req.asset_type]
+    if w_repo.gateway.is_live:
+        result = w_repo.gateway.raw_client.rpc("invest_virtual_atomic", {
+            "p_user_id":user_id, "p_wallet_id":wallet["id"], "p_key":req.idempotency_key,
+            "p_amount":req.amount, "p_asset":req.asset_type, "p_name":asset_name, "p_price":unit_price,
+        }).execute().data
+        return {"ledger_entry": result if isinstance(result, dict) else result[0], **get_shadow_wallet_overview(user_id)}
+    store = w_repo.gateway.memory_store
+    with store._lock:
+        existing = store.select("virtual_wallet_ledger", filters={
+            "wallet_id":wallet["id"], "idempotency_key":req.idempotency_key}, is_service_role=True)
+        if existing:
+            return {"ledger_entry":existing[0], **get_shadow_wallet_overview(user_id)}
+        return _buy_virtual(user_id, req, w_repo, p_repo, wallet, asset_name, unit_price)
 
+
+def _buy_virtual(user_id, req, w_repo, p_repo, wallet, asset_name, unit_price):
     # Deduct atomically first (raises InvalidInputError on insufficient balance)
     ledger_entry = w_repo.record_entry(
         user_id=user_id,
@@ -316,7 +316,7 @@ def compute_adaptive_sip_month(user_id: str, req: AdaptiveSIPComputeRequest) -> 
         adaptive = round(min(max(min_amt, target * 0.5), surplus * 0.5), 2)
         pause_reason = f"Reduced virtual SIP while building emergency reserve toward {reserve_req:.1f}m."
     else:
-        adaptive = round(min(max_amt, max(min_amt, min(target, surplus * 0.35))), 2)
+        adaptive = round(min(surplus, max_amt, max(min_amt, min(target, surplus * 0.35))), 2)
 
     rec = repo.record_history(
         user_id,
@@ -360,9 +360,8 @@ def ingest_and_analyse_transactions(user_id: str, req: TransactionIngestRequest)
     for item in req.transactions:
         roundup = 0.0
         if item.transaction_type == "debit":
-            unit = float(item.round_up_unit)
-            rem = item.amount % unit
-            roundup = round((math.ceil(item.amount / unit) * unit - item.amount) if rem != 0 else 0.0, 2)
+            paise = int(Decimal(str(item.amount)) * 100)
+            roundup = (-paise % (item.round_up_unit * 100)) / 100
         row, created = tx_repo.add_transaction(
             user_id,
             {

@@ -12,13 +12,13 @@ class DigitalTwinRequest(BaseModel):
 
 
 class VirtualDepositRequest(BaseModel):
-    amount: float = Field(..., gt=0, le=1000000)
+    amount: float = Field(..., ge=0.01, le=1000000, multiple_of=0.01)
     idempotency_key: str = Field(..., min_length=1, max_length=120)
 
 
 class VirtualInvestRequest(BaseModel):
     asset_type: Literal["index_basket", "debt_basket", "gold_synthetic", "fd_synthetic", "liquid_cash"] = "index_basket"
-    amount: float = Field(..., gt=0, le=1000000)
+    amount: float = Field(..., ge=0.01, le=1000000, multiple_of=0.01)
     idempotency_key: str = Field(..., min_length=1, max_length=120)
 
 
@@ -39,7 +39,7 @@ class AdaptiveSIPComputeRequest(BaseModel):
 
 class TransactionIngestItem(BaseModel):
     external_event_id: Optional[str] = None
-    amount: float = Field(..., gt=0)
+    amount: float = Field(..., ge=0.01, le=1e11, multiple_of=0.01)
     transaction_type: Literal["credit", "debit"]
     category: str = Field(..., min_length=1, max_length=60)
     merchant_name: Optional[str] = None

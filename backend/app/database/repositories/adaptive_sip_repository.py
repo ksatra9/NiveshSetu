@@ -8,7 +8,7 @@ class AdaptiveSIPRepository(BaseRepository):
     table_name = "adaptive_sip_plans"
 
     def create_plan(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
-        return self._insert({"user_id": user_id, "is_virtual": True, **data}, actor_id=user_id, is_service_role=True)
+        return self._insert({"user_id": user_id, "status": "active", "is_virtual": True, **data}, actor_id=user_id, is_service_role=True)
 
     def get_active_plan(self, user_id: str) -> dict[str, Any] | None:
         rows = self._select(filters={"user_id": user_id, "status": "active"}, order_by="updated_at", desc=True, limit=1)

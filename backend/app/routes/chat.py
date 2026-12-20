@@ -167,7 +167,10 @@ async def chat_voice_endpoint(
     language: str = Form(default="hi"),
     user: AuthenticatedUser = Depends(get_current_user),
 ) -> dict:
-    audio_bytes = await file.read()
+    audio_bytes = await file.read(5000001)
+    if len(audio_bytes)>5000000:
+        from fastapi import HTTPException
+        raise HTTPException(413, "Audio too large.")
     return NiveshSetuAgent().handle_voice_turn(
         user_id=user.user_id,
         audio_bytes=audio_bytes,
@@ -178,7 +181,7 @@ async def chat_voice_endpoint(
     )
 
 
-@router.get("/api/chat/history/{conversation_id}", summary="Get isolated SQLite conversation history and session state")
+@router.get("/api/chat/history/{conversation_id}", summary="Get owned conversation history and session state")
 def chat_history_endpoint(
     conversation_id: str,
     limit: int = Query(default=50, ge=1, le=200),

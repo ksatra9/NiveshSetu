@@ -54,4 +54,8 @@ def get_insights_categories_endpoint(
 
 @router.get("/summary/{user_id}", response_model=FeatureResponse, summary="Get latest stored insights summary (legacy demo route)")
 def get_insights_summary_endpoint(user_id: str, db: Session = Depends(get_db)) -> FeatureResponse:
+    from app.config import get_settings
+    from fastapi import HTTPException
+    if not get_settings().DEMO_MODE:
+        raise HTTPException(404, "Use authenticated insights.")
     return get_insights_summary(db, user_id)

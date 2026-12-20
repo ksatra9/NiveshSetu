@@ -30,7 +30,9 @@ class TransactionRepository(BaseRepository):
         }
         try:
             return self._insert(payload, actor_id=user_id, is_service_role=True), True
-        except ConflictError:
+        except Exception as exc:
+            if not isinstance(exc, ConflictError) and getattr(exc, "code", None) != "23505":
+                raise
             rows = self._select(
                 filters={
                     "user_id": user_id,
@@ -39,6 +41,8 @@ class TransactionRepository(BaseRepository):
                 },
                 limit=1,
             )
+            if not rows:
+                raise
             return rows[0], False
 
     def list_for_user(self, user_id: str, *, limit: int = 100, offset: int = 0) -> list[dict[str, Any]]:

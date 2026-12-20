@@ -3,7 +3,10 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
-from .engine import DATA, connect, impact, seed, simulate
+if __package__ == "backend.app":
+    from ..engine import DATA, connect, impact, seed, simulate
+else:
+    from engine import DATA, connect, impact, seed, simulate
 
 app = FastAPI(title="Pehla Kadam Financial Intelligence")
 

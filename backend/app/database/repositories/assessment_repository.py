@@ -122,7 +122,9 @@ class AssessmentRepository(BaseRepository):
         sess = store.update(
             "assessment_sessions",
             {"id": session_id, "user_id": user_id},
-            {"correct_answers": correct, "score": score},
+            {"correct_answers": correct, "score": score,
+             **({"status": "completed", "completed_at": utcnow_iso()} if total == self._select(
+                 filters={"id": session_id, "user_id": user_id}, limit=1)[0]["total_questions"] else {})},
             is_service_role=True,
         )[0]
         return {"answer": ans, "session": sess}

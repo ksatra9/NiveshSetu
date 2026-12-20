@@ -15,14 +15,28 @@ from app.schemas.auth import (
     SignupRequest,
 )
 
+def auth_client():
+    from supabase import create_client
+    settings = get_settings()
+    return create_client(settings.SUPABASE_URL, settings.SUPABASE_PUBLISHABLE_KEY).auth
+
+
 router = APIRouter(tags=["Auth & Profiles"])
+
+
+@router.post("/api/auth/demo")
+def demo_session():
+    settings = get_settings()
+    if not settings.DEMO_MODE or settings.APP_ENV == "production" or get_supabase_gateway().is_live:
+        raise InvalidInputError("Demo disabled.")
+    return {"access_token": DEMO_TOKEN_PREFIX + DEMO_USER_ID}
 
 
 @router.post("/api/auth/signup", summary="Sign up via Supabase Auth")
 def signup_endpoint(payload: SignupRequest) -> dict:
     gw = get_supabase_gateway()
     if gw.is_live:
-        res = gw.raw_client.auth.sign_up({
+        res = auth_client().sign_up({
             "email": payload.email,
             "password": payload.password,
             "options": {"data": {"full_name": payload.full_name, "preferred_language": payload.preferred_language}},
@@ -50,7 +64,11 @@ def signup_endpoint(payload: SignupRequest) -> dict:
 def login_endpoint(payload: LoginRequest) -> dict:
     gw = get_supabase_gateway()
     if gw.is_live:
-        res = gw.raw_client.auth.sign_in_with_password({"email": payload.email, "password": payload.password})
+        from fastapi import HTTPException
+        try:
+            res = auth_client().sign_in_with_password({"email": payload.email, "password": payload.password})
+        except Exception:
+            raise HTTPException(401, "Sign-in failed.") from None
         return {
             "user_id": str(res.user.id),
             "email": res.user.email,
@@ -77,7 +95,7 @@ def logout_endpoint(user: AuthenticatedUser = Depends(get_current_user)) -> dict
     gw = get_supabase_gateway()
     if gw.is_live:
         try:
-            gw.raw_client.auth.sign_out()
+            gw.raw_client.auth.admin.sign_out(user.access_token, scope="local")
         except Exception:
             pass
     return {"status": "logged_out", "user_id": user.user_id}
@@ -87,7 +105,7 @@ def logout_endpoint(user: AuthenticatedUser = Depends(get_current_user)) -> dict
 def reset_password_endpoint(payload: ResetPasswordRequest) -> dict:
     gw = get_supabase_gateway()
     if gw.is_live:
-        gw.raw_client.auth.reset_password_email(payload.email)
+        auth_client().reset_password_email(payload.email)
         return {"status": "reset_email_requested", "mode": "live"}
     return {"status": "reset_email_requested", "mode": "demo_offline"}
 

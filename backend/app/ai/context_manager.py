@@ -27,12 +27,15 @@ class AgentContext:
     recent_fears: list[dict[str, Any]]
     active_simulation: dict[str, Any]
     assessment_state: dict[str, Any]
+    context_summary: str = ""
     recent_messages: list[dict[str, Any]] = field(default_factory=list)
 
     def to_prompt_summary(self) -> str:
         """Render a compact, non-sensitive summary suitable for Gemini system context."""
         fp = self.financial_profile or {}
         lines = [f"Preferred language: {self.preferred_language}"]
+        if self.context_summary:
+            lines.append("Previous topic: " + self.context_summary[:250])
         if fp:
             lines.append(
                 "Saved financial profile: "
@@ -158,4 +161,5 @@ class ContextManager:
             active_simulation=active_sim,
             assessment_state=assess_state,
             recent_messages=bounded,
+            context_summary=conv.get("context_summary") or "",
         )

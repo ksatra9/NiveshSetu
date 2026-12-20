@@ -82,7 +82,13 @@ class MessageRepository(BaseRepository):
         limit: int = 20,
     ) -> dict[str, Any]:
         """Cursor-based pagination ordered ascending by sequence_number."""
-        all_msgs = self._select(filters={"conversation_id": conversation_id}, order_by="sequence_number", desc=False)
+        if self.gateway.is_live:
+            query = self.gateway.raw_client.table(self.table_name).select("*").eq("conversation_id", conversation_id)
+            if cursor_seq is not None:
+                query = query.lt("sequence_number", cursor_seq)
+            all_msgs = list(reversed(query.order("sequence_number", desc=True).limit(limit+1).execute().data or []))
+        else:
+            all_msgs = self._select(filters={"conversation_id": conversation_id}, order_by="sequence_number", desc=False)
         if cursor_seq is not None:
             all_msgs = [m for m in all_msgs if m["sequence_number"] < cursor_seq]
         window = all_msgs[-limit:] if limit > 0 else all_msgs

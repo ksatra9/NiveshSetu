@@ -58,6 +58,11 @@ def execute_assessment_tool(
     db: Any = None,
     log_tool_call: bool = True,
 ) -> dict[str, Any]:
+    if db is None:
+        from app.database import SessionLocal
+        with SessionLocal() as session:
+            return execute_assessment_tool(tool_name, user_id=user_id, conversation_id=conversation_id,
+                arguments=arguments, gemini_client=gemini_client, db=session, log_tool_call=log_tool_call)
     if tool_name not in TOOL_SPECS:
         raise ValueError(f"Unknown assessment tool: '{tool_name}'.")
     model_cls, _ = TOOL_SPECS[tool_name]
@@ -82,6 +87,8 @@ def execute_assessment_tool(
                 user_answer=args["user_answer"],
                 authenticated_user_id=user_id,
             ).model_dump()
+        from app.services.financial_assessment.service import require_owner
+        require_owner(db, args["session_id"], user_id)
         return generate_assessment_feedback(db, args["session_id"], gemini_client=gemini_client).model_dump()
     except Exception as exc:
         status = "failed"

@@ -107,6 +107,8 @@ class ConversationManager:
     """Thread-safe SQLite conversation store mirrored to Supabase repositories."""
 
     def __init__(self, session_factory=None) -> None:
+        from app.database.supabase_client import get_supabase_gateway
+        self._live = get_supabase_gateway().is_live
         self._session_factory = session_factory or SessionLocal
         if session_factory is None:
             _ensure_tables()
@@ -145,8 +147,12 @@ class ConversationManager:
                 )
                 conversation_id = conversation_id or supa_conv["id"]
             except Exception:
-                pass
+                from app.database.supabase_client import get_supabase_gateway
+                if get_supabase_gateway().is_live:
+                    raise
 
+        if self._live:
+            return self.get_conversation(conversation_id, user_id)
         cid = conversation_id or f"conv_{uuid.uuid4().hex[:12]}"
         with self._session() as db:
             existing = db.get(AgentConversation, cid)
@@ -170,6 +176,11 @@ class ConversationManager:
 
     def ensure_synced_from_supabase(self, conversation_id: str, user_id: str) -> dict[str, Any]:
         """Verify ownership across SQLite or Supabase and ensure a SQLite row exists."""
+        if self._live:
+            row = ConversationRepository().get_owned(conversation_id, user_id)
+            context = row.get("session_context") or {}
+            return {**row, "preferred_language": row["language"],
+                    **{k: context.get(k, {}) for k in ("active_simulation", "assessment_state", "learning_progress")}}
         with self._session() as db:
             row = db.get(AgentConversation, conversation_id)
             if row is not None:
@@ -199,6 +210,8 @@ class ConversationManager:
         limit: int = 30,
         offset: int = 0,
     ) -> list[dict[str, Any]]:
+        if self._live:
+            return ConversationRepository().list_for_user(user_id, include_archived=include_archived, limit=limit, offset=offset)
         with self._session() as db:
             stmt = select(AgentConversation).where(AgentConversation.user_id == user_id)
             if not include_archived:
@@ -215,6 +228,10 @@ class ConversationManager:
         limit: int = 50,
     ) -> dict[str, Any]:
         conv = self.get_conversation(conversation_id, user_id)
+        if self._live:
+            return {"conversation": conv, "messages": MessageRepository().list_paginated(conversation_id, limit=limit)["messages"],
+                    "tool_summaries": ToolCallRepository().list_for_conversation(conversation_id, limit=limit*2),
+                    **{k: conv[k] for k in ("active_simulation", "assessment_state", "learning_progress")}}
         with self._session() as db:
             msg_stmt = (
                 select(AgentMessage)
@@ -248,6 +265,9 @@ class ConversationManager:
         *,
         limit: int = 20,
     ) -> list[dict[str, Any]]:
+        if self._live:
+            self.get_conversation(conversation_id, user_id)
+            return MessageRepository().list_paginated(conversation_id, limit=limit)["messages"]
         with self._session() as db:
             stmt = (
                 select(AgentMessage)
@@ -267,6 +287,15 @@ class ConversationManager:
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         if not client_message_id:
             return None, None
+        if self._live:
+            self.get_conversation(conversation_id, user_id)
+            table = MessageRepository().gateway.raw_client.table("chat_messages")
+            user_rows = table.select("*").eq("conversation_id", conversation_id).eq("client_message_id", client_message_id).limit(1).execute().data
+            if not user_rows:
+                return None, None
+            replies = table.select("*").eq("conversation_id", conversation_id).eq("role", "assistant").contains(
+                "metadata", {"reply_to_client_message_id": client_message_id}).limit(1).execute().data
+            return user_rows[0], replies[0] if replies else None
         with self._session() as db:
             user_row = db.execute(
                 select(AgentMessage).where(
@@ -334,8 +363,12 @@ class ConversationManager:
                 )
                 supa_msg_id = supa_msg["id"]
             except Exception:
-                pass
+                from app.database.supabase_client import get_supabase_gateway
+                if get_supabase_gateway().is_live:
+                    raise
 
+        if self._live:
+            return supa_msg
         mid = supa_msg_id or f"msg_{uuid.uuid4().hex[:12]}"
         with self._session() as db:
             existing = db.get(AgentMessage, mid)
@@ -374,6 +407,13 @@ class ConversationManager:
             return _msg_to_dict(row)
 
     def update_message_audio_path(self, message_id: str, user_id: str, audio_storage_path: str) -> None:
+        if self._live:
+            repo = MessageRepository()
+            rows = repo._select(filters={"id":message_id}, limit=1)
+            if rows:
+                self.get_conversation(rows[0]["conversation_id"], user_id)
+                repo.update_message(message_id, {"audio_storage_path": audio_storage_path})
+            return
         with self._session() as db:
             row = db.get(AgentMessage, message_id)
             if row is not None and row.user_id == user_id:
@@ -401,6 +441,12 @@ class ConversationManager:
     ) -> dict[str, Any]:
         safe_in = redact_sensitive_fields(input_parameters)
         safe_out = redact_sensitive_fields(output_summary)
+        if self._live:
+            self.get_conversation(conversation_id, user_id)
+            return ToolCallRepository().record(
+                conversation_id=conversation_id, message_id=message_id, tool_call_identifier=tool_call_id,
+                tool_name=tool_name, feature_type=feature_type, input_parameters=safe_in,
+                output_result=safe_out, status=status, execution_time_ms=execution_time_ms, error_message=error_message)
         with self._session() as db:
             row = AgentToolSummary(
                 conversation_id=conversation_id,
@@ -434,7 +480,9 @@ class ConversationManager:
                     error_message=error_message,
                 )
             except Exception:
-                pass
+                from app.database.supabase_client import get_supabase_gateway
+                if get_supabase_gateway().is_live:
+                    raise
         return result
 
     def update_session_state(
@@ -450,6 +498,17 @@ class ConversationManager:
         context_summary: str | None = None,
         sync_supabase: bool = True,
     ) -> dict[str, Any]:
+        if self._live:
+            conv = self.get_conversation(conversation_id, user_id)
+            context = dict(conv.get("session_context") or {})
+            for key, value in (("active_simulation",active_simulation), ("assessment_state",assessment_state),
+                               ("learning_progress",learning_progress)):
+                if value is not None:
+                    context[key] = value
+            patch = {"language":preferred_language, "active_feature":active_feature,
+                     "context_summary":context_summary, "session_context":context}
+            ConversationRepository().update_owned(conversation_id, user_id, {k:v for k,v in patch.items() if v is not None})
+            return self.get_conversation(conversation_id, user_id)
         with self._session() as db:
             row = db.get(AgentConversation, conversation_id)
             if row is None or row.user_id != user_id:
@@ -486,12 +545,16 @@ class ConversationManager:
                     },
                 )
             except Exception:
-                pass
+                from app.database.supabase_client import get_supabase_gateway
+                if get_supabase_gateway().is_live:
+                    raise
         return out
 
     def delete_conversation(self, conversation_id: str, user_id: str) -> bool:
         # Ensure user owns this conversation in SQLite or Supabase
         self.get_conversation(conversation_id, user_id)
+        if self._live:
+            return ConversationRepository().delete_owned(conversation_id, user_id)
         with self._session() as db:
             db.query(AgentToolSummary).filter(
                 AgentToolSummary.conversation_id == conversation_id,

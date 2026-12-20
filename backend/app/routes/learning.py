@@ -1,7 +1,8 @@
 """API routes for Feature 3 — Independent Adaptive Learning Journey."""
 
 from typing import Optional
-from fastapi import APIRouter, Depends, Query
+from app.config import get_settings
+from fastapi import HTTPException, APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.database.auth import AuthenticatedUser, get_current_user, get_optional_user
@@ -44,6 +45,8 @@ def get_authenticated_progress_endpoint(
 
 @router.get("/progress/{user_id}", response_model=FeatureResponse, summary="Get stored learning progress for a user (legacy demo route)")
 def get_progress_endpoint(user_id: str, db: Session = Depends(get_db)) -> FeatureResponse:
+    if not get_settings().DEMO_MODE:
+        raise HTTPException(404, "Use authenticated progress.")
     return get_learning_progress(db, user_id)
 
 
@@ -80,6 +83,8 @@ def next_authenticated_lesson_endpoint(
 
 @router.get("/next/{user_id}", response_model=FeatureResponse, summary="Select the next highest-priority lesson (legacy demo route)")
 def next_lesson_endpoint(user_id: str, db: Session = Depends(get_db)) -> FeatureResponse:
+    if not get_settings().DEMO_MODE:
+        raise HTTPException(404, "Use authenticated lesson selection.")
     return select_next_lesson(db, user_id)
 
 

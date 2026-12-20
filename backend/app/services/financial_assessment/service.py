@@ -231,6 +231,13 @@ def _grade_single(q: dict[str, Any], user_answer: Any) -> bool:
     return str(user_answer).strip().lower() == str(correct).strip().lower()
 
 
+def require_owner(db, session_id, uid):
+    session = db.get(AssessmentSession, session_id)
+    if session is None or (not session_id.startswith("assess_") and session.user_id != uid):
+        raise ResourceNotFoundError("Assessment not found.")
+    return session
+
+
 def evaluate_answer(
     db: Session,
     session_id: str,
@@ -239,10 +246,7 @@ def evaluate_answer(
     *,
     authenticated_user_id: str | None = None,
 ) -> FeatureResponse:
-    session = db.get(AssessmentSession, session_id)
-    if session is None:
-        raise ResourceNotFoundError(f"Assessment session '{session_id}' not found.")
-
+    session = require_owner(db, session_id, authenticated_user_id)
     q_ids = json.loads(session.question_ids_json or "[]")
     if question_id not in q_ids:
         raise InvalidInputError(f"Question '{question_id}' does not belong to session '{session_id}'.")
@@ -256,6 +260,14 @@ def evaluate_answer(
         raise ResourceNotFoundError(f"Question '{question_id}' not found in reviewed bank.")
 
     is_correct = _grade_single(q, user_answer)
+    if authenticated_user_id and not session_id.startswith("assess_"):
+        repo = AssessmentRepository()
+        repo.save_answer_and_rescore(
+            session_id=session_id, user_id=authenticated_user_id,
+            question_id=str(uuid.uuid5(uuid.UUID("11111111-2222-3333-4444-555555555555"), f"question:{question_id}")),
+            presented_question=_strip_answer_key(q), user_answer=user_answer, is_correct=is_correct,
+            ai_feedback=q["explanation"],
+        )
     answers[question_id] = {
         "user_answer": user_answer,
         "is_correct": is_correct,
@@ -279,6 +291,7 @@ def evaluate_answer(
         "correct_answer": q["correct_answer"],
         "explanation": q["explanation"],
         "recommended_lesson_id": q["lesson_id"] if not is_correct else None,
+        "literacy_score": session.literacy_score if session.status == "completed" else None,
     }
     components = _build_assessment_components(
         current_question=next_q,
@@ -292,6 +305,7 @@ def evaluate_answer(
         input_assumptions={"session_id": session_id, "question_id": question_id},
         calculated_results={
             **feedback,
+            "session_id": session_id,
             "answered_count": len(answers),
             "total_questions": len(q_ids),
             "next_question": next_q,

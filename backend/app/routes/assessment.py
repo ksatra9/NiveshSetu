@@ -51,10 +51,14 @@ def submit_answer_endpoint(
 
 
 @router.get("/results/{session_id}", response_model=FeatureResponse, summary="Get topic-wise assessment results and recommendations")
-def results_endpoint(session_id: str, db: Session = Depends(get_db)) -> FeatureResponse:
+def results_endpoint(session_id: str, db: Session = Depends(get_db), user: Optional[AuthenticatedUser] = Depends(get_optional_user)) -> FeatureResponse:
+    from app.services.financial_assessment.service import require_owner
+    require_owner(db, session_id, user.user_id if user else None)
     return generate_assessment_feedback(db, session_id)
 
 
 @router.get("/{session_id}", response_model=FeatureResponse, summary="Get assessment session status and next unanswered question")
-def get_session_endpoint(session_id: str, db: Session = Depends(get_db)) -> FeatureResponse:
+def get_session_endpoint(session_id: str, db: Session = Depends(get_db), user: Optional[AuthenticatedUser] = Depends(get_optional_user)) -> FeatureResponse:
+    from app.services.financial_assessment.service import require_owner
+    require_owner(db, session_id, user.user_id if user else None)
     return get_assessment_session(db, session_id)

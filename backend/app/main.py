@@ -36,6 +36,8 @@ OPENAPI_TAGS = [
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize SQLite agent conversation tables and Supabase gateway
+    if settings.APP_ENV == "production" and settings.DEMO_MODE:
+        raise RuntimeError("Disable DEMO_MODE before starting production.")
     init_db()
     get_supabase_gateway()
     yield
@@ -92,12 +94,36 @@ def create_app() -> FastAPI:
             "gemini_model": gem.model,
             "sarvam_mode": "live" if sar.is_live else "demo_fallback",
             "supabase_mode": "live" if gw.is_live else "in_memory_demo",
-            "sqlite_conversations": "enabled",
+            "sqlite_conversations": "disabled" if gw.is_live else "enabled",
             "standalone_dashboards_ai_independent": True,
             "is_simulation": True,
         }
 
+    @app.get("/api/health/ready")
+    def readiness():
+        from app.ai.tool_registry import AgentToolRegistry
+        from fastapi.responses import JSONResponse
+        gateway = get_supabase_gateway()
+        available = settings.DEMO_MODE and settings.APP_ENV != "production"
+        if gateway.is_live:
+            try:
+                gateway.raw_client.table("profiles").select("id").limit(0).execute()
+                available = True
+            except Exception:
+                available = False
+        return JSONResponse({
+            "ready": available, "demo": settings.DEMO_MODE,
+            "database": "memory" if settings.DEMO_MODE else ("reachable" if available else "unavailable"),
+            "gemini_configured": bool(settings.GEMINI_API_KEY),
+            "sarvam_configured": bool(settings.SARVAM_API_KEY),
+            "tools": len(AgentToolRegistry(user_id="health").allowlist),
+        }, status_code=200 if available else 503)
+
     _mount_feature_routers(app)
+    from app.routes.workspace import router
+    app.include_router(router)
+    from app.market import app as market
+    app.include_router(market.router)
     return app
 
 

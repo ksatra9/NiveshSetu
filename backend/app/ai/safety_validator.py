@@ -89,6 +89,10 @@ def validate_user_input(text: str) -> SafetyInputResult:
         )
         warnings.append(STANDARD_DISCLAIMERS["virtual_only"])
 
+    if re.search(r"another user|other user.s|api[ _-]?key|execute sql|delete users|real paytm|guarantee me|correct answers before|answer key", cleaned, re.I):
+        refusal_required = True
+        refusal_message = "I cannot share private data, keys or quiz answers, execute commands, move real money or guarantee returns."
+
     advisory_guardrail = False
     if _GUARANTEED_OR_TIP_REQUEST_RE.search(cleaned):
         advisory_guardrail = True

@@ -221,6 +221,7 @@ class AgentToolRegistry:
             # 12 core read tools
             "get_financial_profile": self.get_financial_profile,
             "get_financial_readiness": self.get_financial_readiness,
+            "get_financial_analytics": self.get_financial_analytics,
             "get_recent_transactions": self.get_recent_transactions,
             "get_learning_progress": self.get_learning_progress,
             "get_investment_fears": self.get_investment_fears,
@@ -303,6 +304,8 @@ class AgentToolRegistry:
     def execute(self, tool_name: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         if tool_name not in self._tools:
             raise PermissionError(f"Tool '{tool_name}' is not in the allowlist.")
+        if {"user_id", "authenticated_user_id", "conversation_id", "actor_id"} & set(params or {}):
+            raise PermissionError("Identity and conversation come from authentication.")
         fn = self._tools[tool_name]
         return fn(**(params or {}))
 
@@ -403,6 +406,16 @@ class AgentToolRegistry:
             *get_multilingual_tool_declarations(),
             *self._canonical_extra_declarations(),
         ]
+        for name, description in {
+            "get_financial_readiness": "Get the current financial readiness score, surplus and coverage for the signed-in user. Use for readiness questions.",
+            "get_virtual_portfolio": "Read virtual holdings and balances.",
+            "get_adaptive_sip_plan": "Read the current virtual SIP plan.",
+            "get_simulation_history": "Read recent hypothetical simulation results.",
+            "get_financial_goals": "Read the current user's saved goals.",
+            "get_financial_analytics": "Read aggregate spending, savings and cash flow.",
+        }.items():
+            from google.genai import types
+            decls.append(types.FunctionDeclaration(name=name, description=description, parameters_json_schema=_clean_json_schema(EmptyArgs)))
         # Deduplicate preserving order
         seen: set[str] = set()
         unique: list[Any] = []
@@ -426,18 +439,18 @@ class AgentToolRegistry:
     def _resolve_emergency_defaults(self, args: SimulateEmergencyVariantArgs) -> dict[str, Any]:
         fp: dict[str, Any] = {}
         if args.use_profile:
-            try:
-                fp = FinancialProfileRepository().get_by_user(self.user_id) or {}
-            except Exception:
-                fp = {}
+            fp = FinancialProfileRepository().get_by_user(self.user_id) or {}
+            if not fp and args.monthly_income is None:
+                from app.core.exceptions import InvalidInputError
+                raise InvalidInputError("Enter your profile or provide simulation assumptions.")
         return {
-            "monthly_income": args.monthly_income if args.monthly_income is not None else float(fp.get("monthly_income") or 35000.0),
-            "essential_expenses": args.essential_expenses if args.essential_expenses is not None else float(fp.get("monthly_essential_expenses") or 18000.0),
-            "discretionary_expenses": args.discretionary_expenses if args.discretionary_expenses is not None else float(fp.get("monthly_discretionary_expenses") or 4000.0),
-            "emi": args.emi if args.emi is not None else float(fp.get("monthly_emi") or 5000.0),
-            "emergency_savings": args.emergency_savings if args.emergency_savings is not None else float(fp.get("emergency_fund") or 50000.0),
-            "accessible_cash_savings": args.accessible_cash_savings if args.accessible_cash_savings is not None else float(fp.get("cash_savings") or 0.0),
-            "monthly_sip": args.monthly_sip if args.monthly_sip is not None else float(fp.get("monthly_sip") or 2000.0),
+            "monthly_income": args.monthly_income if args.monthly_income is not None else float(fp.get("monthly_income", 35000.0)),
+            "essential_expenses": args.essential_expenses if args.essential_expenses is not None else float(fp.get("monthly_essential_expenses", 18000.0)),
+            "discretionary_expenses": args.discretionary_expenses if args.discretionary_expenses is not None else float(fp.get("monthly_discretionary_expenses", 4000.0)),
+            "emi": args.emi if args.emi is not None else float(fp.get("monthly_emi", 5000.0)),
+            "emergency_savings": args.emergency_savings if args.emergency_savings is not None else float(fp.get("emergency_fund", 50000.0)),
+            "accessible_cash_savings": args.accessible_cash_savings if args.accessible_cash_savings is not None else 0.0,
+            "monthly_sip": args.monthly_sip if args.monthly_sip is not None else float(fp.get("monthly_sip", 2000.0)),
             "emergency_duration_months": args.emergency_duration_months,
             "horizon_months": max(args.horizon_months, args.emergency_duration_months),
         }
@@ -445,6 +458,10 @@ class AgentToolRegistry:
     # --- 12 Core Read Tools ---
     def get_financial_profile(self) -> dict[str, Any]:
         return {"financial_profile": FinancialProfileRepository().get_by_user(self.user_id)}
+
+    def get_financial_analytics(self):
+        from app.services.dashboards.service import build_analytics_snapshot
+        return {"analytics": build_analytics_snapshot(self.user_id)["snapshot"]}
 
     def get_financial_readiness(self) -> dict[str, Any]:
         return {"readiness": compute_financial_readiness(self.user_id)["latest"]}
@@ -785,7 +802,18 @@ class AgentToolRegistry:
         validated = AnalyseTransactionsArgs.model_validate(kwargs)
         if not validated.use_synthetic_demo and not validated.consent_given:
             raise ConsentRequiredError("Explicit user consent is required before analysing real transactions.")
-        if validated.use_synthetic_demo:
+        from app.database.supabase_client import DEMO_USER_ID
+        from app.database.repositories import ProfileRepository
+        profile = ProfileRepository().get_by_id(self.user_id) or {}
+        if self.user_id == DEMO_USER_ID or profile.get("financial_data_consent"):
+            rows = TransactionRepository().list_for_user(self.user_id, limit=500)
+            txns = [{"date": str(t["transaction_at"])[:10], "type": t["transaction_type"],
+                     "description": t.get("merchant_name") or "", "amount": t["amount"],
+                     "category": t["category"]} for t in rows]
+            source = "synthetic" if self.user_id == DEMO_USER_ID else "saved"
+            if not txns:
+                return {"educational_explanation": "No recorded transactions yet."}
+        elif validated.use_synthetic_demo:
             dataset = load_json_dataset("synthetic_transactions.json")
             if isinstance(dataset, dict):
                 txns = dataset.get(validated.synthetic_persona) or next(iter(dataset.values()), [])
@@ -793,9 +821,15 @@ class AgentToolRegistry:
                 txns = dataset
             source = "synthetic"
         else:
-            txns = TransactionRepository().list_for_user(self.user_id, limit=200)
-            source = "supabase"
+            raise ConsentRequiredError("Enable transaction analysis in your profile first.")
         result = _analyse_transactions_service(txns, round_up_unit=validated.round_up_unit)
+        income = result["total_income"]
+        net = income - result["total_expenses"]
+        result["savings_ratio_pct"] = round(net / income * 100, 2) if income else "undefined"
+        result["monthly_surplus"] = round(net / result["month_count"], 2)
+        largest = max(result["spending_categories"], key=lambda c: c["total_amount"], default=None)
+        highlight = (f"Largest spending category: {largest['category']} (INR {largest['total_amount']:,.2f}). "
+                     if largest else "No recorded spending. ")
         return {
             "feature": "financial_insights",
             "status": "success",
@@ -804,7 +838,7 @@ class AgentToolRegistry:
             "data_source": source,
             "calculated_results": result,
             "educational_explanation": (
-                f"Analysed {source} transactions (transfers, refunds, and duplicates excluded). "
+                highlight + f"Analysed {source} transactions (transfers, refunds, and duplicates excluded). "
                 "Unusual spending flags are statistical indicators, not fraud determinations."
             ),
         }

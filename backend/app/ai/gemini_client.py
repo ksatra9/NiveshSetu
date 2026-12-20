@@ -59,7 +59,7 @@ class GeminiClient:
         settings = get_settings()
         self.api_key = settings.GEMINI_API_KEY if api_key is None else api_key
         self.model = settings.GEMINI_MODEL if model is None else model
-        self.demo_mode = settings.DEMO_MODE if demo_mode is None else demo_mode
+        self.demo_mode = (settings.DEMO_MODE and not settings.LIVE_AI) if demo_mode is None else demo_mode
         self._sdk_client: Any = None
 
     @property
@@ -71,7 +71,7 @@ class GeminiClient:
         if self._sdk_client is None:
             from google import genai
 
-            self._sdk_client = genai.Client(api_key=self.api_key)
+            self._sdk_client = genai.Client(api_key=self.api_key, http_options={"timeout": int(get_settings().GEMINI_TIMEOUT_SECONDS*1000)})
         return self._sdk_client
 
     def generate_structured(
@@ -110,10 +110,10 @@ class GeminiClient:
             raw_text = getattr(response, "text", "") or ""
             return response_schema.model_validate(json.loads(raw_text)), True
         except Exception as exc:
-            logger.warning("Gemini structured call failed, using fallback: %s", exc)
+            logger.warning("Gemini structured call failed, using fallback: %s", type(exc).__name__)
             if self.demo_mode:
                 return fallback_factory(), False
-            raise ExternalAIServiceError(f"Gemini structured output failed: {exc}") from exc
+            raise ExternalAIServiceError(f"Gemini structured output failed: {type(exc).__name__}") from exc
 
     def generate_explanation(
         self,
@@ -143,10 +143,10 @@ class GeminiClient:
             text = (getattr(response, "text", "") or "").strip()
             return (text or fallback_text), bool(text)
         except Exception as exc:
-            logger.warning("Gemini explanation call failed, using fallback: %s", exc)
+            logger.warning("Gemini explanation call failed, using fallback: %s", type(exc).__name__)
             if self.demo_mode:
                 return fallback_text, False
-            raise ExternalAIServiceError(f"Gemini explanation failed: {exc}") from exc
+            raise ExternalAIServiceError(f"Gemini explanation failed: {type(exc).__name__}") from exc
 
     def generate_with_tools(
         self,
@@ -213,12 +213,12 @@ class GeminiClient:
                 error=f"Gemini request timed out after {timeout}s.",
             )
         except Exception as exc:
-            logger.warning("Gemini tool-calling round failed: %s", exc)
+            logger.warning("Gemini tool-calling round failed: %s", type(exc).__name__)
             return GeminiToolTurnResult(
                 text="",
                 tool_calls=[],
                 used_live_ai=False,
-                error=f"Gemini tool call failed: {exc}",
+                error=f"Gemini tool call failed: {type(exc).__name__}",
             )
 
 

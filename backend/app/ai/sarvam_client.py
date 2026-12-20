@@ -55,7 +55,7 @@ class SarvamClient:
         self.translation_model = (
             settings.SARVAM_TRANSLATION_MODEL if translation_model is None else translation_model
         )
-        self.demo_mode = settings.DEMO_MODE if demo_mode is None else demo_mode
+        self.demo_mode = (settings.DEMO_MODE and not settings.LIVE_AI) if demo_mode is None else demo_mode
         self.timeout = timeout
         self._http_client = http_client
 
@@ -125,7 +125,7 @@ class SarvamClient:
             logger.warning("Sarvam /text-lid failed: %s", exc)
             if self.demo_mode:
                 return self._demo_detect_language(trimmed)
-            raise ExternalAIServiceError(f"Sarvam language detection failed: {exc}") from exc
+            raise ExternalAIServiceError(f"Sarvam language detection failed: {type(exc).__name__}") from exc
 
     def translate(
         self,
@@ -172,7 +172,7 @@ class SarvamClient:
             logger.warning("Sarvam /translate failed: %s", exc)
             if self.demo_mode:
                 return self._demo_translate(text, source_language_code, target_language_code, mode)
-            raise ExternalAIServiceError(f"Sarvam translation failed: {exc}") from exc
+            raise ExternalAIServiceError(f"Sarvam translation failed: {type(exc).__name__}") from exc
 
     def speech_to_text(
         self,
@@ -221,7 +221,7 @@ class SarvamClient:
                     "audio_bytes_received": len(audio_bytes),
                     "mode": "demo_fallback",
                 }
-            raise ExternalAIServiceError(f"Sarvam speech-to-text failed: {exc}") from exc
+            raise ExternalAIServiceError(f"Sarvam speech-to-text failed: {type(exc).__name__}") from exc
 
     def text_to_speech(
         self,
@@ -274,7 +274,7 @@ class SarvamClient:
                     "audio_format": "wav_base64",
                     "mode": "demo_fallback",
                 }
-            raise ExternalAIServiceError(f"Sarvam text-to-speech failed: {exc}") from exc
+            raise ExternalAIServiceError(f"Sarvam text-to-speech failed: {type(exc).__name__}") from exc
 
     @staticmethod
     def _demo_detect_language(text: str) -> dict[str, Any]:

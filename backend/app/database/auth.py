@@ -71,7 +71,7 @@ def verify_supabase_token(token: str) -> AuthenticatedUser:
         except UnauthorizedError:
             raise
         except Exception as exc:
-            raise UnauthorizedError(f"Token verification failed: {exc}") from exc
+            raise UnauthorizedError("Invalid or expired access token.") from None
 
     # Offline / test / hackathon demo mode token verification
     if not settings.DEMO_MODE or settings.APP_ENV == "production":
@@ -126,5 +126,7 @@ def get_optional_user(authorization: Optional[str] = Header(default=None)) -> Op
     """FastAPI dependency returning authenticated user if supplied, else None."""
     token = _extract_bearer(authorization)
     if not token:
+        if not get_settings().DEMO_MODE:
+            raise UnauthorizedError("Please sign in.")
         return None
     return verify_supabase_token(token)

@@ -304,6 +304,12 @@ class NiveshSetuAgent:
                 response_parts: list[Any] = []
                 skipped_all = True
                 for tc in turn_res.tool_calls:
+                    if tc.name.startswith("save_") or tc.name == "create_financial_goal":
+                        state.reply = "Please confirm this change in the goal form before saving."
+                        state.components.append(make_component("action_buttons", {
+                            "title":"Review goal", "buttons":[{"label":"Review goal", "action_type":"review_goal","payload":tc.args}]
+                        }))
+                        return True
                     rec = self._run_tool(executor, state, tc.name, tc.args, on_event=on_event)
                     if rec.status != "skipped":
                         skipped_all = False
@@ -355,7 +361,39 @@ class NiveshSetuAgent:
                 explanations.append(expl.strip())
 
         # Example C: Traditional savings preference (FD & Gold)
-        if any(k in low for k in ("only trust fd", "fd and gold", "fd aur gold", "trust fd", "parallel")):
+        if "readiness" in low:
+            state.intent = "financial_readiness"
+            result = self._run_tool(executor, state, "get_financial_readiness", {}, on_event=on_event)
+            score = result.raw_result.get("readiness")
+            if score:
+                explanations.append(f"Readiness {score['readiness_score']}/100. Monthly surplus INR {score['monthly_surplus']:,.2f}. Emergency coverage {score['emergency_coverage_months']} months.")
+            else:
+                explanations.append("Please save a financial profile with positive income first.")
+        elif "wallet" in low or "portfolio balance" in low:
+            state.intent = "virtual_portfolio"
+            result = self._run_tool(executor, state, "get_virtual_portfolio", {}, on_event=on_event)
+            if result.status == "completed":
+                wallet = result.raw_result["wallet"]
+                total = sum(h["current_value"] for h in result.raw_result["holdings"])
+                explanations.append(f"Virtual cash INR {wallet['virtual_cash_balance']:,.2f}. Virtual holdings INR {total:,.2f}.")
+        elif "adaptive sip" in low or "my sip plan" in low:
+            state.intent = "adaptive_sip"
+            result = self._run_tool(executor, state, "get_adaptive_sip_plan", {}, on_event=on_event)
+            plan = result.raw_result.get("plan") or result.raw_result.get("active_plan")
+            explanations.append(f"Your virtual monthly target is INR {plan['target_monthly_amount']:,.2f}." if plan else "Save a virtual SIP plan in Monthly Investment Planner.")
+        elif "simulation history" in low or "last simulation" in low:
+            state.intent = "simulation_history"
+            result = self._run_tool(executor, state, "get_simulation_history", {}, on_event=on_event)
+            for sim in next((v for v in result.raw_result.values() if isinstance(v, list)), []):
+                explanations.append(sim.get("title", "Simulation") + " · " + str(sim.get("created_at", ""))[:10])
+            if not explanations:
+                explanations.append("No saved simulations found.")
+        elif "म्यूचुअल" in low and "एफडी" in low:
+            state.intent = "financial_education"
+            for lesson in ("LES_MUTUAL_FUNDS", "LES_FD"):
+                self._run_tool(executor, state, "get_financial_lesson", {"lesson_id": lesson}, on_event=on_event)
+            explanations.append("एफडी में ब्याज दर आम तौर पर पहले तय होती है। म्यूचुअल फंड का मूल्य बाज़ार के साथ बढ़ या घट सकता है। मुनाफ़े की गारंटी नहीं है।")
+        elif any(k in low for k in ("cash, fd", "only trust fd", "fd and gold", "fd aur gold", "trust fd", "parallel")):
             state.intent = "parallel_financial_lives"
             r_fear = self._run_tool(executor, state, "detect_investment_fear", {"user_input": message, "preferred_language": language}, on_event=on_event)
             _add_expl(r_fear)
@@ -367,8 +405,8 @@ class NiveshSetuAgent:
                 state,
                 "compare_parallel_lives",
                 {
-                    "initial_savings": float(fp.get("cash_savings") or 15000),
-                    "monthly_contribution": float(fp.get("monthly_sip") or 2000),
+                    "initial_savings": 0 if "compare saving" in low else float(fp.get("cash_savings") or 0),
+                    "monthly_contribution": (_extract_amounts(message) or [fp.get("monthly_sip") or 0])[0],
                     "duration_years": int(_extract_duration_years(message, 5)),
                 },
                 on_event=on_event,
@@ -394,10 +432,14 @@ class NiveshSetuAgent:
             if pct is not None and amounts:
                 r_panic = self._run_tool(
                     executor, state, "simulate_market_crash",
-                    {"portfolio_initial_value": amounts[0], "crash_percentage": int(pct)},
+                    {"portfolio_initial_value": next((v for v in amounts if v != pct), 10000), "crash_percentage": int(pct)},
                     on_event=on_event,
                 )
                 _add_expl(r_panic)
+                if all(v==pct for v in amounts):
+                    state.warnings.append("Illustrative starting portfolio: INR 10,000.")
+                if "test" in low or "quiz" in low:
+                    self._run_tool(executor, state, "generate_assessment", {"question_count": 5}, on_event=on_event)
             else:
                 state.components.append(make_component("action_buttons", {
                     "title": "Explore Safely",
@@ -413,7 +455,7 @@ class NiveshSetuAgent:
             ]
 
         # Example B: Emergency / Job loss / Medical / Salary reduction / Inflation
-        elif any(k in low for k in ("job loss", "lose my job", "lost my job", "medical emergency", "salary cut", "salary reduction", "compare emergency")):
+        elif any(k in low for k in ("unemployment", "job loss", "lose my job", "lost my job", "medical emergency", "salary cut", "salary reduction", "compare emergency")):
             state.intent = "financial_emergency"
             self._run_tool(executor, state, "get_financial_profile", {}, on_event=on_event)
             months = _extract_duration_months(message, 3)
@@ -426,7 +468,7 @@ class NiveshSetuAgent:
                     {"medical_cost": amounts[0] if amounts else 50000.0, "emergency_duration_months": months},
                     on_event=on_event,
                 )
-            elif "salary" in low:
+            elif "salary cut" in low or "salary reduction" in low:
                 pct = _extract_percent(message) or 30.0
                 rec = self._run_tool(
                     executor, state, "simulate_salary_reduction",
@@ -434,7 +476,15 @@ class NiveshSetuAgent:
                     on_event=on_event,
                 )
             else:
-                rec = self._run_tool(executor, state, "simulate_job_loss", {"emergency_duration_months": months}, on_event=on_event)
+                assumptions = {"emergency_duration_months": months}
+                for field, name in [("monthly_income","salary"), ("essential_expenses","expenses"),
+                                    ("emi","emi"), ("emergency_savings","emergency savings")]:
+                    match = re.search(name + r"\s*(?:is|are|:)?\s*(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)", low)
+                    if match:
+                        assumptions[field] = float(match[1].replace(",", ""))
+                if "essential_expenses" in assumptions:
+                    assumptions["discretionary_expenses"] = 0
+                rec = self._run_tool(executor, state, "simulate_job_loss", assumptions, on_event=on_event)
             _add_expl(rec)
             state.suggested_questions = [
                 "What if I have a ₹50,000 medical emergency?",
@@ -497,7 +547,7 @@ class NiveshSetuAgent:
                 rec = self._run_tool(executor, state, "get_scam_scenario", {}, on_event=on_event)
                 _add_expl(rec)
             else:
-                rec = self._run_tool(executor, state, "analyse_suspicious_message", {"suspicious_text": message}, on_event=on_event)
+                rec = self._run_tool(executor, state, "analyse_suspicious_message", {"message_text": message}, on_event=on_event)
                 _add_expl(rec)
             state.suggested_questions = [
                 "Give me a fictional scam scenario to practice",
@@ -505,7 +555,7 @@ class NiveshSetuAgent:
             ]
 
         # Life decision simulator (12-month game)
-        elif any(k in low for k in ("life simulation", "life game", "12-month", "12 month", "virtual life")):
+        elif any(k in low for k in ("virtual financial life", "life simulation", "life game", "12-month", "12 month", "virtual life")):
             state.intent = "life_decision"
             if context.active_simulation.get("type") == "life_decision" and "restart" not in low and "new" not in low:
                 explanations.append(
@@ -523,7 +573,7 @@ class NiveshSetuAgent:
             state.suggested_questions = ["What happens if I lose my job for 3 months?", "Show my learning progress"]
 
         # Goal planning
-        elif any(k in low for k in ("goal", "target cost", "required contribution", "save for", "retirement", "house purchase", "education fund")):
+        elif any(k in low for k in ("want to save", "goal", "target cost", "required contribution", "save for", "retirement", "house purchase", "education fund")):
             state.intent = "goal_planning"
             amounts = _extract_amounts(message)
             years = _extract_duration_years(message, 5.0)
@@ -542,7 +592,7 @@ class NiveshSetuAgent:
                         {"name": "assumed_inflation_pct", "label": "Assumed Inflation (%)", "type": "number", "default": 6},
                     ],
                 }))
-            elif "required" in low or "monthly" in low:
+            elif "required" in low or "monthly" in low or "every month" in low:
                 r1 = self._run_tool(
                     executor, state, "calculate_goal_cost",
                     {"target_amount": amounts[0], "assumed_inflation_pct": pct, "target_duration_years": years},
@@ -569,6 +619,11 @@ class NiveshSetuAgent:
                     on_event=on_event,
                 )
                 _add_expl(r2)
+            if amounts:
+                state.components.append(make_component("action_buttons", {
+                    "title": "Save this goal?", "buttons": [{"label": "Review goal", "action_type": "review_goal",
+                        "payload": {"target_amount": amounts[0], "months": round(years*12)}}]
+                }))
             state.suggested_questions = [
                 "Calculate required monthly savings for a ₹5 lakh goal in 5 years",
                 "Compare FD vs Gold vs Mutual Fund",
@@ -577,17 +632,20 @@ class NiveshSetuAgent:
         # Financial insights / transactions
         elif any(k in low for k in ("transaction", "spending", "expense analysis", "insight", "round-up", "roundup", "savings ratio")):
             state.intent = "financial_insights"
-            rec = self._run_tool(executor, state, "analyse_transactions", {"use_synthetic_demo": True, "consent_given": False}, on_event=on_event)
+            from app.database.supabase_client import DEMO_USER_ID
+            demo = executor.registry.user_id == DEMO_USER_ID
+            rec = self._run_tool(executor, state, "analyse_transactions", {"use_synthetic_demo": demo, "consent_given": True}, on_event=on_event)
             _add_expl(rec)
-            state.warnings.append("Using synthetic demo transactions for illustration (no real bank data accessed without consent).")
+            if demo:
+                state.warnings.append("Using synthetic demo transactions for illustration (no real bank data accessed without consent).")
             state.suggested_questions = ["Simulate a 3-month job loss", "Plan an emergency fund goal"]
 
         # Assessment / Quiz
-        elif any(k in low for k in ("quiz", "assessment", "test me", "test my knowledge")):
+        elif any(k in low for k in ("test my financial", "quiz", "assessment", "test me", "test my knowledge")):
             state.intent = "financial_assessment"
             rec = self._run_tool(
                 executor, state, "generate_assessment",
-                {"question_count": 3, "difficulty": "beginner"},
+                {"question_count": 5, "difficulty": "beginner"},
                 on_event=on_event,
             )
             _add_expl(rec)
@@ -631,6 +689,8 @@ class NiveshSetuAgent:
             else:
                 rec = self._run_tool(executor, state, "get_financial_lesson", {"lesson_id": matched_lesson}, on_event=on_event)
             _add_expl(rec)
+            if "sip" in low and "mutual fund" in low:
+                _add_expl(self._run_tool(executor, state, "get_financial_lesson", {"lesson_id": "LES_SIP"}, on_event=on_event))
             if "?" in message or "faq" in low or "guaranteed" in low:
                 r_faq = self._run_tool(executor, state, "get_financial_faq", {"query": message}, on_event=on_event)
                 _add_expl(r_faq)
@@ -781,14 +841,11 @@ class NiveshSetuAgent:
                 state=state,
                 on_event=on_event,
             )
+            if not completed_live and state.tool_records and self.gemini.is_live:
+                state.reply = "Gemini stopped after tool execution. Review the calculated results below."
+                state.warnings.append("AI response incomplete. Tools were not repeated.")
+                completed_live = True
             if not completed_live:
-                # If a live round partially executed before failing (e.g., HTTP 429),
-                # clear partial tool state so deterministic fallback does not duplicate cards.
-                if state.tool_records:
-                    state.tool_records.clear()
-                    state.components.clear()
-                    state.is_simulation = False
-                    executor.reset_turn()
                 self._run_deterministic_workflow(
                     message=safety_in.safe_text,
                     context=context,
@@ -805,6 +862,8 @@ class NiveshSetuAgent:
                     + state.reply
                 )
 
+        if not state.used_live_gemini and not safety_in.refusal_required:
+            state.warnings.append("Local deterministic routing · no Gemini response")
         # Output safety validation & secret redaction
         clean_reply, out_warns = validate_output_text(state.reply)
         state.warnings.extend(out_warns)
@@ -856,6 +915,7 @@ class NiveshSetuAgent:
             user_id,
             preferred_language=eff_lang,
             active_feature=state.intent,
+            context_summary=f"Latest topic: {state.intent}. Tools: " + ", ".join(r.tool_name for r in state.tool_records),
             active_simulation=state.active_simulation_update,
             assessment_state=state.assessment_state_update,
         )
@@ -875,6 +935,7 @@ class NiveshSetuAgent:
             user_message=user_msg,
             assistant_message=asst_msg,
             tool_calls_recorded=len(state.tool_records),
+            used_live_gemini=state.used_live_gemini,
             deduplicated=False,
         )
         return resp, False
@@ -955,7 +1016,7 @@ class NiveshSetuAgent:
 
             yield _sse_event("message_complete", resp.model_dump())
         except Exception as exc:
-            yield _sse_event("error", {"error": str(exc)[:300]})
+            yield _sse_event("error", {"error": "Chat failed. Check your connection and sign-in."})
 
     def handle_action(
         self,
@@ -969,15 +1030,24 @@ class NiveshSetuAgent:
         """Handle structured interactive UI actions cleanly via validated Python tools."""
         conv = self.conversations.get_conversation(conversation_id, user_id)
         lang = conv.get("preferred_language") or "en"
+        if client_message_id:
+            prior, answer = self.conversations.find_deduplicated_reply(conversation_id,user_id,client_message_id)
+            if answer:
+                return AgentChatResponse(conversation_id=conversation_id, message_id=answer["id"],
+                    language=lang,intent=answer.get("intent") or "action",message=answer["content"],
+                    components=answer["components"],deduplicated=True).model_dump()
 
         direct_tool_map: dict[str, tuple[str, dict[str, Any]]] = {}
+        if action_type == "run_tool" and str(action_payload.get("tool_name", "")).startswith("save_"):
+            from app.core.exceptions import InvalidInputError
+            raise InvalidInputError("Use the profile or dashboard to confirm changes.")
         if action_type == "run_tool" and action_payload.get("tool_name"):
             direct_tool_map["target"] = (str(action_payload["tool_name"]), dict(action_payload.get("args") or {}))
         elif action_type == "apply_life_decision":
             sid = action_payload.get("session_id") or (conv.get("active_simulation") or {}).get("session_id")
             direct_tool_map["target"] = ("apply_financial_decision", {
                 "session_id": sid,
-                "decision_id": action_payload.get("decision_id"),
+                "option_id": action_payload.get("decision_id"),
                 "idempotency_key": client_message_id,
             })
         elif action_type == "submit_quiz_answer":

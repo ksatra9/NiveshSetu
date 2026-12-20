@@ -50,7 +50,10 @@ async def transcribe_endpoint(
     conversation_id: Optional[str] = Form(default=None),
     user: Optional[AuthenticatedUser] = Depends(get_optional_user),
 ) -> FeatureResponse:
-    audio_bytes = await file.read()
+    audio_bytes = await file.read(5000001)
+    if len(audio_bytes)>5000000:
+        from fastapi import HTTPException
+        raise HTTPException(413, "Audio too large.")
     return speech_to_text(
         audio_bytes,
         filename=file.filename or "audio.wav",

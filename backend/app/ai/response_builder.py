@@ -110,6 +110,7 @@ class AgentChatResponse(BaseModel):
     assistant_message: Optional[dict[str, Any]] = None
     tool_calls_recorded: int = 0
     deduplicated: bool = False
+    used_live_gemini: bool = False
 
 
 def make_component(comp_type: str, data: dict[str, Any]) -> dict[str, Any]:
@@ -271,7 +272,7 @@ def normalize_tool_components(tool_name: str, tool_result: dict[str, Any]) -> li
 
     elif tool_name in ("simulate_job_loss", "simulate_medical_emergency", "simulate_inflation", "simulate_salary_reduction", "simulate_financial_emergency"):
         cov = calc.get("initial_emergency_fund_coverage_months", calc.get("emergency_fund_coverage_months"))
-        shortfall = calc.get("maximum_funding_shortfall", 0)
+        shortfall = calc.get("timelines", {}).get("emergency_unchanged_sip", {}).get("max_funding_shortfall", calc.get("maximum_funding_shortfall"))
         preserved = calc.get("cash_preserved_by_pausing_sip", 0)
         out.append(make_component("metric_card", {
             "title": "Emergency Simulation Summary",
@@ -307,7 +308,7 @@ def normalize_tool_components(tool_name: str, tool_result: dict[str, Any]) -> li
 
     elif tool_name in ("simulate_market_crash", "simulate_market_paths", "evaluate_panic_decision"):
         rec = calc.get("recovery_requirement") or {}
-        loss = calc.get("loss_summary") or calc.get("portfolio_loss") or {}
+        loss = calc.get("loss_metrics") or calc.get("loss_summary") or calc.get("portfolio_loss") or {}
         out.append(make_component("metric_card", {
             "title": "Market Crash Math (Hypothetical)",
             "value": f"+{rec.get('required_gain_pct_to_recover', calc.get('required_gain_pct_to_recover', 0))}% needed",
@@ -325,9 +326,9 @@ def normalize_tool_components(tool_name: str, tool_result: dict[str, Any]) -> li
             out.append(make_component("action_buttons", {
                 "title": "Choose a Virtual Decision",
                 "buttons": [
-                    {"label": "Sell Virtual Investment", "action_type": "evaluate_panic_decision", "payload": {"decision": "sell"}},
-                    {"label": "Continue Holding", "action_type": "evaluate_panic_decision", "payload": {"decision": "hold"}},
-                    {"label": "Review Liquidity First", "action_type": "evaluate_panic_decision", "payload": {"decision": "review_liquidity"}},
+                    {"label": "Sell Virtual Investment", "action_type": "evaluate_panic_decision", "payload": {"decision": "sell_investments"}},
+                    {"label": "Continue Holding", "action_type": "evaluate_panic_decision", "payload": {"decision": "continue_holding"}},
+                    {"label": "Review Liquidity First", "action_type": "evaluate_panic_decision", "payload": {"decision": "review_liquidity_requirements"}},
                 ],
             }))
 
@@ -338,14 +339,15 @@ def normalize_tool_components(tool_name: str, tool_result: dict[str, Any]) -> li
                 entry = calc[key].get("primary_neutral", calc[key])
                 rows.append({
                     "strategy": label,
-                    "contributed": entry.get("total_contributed", calc[key].get("total_contributed")),
+                    "contributed": entry.get("total_contributions", entry.get("total_contributed")),
+                    "assumed_rate_pct": entry.get("assumed_gross_return_pct"),
                     "nominal_value": entry.get("nominal_final_value"),
                     "real_value": entry.get("inflation_adjusted_final_value"),
                 })
         if rows:
             out.append(make_component("comparison_table", {
                 "title": "Parallel Financial Lives (Hypothetical)",
-                "columns": ["strategy", "contributed", "nominal_value", "real_value"],
+                "columns": ["strategy", "contributed", "assumed_rate_pct", "nominal_value", "real_value"],
                 "rows": rows,
             }))
         ch = _extract_chart_component(chart_data, "Parallel Financial Lives Growth (Hypothetical)")
@@ -357,7 +359,7 @@ def normalize_tool_components(tool_name: str, tool_result: dict[str, Any]) -> li
         scenario = calc.get("current_scenario") or calc.get("next_scenario") or {}
         if scenario:
             buttons = []
-            for d in (scenario.get("decisions") or scenario.get("available_decisions") or [])[:4]:
+            for d in (scenario.get("decisions") or scenario.get("available_decisions") or scenario.get("options") or [])[:4]:
                 if isinstance(d, dict):
                     buttons.append({
                         "label": d.get("label") or d.get("decision_id", "Choose"),
@@ -434,6 +436,8 @@ def normalize_tool_components(tool_name: str, tool_result: dict[str, Any]) -> li
             ],
         }))
         cats = calc.get("categories") or calc.get("spending_categories") or {}
+        if isinstance(cats, list):
+            cats = {r["category"]: r["total_amount"] for r in cats if "total_amount" in r}
         if isinstance(cats, dict) and cats:
             out.append(make_component("bar_chart", {
                 "title": "Spending by Category",
@@ -459,9 +463,16 @@ def normalize_tool_components(tool_name: str, tool_result: dict[str, Any]) -> li
             out.append(make_component("metric_card", {
                 "title": "Answer Evaluation",
                 "value": "Correct" if calc["is_correct"] else "Needs Revision",
-                "subtitle": calc.get("explanation", "Quiz scores do not equal financial readiness."),
+                "subtitle": (f"Final quiz score: {calc['literacy_score']}%. " if calc.get("literacy_score") is not None else "") + calc.get("explanation", "Quiz scores do not equal financial readiness."),
             }))
 
+    elif tool_name == "get_financial_readiness" and tool_result.get("readiness"):
+        score = tool_result["readiness"]
+        out.append(make_component("metric_card", {
+            "title": "Financial readiness", "value": f"{score['readiness_score']}/100",
+            "subtitle": f"Emergency coverage {score['emergency_coverage_months']} months",
+            "metrics": [{"label": "Monthly surplus (INR)", "value": score["monthly_surplus"]}],
+        }))
     elif tool_name == "get_financial_profile":
         fp = tool_result.get("financial_profile") or {}
         if fp:

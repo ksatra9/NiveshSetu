@@ -1,4 +1,14 @@
-# Pehla Kadam · core demo and safe handling
+# Integrated demonstration
+
+1. Start with `npm.cmd run dev:all`. Open http://127.0.0.1:5173/ and choose **My money → Enter demo**. Explain the synthetic data and virtual balances.
+2. Show income ₹35,000 less ₹18,000 essentials, ₹4,000 discretionary spending and ₹5,000 EMI. Surplus is ₹8,000. Emergency coverage is about 2.17 months.
+3. Open Try a Scenario, choose job loss, set three months and run. Show the shortfall and saved inputs.
+4. In Practise Investing add a ₹47 purchase. Show the ₹3 credit. Repeat the same merchant, category, date and amount to demonstrate deduplication.
+5. Save the monthly plan and show contribution history. Review recorded spending in Money Insights.
+6. Ask NiveshSetu for your financial readiness. Compare the metric with the overview. Ask "Simulate a 30% crash on 10000" and "Test my financial knowledge with five questions". Answer the latest card and refresh to restore the chart.
+7. Try Hindi or Marathi. Record a short question, review the text, send and select Listen. If offline, explain the warning and show the deterministic dashboards. Sign out.
+
+## Pehla Kadam · core demo and safe handling
 
 Open `/presenter`. Confirm **AI-selected** and use **Fresh session**. Keep the presenter event inspector visible on a wide screen.
 

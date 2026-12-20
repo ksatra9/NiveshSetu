@@ -1,10 +1,45 @@
-# Pehla Kadam
+# Pehla Kadam — NiveshSetu AI
+
+This practice app helps first-time savers explore financial risks without spending real money. Choose **My money** on the existing landing page. The standalone practice assessment includes risk knowledge and goals. The workspace readiness score uses financial profile data shared with chat.
+
+## Integrated startup
+
+Use Node 22.18+ and Python 3.13. From the root on Windows run these steps once.
+
+```powershell
+npm.cmd ci
+py -3.13 -m venv backend/.venv
+backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+```
+
+Start with **npm.cmd run dev:all** and open http://127.0.0.1:5173/. The launcher waits for [FastAPI readiness](http://127.0.0.1:8000/api/health/ready). Stop with Ctrl+C. DEMO_MODE=true provides a shared synthetic profile through Enter demo without a password. The in-memory dataset resets on restart. Use sample data only.
+
+Set GEMINI_API_KEY and SARVAM_API_KEY only in backend/.env. dev:all enables LIVE_AI for prompts, selected financial context and audio. Use npm.cmd run dev:demo for local routing with the example defaults. For Supabase Auth configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_JWKS_URL and SUPABASE_SECRET_KEY and follow [deployment](docs/DEPLOYMENT.md) before disabling demo mode.
+
+## Architecture and verification
+
+React 19, TypeScript, Vite, Tailwind and Recharts serve the practice screens and React Router workspace. src/main.tsx selects the route. frontend/src contains the sidebar, dashboards and companion. One FastAPI application mounts backend/app/market.py, auth, chat, dashboard and feature routers. backend/app/ai validates Gemini tool calls. backend/app/services computes results. Supabase repositories handle live data. Existing SQLite helpers support local chat, assessment sessions and historical data. The team-services copies remain for reference.
+
+The dashboards cover readiness, digital twin, shadow investment, adaptive SIP and analytics. The companion covers fear detection, education, adaptive learning, emergencies, panic simulation, parallel lives, life decisions, scam awareness, goals, insights, assessment and multilingual interaction.
+
+```powershell
+npm.cmd --prefix frontend test
+backend/.venv/Scripts/python.exe -m pytest tests/test_intelligence.py -q
+Push-Location backend
+.venv/Scripts/python.exe -m pytest tests -q
+Pop-Location
+```
+
+Run npm.cmd run test:integration against a fresh dev:demo instance. Run node tests/voice.mjs against dev:all to use live quota for a synthetic voice test. See [test results](docs/TEST_REPORT.md), [API contract](docs/API_CONTRACT.md), [coverage](docs/FEATURE_INTEGRATION_MATRIX.md) and [limitations](docs/FINAL_INTEGRATION_REPORT.md).
+
+## Original practice and presenter guide
 
 The optional [financial intelligence dashboard and local backend](backend/README.md) add historical crisis simulation, a digital twin, virtual snapshots, a savings planner and attributed data.
 
 A Theme 5: Investments and Wealth practice experience for first-time savers. A fictional ₹100 mutual fund example lets a learner change the price of ten units, see the total change and rewind the illustration.
 
-## Run locally
+### Practice-only startup
 
 Use Node.js 22.18 or newer.
 

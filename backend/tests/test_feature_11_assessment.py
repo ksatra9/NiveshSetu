@@ -53,22 +53,24 @@ def test_assessment_endpoints_no_key_leak_dup_reject_and_history(client, db_sess
             assert "correct_answer" not in q
             assert "explanation" not in q
 
-        sess_resp = client.get(f"/api/assessment/{session_id}")
+        assert client.get(f"/api/assessment/{session_id}").status_code == 404
+        assert client.get(f"/api/assessment/{session_id}", headers={"Authorization":"Bearer demo_token:other"}).status_code == 404
+        sess_resp = client.get(f"/api/assessment/{session_id}", headers=AUTH_A)
         assert sess_resp.status_code == 200
         assert sess_resp.json()["data"]["next_question"]["question_id"] == questions[0]["question_id"]
 
         bank = {q["question_id"]: q for q in load_json_dataset("assessment_questions.json")}
         for idx, q in enumerate(questions):
             ans = "WRONG_OPTION" if idx == 0 else bank[q["question_id"]]["correct_answer"]
-            a_resp = client.post("/api/assessment/answer", json={"session_id": session_id, "question_id": q["question_id"], "user_answer": ans})
+            a_resp = client.post("/api/assessment/answer", headers=AUTH_A, json={"session_id": session_id, "question_id": q["question_id"], "user_answer": ans})
             assert a_resp.status_code == 200
             assert a_resp.json()["data"]["is_correct"] is (idx != 0)
 
         # Duplicate submission MUST return 409
-        dup = client.post("/api/assessment/answer", json={"session_id": session_id, "question_id": questions[0]["question_id"], "user_answer": "retry"})
+        dup = client.post("/api/assessment/answer", headers=AUTH_A, json={"session_id": session_id, "question_id": questions[0]["question_id"], "user_answer": "retry"})
         assert dup.status_code == 409
 
-        res_resp = client.get(f"/api/assessment/results/{session_id}")
+        res_resp = client.get(f"/api/assessment/results/{session_id}", headers=AUTH_A)
         assert res_resp.status_code == 200
         assert res_resp.json()["data"]["literacy_score"] == 80.0
 

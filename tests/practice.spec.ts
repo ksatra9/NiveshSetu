@@ -33,7 +33,7 @@ test('financial intelligence connects crisis, digital twin, planner and explanat
   await page.getByRole('combobox', { name: 'Crisis', exact: true }).selectOption('gfc2008');
   await expect(page.getByRole('heading', { name: 'Hold to 2009-03-31' })).toBeVisible();
   await page.getByRole('button', { name: 'Digital twin' }).click();
-  await expect(page.getByText('₹80,000', { exact: true })).toBeVisible();
+  await expect(page.getByRole('article').filter({hasText:'Equity after decline'}).getByText('₹80,000', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'SIP planner' }).click();
   await expect(page.getByRole('heading', { name: 'Income-aware SIP forecast' })).toBeVisible();
   await page.getByRole('button', { name: 'Ask your money' }).click();

@@ -10,7 +10,7 @@ test("integer paise", () =>
 test("profile", () => {
   assert.equal(metrics(profile).surplus, 9000);
   const m = metrics({ ...profile, income: 0, essential: 0 });
-  assert.equal(m.coverage, null);
+  assert.equal(m.coverage, profile.savings/profile.debt);
   assert.equal(m.ratio, null);
   assert.ok(Number.isFinite(m.score));
 });

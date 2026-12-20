@@ -5,11 +5,11 @@ from datetime import date
 from backend.amfi import chunks, parse, refresh
 from backend.engine import connect, impact, normalize, seed, simulate
 from fastapi.testclient import TestClient
-from backend.app import app
+from backend.app.market import app
 
 class IntelligenceTests(unittest.TestCase):
     def test_api_routes(self):
-        with patch("backend.app.connect", side_effect=lambda: connect(":memory:")):
+        with patch("backend.app.market.connect", side_effect=lambda: connect(":memory:")):
             client = TestClient(app)
             self.assertEqual(client.get("/api/market/overview").json()["live"], False)
             self.assertEqual(client.get("/api/crises/covid2020").status_code, 200)

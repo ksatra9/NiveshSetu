@@ -21,7 +21,6 @@ from app.database.repositories import (
     LearningRepository,
     LifeSimulationRepository,
     PortfolioRepository,
-    ReadinessRepository,
     SimulationRepository,
     TransactionRepository,
     VirtualWalletRepository,
@@ -448,9 +447,6 @@ class AgentToolRegistry:
         return {"financial_profile": FinancialProfileRepository().get_by_user(self.user_id)}
 
     def get_financial_readiness(self) -> dict[str, Any]:
-        latest = ReadinessRepository().get_latest(self.user_id)
-        if latest:
-            return {"readiness": latest}
         return {"readiness": compute_financial_readiness(self.user_id)["latest"]}
 
     def get_recent_transactions(self, limit: int = 10) -> dict[str, Any]:

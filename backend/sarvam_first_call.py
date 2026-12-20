@@ -1,4 +1,4 @@
-"""Minimal first-call verification script for Sarvam AI (Multilingual AI Financial Companion)."""
+"""Run one Sarvam chat completion using the local backend environment."""
 
 import os
 from pathlib import Path
@@ -13,11 +13,9 @@ if not api_key:
 
 client = SarvamAI(api_subscription_key=api_key)
 
-response = client.text.translate(
-    input="Build an emergency fund before starting your SIP.",
-    source_language_code="en-IN",
-    target_language_code="hi-IN",
-    model=os.environ.get("SARVAM_TRANSLATION_MODEL", "mayura:v1"),
+response = client.chat.completions(
+    model="sarvam-105b-conversations",
+    messages=[{"role": "user", "content": "Explain an emergency fund in one short sentence."}],
 )
 
-print("Translated text:", response.translated_text)
+print(response.choices[0].message.content)

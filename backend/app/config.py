@@ -60,7 +60,8 @@ class Settings(BaseSettings):
 
     @property
     def supabase_backend_key(self) -> str:
-        return self.SUPABASE_SECRET_KEY or self.SUPABASE_SERVICE_ROLE_KEY or self.SUPABASE_PUBLISHABLE_KEY
+        # Readiness history requires server-only writes.
+        return self.SUPABASE_SECRET_KEY or self.SUPABASE_SERVICE_ROLE_KEY
 
     @property
     def supabase_configured(self) -> bool:

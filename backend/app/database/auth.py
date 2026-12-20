@@ -74,8 +74,8 @@ def verify_supabase_token(token: str) -> AuthenticatedUser:
             raise UnauthorizedError(f"Token verification failed: {exc}") from exc
 
     # Offline / test / hackathon demo mode token verification
-    if not settings.DEMO_MODE and settings.APP_ENV == "production":
-        raise UnauthorizedError("Live Supabase Auth is required in production mode.")
+    if not settings.DEMO_MODE or settings.APP_ENV == "production":
+        raise UnauthorizedError("Live Supabase Auth is required outside local demo mode.")
 
     if token.startswith(DEMO_TOKEN_PREFIX):
         uid = token[len(DEMO_TOKEN_PREFIX):].strip()

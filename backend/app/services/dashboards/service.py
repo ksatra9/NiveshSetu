@@ -72,12 +72,16 @@ def _require_fp(user_id: str) -> dict[str, Any]:
 
 # 1. Financial Readiness Engine
 def compute_financial_readiness(user_id: str) -> dict[str, Any]:
-    fp = _require_fp(user_id)
+    fp = FinancialProfileRepository().get_by_user(user_id)
+    if not fp:
+        raise InvalidInputError("Save your financial profile before checking readiness.")
     income = to_decimal(fp["monthly_income"])
     essential = to_decimal(fp["monthly_essential_expenses"])
     discretionary = to_decimal(fp["monthly_discretionary_expenses"])
     emi = to_decimal(fp["monthly_emi"])
     ef = to_decimal(fp["emergency_fund"])
+    if income <= 0 or min(essential, discretionary, emi, ef) < 0:
+        raise InvalidInputError("Readiness requires positive income and non-negative expenses, EMI and reserves.")
 
     total_exp = essential + discretionary + emi
     surplus = round_inr(income - total_exp)
@@ -101,9 +105,16 @@ def compute_financial_readiness(user_id: str) -> dict[str, Any]:
         "stability_score": stability,
     }
     repo = ReadinessRepository()
-    saved = repo.save_snapshot(
-        user_id,
-        {
+    snapshot = {
+        key: fp[key] for key in (
+            "monthly_income", "monthly_essential_expenses", "monthly_discretionary_expenses",
+            "monthly_emi", "emergency_fund", "cash_savings", "income_type",
+        )
+    }
+    saved = repo.get_latest(user_id)
+    version = "1.1.0"
+    if not saved or saved.get("financial_profile_snapshot") != snapshot or saved.get("engine_version") != version:
+        saved = repo.save_snapshot(user_id, {
             "readiness_score": overall,
             "emergency_coverage_months": ef_months,
             "savings_ratio": savings_ratio,
@@ -111,10 +122,9 @@ def compute_financial_readiness(user_id: str) -> dict[str, Any]:
             "income_stability_score": stability,
             "monthly_surplus": to_float_inr(surplus),
             "score_breakdown": breakdown,
-            "financial_profile_snapshot": {k: fp[k] for k in ("monthly_income", "emergency_fund", "cash_savings", "monthly_emi", "income_type")},
-            "engine_version": "1.0.0",
-        },
-    )
+            "financial_profile_snapshot": snapshot,
+            "engine_version": version,
+        })
     history = repo.list_history(user_id, limit=12)
     return {"latest": saved, "history": history, "ai_dependency": False}
 

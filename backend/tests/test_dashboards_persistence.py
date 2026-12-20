@@ -5,6 +5,32 @@ from app.database.supabase_client import DEMO_USER_ID, SupabaseGateway, set_supa
 AUTH_HEADERS = {"Authorization": f"Bearer demo_token:{DEMO_USER_ID}"}
 
 
+def test_readiness_tracks_profile_changes_only(client):
+    headers = {"Authorization": "Bearer demo_token:new-profile"}
+    path = "/api/dashboards/readiness"
+    assert client.get(path, headers=headers).status_code == 400
+    profile = {"monthly_income": 0, "monthly_essential_expenses": 20000,
+               "monthly_emi": 5000, "emergency_fund": 75000}
+
+    def update():
+        assert client.put("/api/financial-profile", headers=headers, json=profile).status_code == 200
+        return client.get(path, headers=headers)
+
+    assert update().status_code == 400
+    profile["monthly_income"] = 40000
+    first = update().json()["latest"]
+    assert first["emergency_coverage_months"] == 3
+    assert first["monthly_surplus"] == 15000
+    assert first["debt_to_income_ratio"] == 0.125
+    assert first["readiness_score"] == 75.5
+    assert len(client.get(path, headers=headers).json()["history"]) == 1
+    profile["monthly_discretionary_expenses"] = 16000
+    changed = update().json()
+    assert changed["latest"]["monthly_surplus"] == -1000
+    assert changed["latest"]["readiness_score"] == 50.5
+    assert len(changed["history"]) == 2
+
+
 def test_all_five_dashboards_work_without_ai(client, mock_gemini):
     gw = SupabaseGateway(force_in_memory=True)
     set_supabase_gateway(gw)

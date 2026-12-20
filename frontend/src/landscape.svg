@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 520 260">
+<defs>
+<linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".38" stop-color="white"/></linearGradient>
+<mask id="m"><rect width="520" height="260" fill="url(#fade)"/></mask>
+<linearGradient id="hill" x2=".4" y2="1"><stop stop-color="#52c9fb"/><stop offset="1" stop-color="#1773df"/></linearGradient>
+<linearGradient id="front" x2="1" y2=".3"><stop stop-color="#399df3"/><stop offset="1" stop-color="#094fc0"/></linearGradient>
+<path id="tree" d="M0 0l-6 17h3l-6 12h5l-8 15h24L4 29h5L3 17h3Z"/>
+<g id="forest"><use href="#tree" y="11"/><use href="#tree" x="16"/><use href="#tree" x="32" y="20"/></g>
+<path id="cloud" d="M0 20q2-10 19-10c9-16 32-13 36 3q16-4 21 7" fill="white"/>
+</defs>
+<g mask="url(#m)">
+<circle cx="323" cy="106" r="62" fill="#fff" opacity=".36"/><circle cx="323" cy="106" r="46" fill="#fffbdf"/>
+<use href="#cloud" x="175" y="68" opacity=".8"/><use href="#cloud" x="455" y="41" opacity=".7"/><use href="#cloud" transform="translate(268 96) scale(.72)"/>
+<path d="M240 47q6-1 10 4 3-6 10-7m14-14q4 0 7 3 2-5 7-5m-16 32q4 0 7 3 2-5 7-5" fill="none" stroke="#3c88c7" stroke-width="1.8" stroke-linecap="round"/>
+<path fill="#acdfff" d="M0 174L80 142 129 155 202 109 240 135 265 121 350 165 440 123 504 71 520 85V260H0"/>
+<path fill="#84cdff" d="M0 180L89 131 144 165 210 140 302 176 500 110 520 113V260H0"/>
+<path fill="#5bb9f4" d="M0 185Q96 132 220 180T520 127V260H0"/>
+<path stroke="#0f4f9e" stroke-width="3" d="M399 102V31"/><circle cx="399" cy="31" r="3" fill="#1458aa"/>
+<path fill="#1062eb" d="M400 35c21-12 29 12 52 1l-10 13 8 10c-23 10-30-12-50-1"/>
+<path fill="url(#hill)" d="M80 260C212 183 270 175 330 134S405 77 460 119L520 156V260"/>
+<path fill="#1671d8" opacity=".6" d="M402 95Q432 90 520 150V230L368 225 428 161 412 138 431 129Z"/>
+<path fill="#268ae4" d="M0 200Q100 145 214 192T520 189V260H0"/>
+<g fill="#1568cc"><use href="#forest" transform="translate(430 120) scale(.75)"/><use href="#forest" transform="translate(173 165) scale(.84)"/></g>
+<path fill="url(#front)" d="M65 260Q150 179 280 195C380 205 430 150 520 158V260"/>
+<path fill="#c5f6ff" d="M399 96C343 118 437 111 397 134S279 157 342 177C460 212 192 218 180 260H287C288 231 487 204 358 171C300 156 389 150 405 131S360 114 399 96"/>
+<path fill="#0d58bd" d="M280 260Q426 216 520 176V260"/>
+<g fill="#0848aa"><use href="#forest" transform="translate(462 115) scale(1.9)"/><use href="#forest" transform="translate(411 163) scale(1.1)"/><use href="#forest" transform="translate(94 184) scale(1.4)"/></g>
+<path fill="#073d97" d="M321 260Q439 202 520 212V260"/>
+</g></svg>

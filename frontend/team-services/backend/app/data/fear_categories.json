@@ -1,0 +1,488 @@
+[
+  {
+    "id": "fear_of_losing_money",
+    "db_code": "fear_of_losing_money",
+    "label": "Fear of losing money",
+    "description": "Concern that market-linked investments could fall in value or erode hard-earned savings. This is a natural capital-preservation instinct rather than an irrational reaction.",
+    "keywords": [
+      "lose money",
+      "loss",
+      "financial loss",
+      "crash",
+      "risk",
+      "negative",
+      "sink",
+      "doob",
+      "doobne",
+      "nuksan",
+      "darr",
+      "darr lagta",
+      "paisa lagane",
+      "losing savings"
+    ],
+    "knowledge_gaps": [
+      "risk_and_return",
+      "diversification",
+      "investment_psychology"
+    ],
+    "educational_topics": [
+      "Risk and Return Education",
+      "Diversification",
+      "Investment Psychology & Calm Decisions"
+    ],
+    "lesson_ids": [
+      "LES_RISK_RETURN",
+      "LES_DIVERSIFICATION",
+      "LES_PSYCHOLOGY"
+    ],
+    "simulation_ids": [
+      "panic_simulator",
+      "parallel_lives"
+    ],
+    "recommended_features": [
+      "Investment Panic Simulator",
+      "Risk and Return Education"
+    ],
+    "suggested_activity": "Try the Investment Panic Simulator with a 20% hypothetical market drop to experience recovery math without risking real money, paired with Risk and Return Education.",
+    "default_followup_questions": [
+      "What worries you most—a sudden short-term fall, needing the money urgently, or not knowing how recovery works?",
+      "Would you like to try a hypothetical market crash simulation (no real money involved) to see how different choices play out?"
+    ]
+  },
+  {
+    "id": "lack_of_financial_knowledge",
+    "db_code": "lack_of_knowledge",
+    "label": "Lack of financial knowledge",
+    "description": "Hesitation caused by feeling unfamiliar with how investing works or where to begin. Learning core basics step by step builds confidence safely.",
+    "keywords": [
+      "don't know",
+      "no idea",
+      "beginner",
+      "confused",
+      "never invested",
+      "how to start",
+      "kaise start",
+      "samajh nahi",
+      "don't understand",
+      "kahan se shuru"
+    ],
+    "knowledge_gaps": [
+      "income_expenses",
+      "savings",
+      "mutual_funds",
+      "sip"
+    ],
+    "educational_topics": [
+      "Income and Expenses Basics",
+      "Building the Saving Habit",
+      "Mutual Funds in Plain Language",
+      "SIP: Systematic Investment Plans"
+    ],
+    "lesson_ids": [
+      "LES_INCOME_EXPENSES",
+      "LES_SAVINGS",
+      "LES_MUTUAL_FUNDS",
+      "LES_SIP"
+    ],
+    "simulation_ids": [
+      "financial_education",
+      "adaptive_learning",
+      "parallel_lives",
+      "goal_planning"
+    ],
+    "recommended_features": [
+      "Personalised Financial Education",
+      "Adaptive Learning Journey"
+    ],
+    "suggested_activity": "Start with Personalised Financial Education and follow an Adaptive Learning Journey tailored to beginner concepts.",
+    "default_followup_questions": [
+      "Which single concept would help you feel most comfortable first—how SIPs work, how mutual funds differ from FDs, or how to budget?",
+      "Would you like a step-by-step Adaptive Learning Journey starting from plain-language basics?"
+    ]
+  },
+  {
+    "id": "trust_in_fd_gold_only",
+    "db_code": "traditional_savings_preference",
+    "label": "Trust in FD and gold only",
+    "description": "Strong comfort and trust in familiar options like fixed deposits (FD) and gold. Preferring traditional savings is completely understandable and often reflects sound priorities around predictability and family security.",
+    "keywords": [
+      "fd",
+      "fixed deposit",
+      "gold",
+      "sona",
+      "traditional",
+      "only safe",
+      "bank interest",
+      "post office",
+      "ppf",
+      "recurring deposit"
+    ],
+    "knowledge_gaps": [
+      "inflation",
+      "fd",
+      "gold",
+      "diversification"
+    ],
+    "educational_topics": [
+      "Inflation: The Silent Shrinking of Cash",
+      "Fixed Deposits (FD) Explained",
+      "Gold as a Traditional Store of Value",
+      "Diversification"
+    ],
+    "lesson_ids": [
+      "LES_INFLATION",
+      "LES_FD",
+      "LES_GOLD",
+      "LES_DIVERSIFICATION"
+    ],
+    "simulation_ids": [
+      "parallel_lives"
+    ],
+    "recommended_features": [
+      "Parallel Financial Lives Simulator"
+    ],
+    "suggested_activity": "Run the Parallel Financial Lives Simulator to compare FD, Gold, Cash, and diversified Mutual Funds side by side after inflation.",
+    "default_followup_questions": [
+      "What do you value most about FD or gold—predictable returns, easy family understanding, or protection during emergencies?",
+      "Would you like to compare FD, Gold, Cash, and Mutual Funds side by side in the Parallel Financial Lives Simulator?"
+    ]
+  },
+  {
+    "id": "fear_of_fraud",
+    "db_code": "fear_of_fraud",
+    "label": "Fear of investment fraud",
+    "description": "Caution about scams, fake investment apps, guaranteed-return schemes, or losing money to phishing and deceit. Healthy skepticism protects your savings.",
+    "keywords": [
+      "scam",
+      "fraud",
+      "fake",
+      "cheat",
+      "ponzi",
+      "dhokha",
+      "otp",
+      "phishing",
+      "app scam",
+      "fake app",
+      "guaranteed double",
+      "telegram tip"
+    ],
+    "knowledge_gaps": [
+      "fraud_prevention",
+      "liquidity",
+      "risk_and_return"
+    ],
+    "educational_topics": [
+      "Financial Fraud & Scam Prevention",
+      "Regulated Investing Basics"
+    ],
+    "lesson_ids": [
+      "LES_FRAUD_PREVENTION",
+      "LES_MUTUAL_FUNDS"
+    ],
+    "simulation_ids": [
+      "scam_awareness"
+    ],
+    "recommended_features": [
+      "Investment Scam Awareness"
+    ],
+    "suggested_activity": "Practice spotting red flags and regulated vs. unregulated pitches in the Investment Scam Awareness module.",
+    "default_followup_questions": [
+      "Have you come across a specific message, call, or app that made you cautious about investing?",
+      "Would you like to practice spotting common fraud red flags in the Investment Scam Awareness simulator?"
+    ]
+  },
+  {
+    "id": "insufficient_savings",
+    "db_code": "insufficient_savings",
+    "label": "Insufficient savings",
+    "description": "Feeling that current income, expenses, or emergency reserves leave too little buffer to invest comfortably right now.",
+    "keywords": [
+      "no savings",
+      "low salary",
+      "too little",
+      "can't save",
+      "bachat nahi",
+      "expenses high",
+      "tight budget",
+      "paisa nahi bachta",
+      "emergency fund",
+      "small amount"
+    ],
+    "knowledge_gaps": [
+      "budgeting",
+      "savings",
+      "emergency_fund",
+      "sip"
+    ],
+    "educational_topics": [
+      "Practical Budgeting",
+      "Building the Saving Habit",
+      "Emergency Funds First",
+      "Small-Amount SIP Concepts"
+    ],
+    "lesson_ids": [
+      "LES_BUDGETING",
+      "LES_SAVINGS",
+      "LES_EMERGENCY_FUND",
+      "LES_SIP"
+    ],
+    "simulation_ids": [
+      "financial_readiness",
+      "emergency_simulator",
+      "financial_insights",
+      "goal_planning"
+    ],
+    "recommended_features": [
+      "Financial Readiness Engine",
+      "Financial Emergency Simulator"
+    ],
+    "suggested_activity": "Check your emergency buffer in the Financial Readiness Engine and test shock resilience in the Financial Emergency Simulator.",
+    "default_followup_questions": [
+      "Roughly how many months of essential expenses do you currently have set aside for emergencies?",
+      "Would you like to check your buffer using the Financial Readiness Engine or run the Financial Emergency Simulator?"
+    ]
+  },
+  {
+    "id": "irregular_income",
+    "db_code": "irregular_income",
+    "label": "Irregular income",
+    "description": "Variable monthly cashflow from freelancing, gig work, commissions, or small business makes fixed investment commitments feel stressful.",
+    "keywords": [
+      "freelance",
+      "gig",
+      "irregular",
+      "business",
+      "shop",
+      "seasonal",
+      "commission",
+      "unpredictable",
+      "kirana",
+      "variable income",
+      "contract"
+    ],
+    "knowledge_gaps": [
+      "budgeting",
+      "emergency_fund",
+      "liquidity",
+      "sip"
+    ],
+    "educational_topics": [
+      "Budgeting for Irregular Incomes",
+      "Emergency Funds First",
+      "Flexible / Adaptive SIP Concepts",
+      "Liquidity Basics"
+    ],
+    "lesson_ids": [
+      "LES_BUDGETING",
+      "LES_EMERGENCY_FUND",
+      "LES_LIQUIDITY",
+      "LES_SIP"
+    ],
+    "simulation_ids": [
+      "adaptive_sip",
+      "emergency_simulator",
+      "life_decision"
+    ],
+    "recommended_features": [
+      "Adaptive SIP Engine",
+      "Financial Emergency Simulator"
+    ],
+    "suggested_activity": "Explore flexible income-aware contributions in the Adaptive SIP Engine and test low-income months in the Financial Emergency Simulator.",
+    "default_followup_questions": [
+      "How much does your monthly income typically swing between a slow month and a good month?",
+      "Would you like to explore how the Adaptive SIP Engine adjusts virtual contributions during leaner months?"
+    ]
+  },
+  {
+    "id": "fear_of_locking_money",
+    "db_code": "liquidity_concern",
+    "label": "Fear of locking money",
+    "description": "Concern that money put into investments cannot be withdrawn quickly if a family, medical, or business need arises.",
+    "keywords": [
+      "lock",
+      "locked",
+      "lock-in",
+      "withdraw",
+      "liquidity",
+      "urgent need",
+      "stuck",
+      "emergency access",
+      "nikal nahi",
+      "access money"
+    ],
+    "knowledge_gaps": [
+      "liquidity",
+      "emergency_fund",
+      "financial_goals"
+    ],
+    "educational_topics": [
+      "Liquidity and Access to Your Money",
+      "Emergency Funds First",
+      "Goal-Based Financial Planning"
+    ],
+    "lesson_ids": [
+      "LES_LIQUIDITY",
+      "LES_EMERGENCY_FUND",
+      "LES_FINANCIAL_GOALS"
+    ],
+    "simulation_ids": [
+      "emergency_simulator",
+      "financial_readiness"
+    ],
+    "recommended_features": [
+      "Financial Emergency Simulator",
+      "Financial Readiness Engine"
+    ],
+    "suggested_activity": "See how accessible emergency cash works separately from long-term investments in the Financial Emergency Simulator.",
+    "default_followup_questions": [
+      "Are you expecting any upcoming expenses where you might need quick access to your savings?",
+      "Would you like to test balancing accessible emergency cash and long-term money in the Financial Emergency Simulator?"
+    ]
+  },
+  {
+    "id": "previous_negative_experience",
+    "db_code": "previous_negative_experience",
+    "label": "Previous negative investment experience",
+    "description": "Hesitation shaped by a past loss, mistimed exit, failed scheme, or disappointing financial recommendation. Learning from past events is prudent, not irrational.",
+    "keywords": [
+      "burned before",
+      "lost before",
+      "past loss",
+      "bad experience",
+      "sold in panic",
+      "regret",
+      "chit fund",
+      "pehle nuksan",
+      "lost money before",
+      "earlier loss"
+    ],
+    "knowledge_gaps": [
+      "investment_psychology",
+      "diversification",
+      "fraud_prevention"
+    ],
+    "educational_topics": [
+      "Investment Psychology & Calm Decisions",
+      "Diversification",
+      "Fraud & Risk Checklists"
+    ],
+    "lesson_ids": [
+      "LES_PSYCHOLOGY",
+      "LES_DIVERSIFICATION",
+      "LES_FRAUD_PREVENTION"
+    ],
+    "simulation_ids": [
+      "panic_simulator",
+      "life_decision"
+    ],
+    "recommended_features": [
+      "Investment Panic Simulator",
+      "Life Decision Simulator"
+    ],
+    "suggested_activity": "Rehearse calm, rule-based decision making inside the Investment Panic Simulator or 12-month Life Decision Simulator.",
+    "default_followup_questions": [
+      "If you are comfortable sharing, what happened in that earlier experience—a market downturn, an unregulated scheme, or needing to sell early?",
+      "Would you like to walk through a virtual scenario in the Panic or Life Decision Simulator to practice risk safeguards?"
+    ]
+  },
+  {
+    "id": "fear_of_jargon",
+    "db_code": "financial_complexity",
+    "label": "Financial terminology complexity",
+    "description": "Feeling overwhelmed by technical acronyms, English-heavy documents, or complex financial terminology.",
+    "keywords": [
+      "jargon",
+      "complicated",
+      "technical",
+      "terms",
+      "nav",
+      "cagr",
+      "hard words",
+      "confusing words",
+      "mushkil shabd",
+      "terminology",
+      "complex"
+    ],
+    "knowledge_gaps": [
+      "stock_market_basics",
+      "mutual_funds",
+      "compounding"
+    ],
+    "educational_topics": [
+      "Mutual Funds in Plain Language",
+      "Stock Market Basics Without Jargon",
+      "The Power of Compounding"
+    ],
+    "lesson_ids": [
+      "LES_MUTUAL_FUNDS",
+      "LES_STOCK_BASICS",
+      "LES_COMPOUNDING"
+    ],
+    "simulation_ids": [
+      "financial_education",
+      "adaptive_learning"
+    ],
+    "recommended_features": [
+      "Personalised Financial Education",
+      "Adaptive Learning Journey"
+    ],
+    "suggested_activity": "Use Personalised Financial Education in English, Hindi, Marathi, or Hinglish for jargon-free explanations.",
+    "default_followup_questions": [
+      "Which financial terms (like NAV, SIP, CAGR, or expense ratio) feel most confusing right now?",
+      "Would you like plain-language lessons in English, Hindi, Marathi, or Hinglish through Personalised Financial Education?"
+    ]
+  },
+  {
+    "id": "fear_of_market_volatility",
+    "db_code": "fear_of_market_volatility",
+    "label": "Fear of market volatility",
+    "description": "Discomfort with frequent ups and downs in market prices, daily portfolio swings, or headlines about falling indices.",
+    "keywords": [
+      "volatility",
+      "volatile",
+      "ups and downs",
+      "fluctuate",
+      "fluctuation",
+      "utar chadhav",
+      "market swings",
+      "daily price",
+      "sensex fall",
+      "nifty fall",
+      "market gira",
+      "gir gaya",
+      "up and down",
+      "market moves"
+    ],
+    "knowledge_gaps": [
+      "investment_psychology",
+      "risk_and_return",
+      "sip",
+      "diversification"
+    ],
+    "educational_topics": [
+      "Investment Psychology & Calm Decisions",
+      "Risk and Return Education",
+      "How SIPs Navigate Volatility",
+      "Diversification"
+    ],
+    "lesson_ids": [
+      "LES_PSYCHOLOGY",
+      "LES_RISK_RETURN",
+      "LES_SIP",
+      "LES_DIVERSIFICATION"
+    ],
+    "simulation_ids": [
+      "panic_simulator",
+      "parallel_lives"
+    ],
+    "recommended_features": [
+      "Investment Panic Simulator",
+      "Parallel Financial Lives Simulator"
+    ],
+    "suggested_activity": "Experience hypothetical market ups and downs in the Investment Panic Simulator to understand recovery math before investing real money.",
+    "default_followup_questions": [
+      "Is it seeing daily price swings that feels stressful, or worrying that a dip might stay down when you need the money?",
+      "Would you like to test a hypothetical market drop and recovery scenario in the Investment Panic Simulator?"
+    ]
+  }
+]

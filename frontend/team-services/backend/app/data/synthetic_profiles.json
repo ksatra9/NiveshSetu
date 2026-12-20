@@ -1,0 +1,67 @@
+[
+  {
+    "persona_id": "salaried_starter",
+    "name": "Aarav (First-Time Salaried)",
+    "age": 25,
+    "income_type": "salaried",
+    "monthly_income": 45000,
+    "monthly_expenses": 28000,
+    "existing_emergency_fund": 40000,
+    "preferred_language": "en",
+    "knowledge_level": "beginner",
+    "primary_fear": "lack_of_financial_knowledge",
+    "goals": ["Build 6-month emergency fund", "Start small monthly SIP after buffer"]
+  },
+  {
+    "persona_id": "small_merchant",
+    "name": "Meena (Kirana Store Owner)",
+    "age": 38,
+    "income_type": "merchant",
+    "monthly_income": 65000,
+    "monthly_expenses": 42000,
+    "existing_emergency_fund": 90000,
+    "preferred_language": "hi",
+    "knowledge_level": "beginner",
+    "primary_fear": "trust_in_fd_gold_only",
+    "goals": ["Children's higher education", "Separate shop cashflow from family savings"]
+  },
+  {
+    "persona_id": "freelancer_irregular",
+    "name": "Rohan (Independent Freelancer)",
+    "age": 29,
+    "income_type": "freelancer",
+    "monthly_income": 55000,
+    "monthly_expenses": 32000,
+    "existing_emergency_fund": 60000,
+    "preferred_language": "hinglish",
+    "knowledge_level": "intermediate",
+    "primary_fear": "irregular_income",
+    "goals": ["Build 9-month income smoothing reserve", "Manage tax & slow months"]
+  },
+  {
+    "persona_id": "traditional_saver",
+    "name": "Sunita (FD & Gold Saver)",
+    "age": 46,
+    "income_type": "salaried",
+    "monthly_income": 70000,
+    "monthly_expenses": 45000,
+    "existing_emergency_fund": 200000,
+    "preferred_language": "mr",
+    "knowledge_level": "beginner",
+    "primary_fear": "fear_of_losing_money",
+    "goals": ["Beat inflation safely", "Retirement corpus planning"]
+  },
+  {
+    "persona_id": "gig_worker",
+    "name": "Vikram (Delivery & Gig Partner)",
+    "age": 24,
+    "income_type": "gig",
+    "monthly_income": 24000,
+    "monthly_expenses": 19500,
+    "existing_emergency_fund": 8000,
+    "preferred_language": "hi",
+    "knowledge_level": "beginner",
+    "primary_fear": "insufficient_savings",
+    "goals": ["Vehicle repair buffer", "Habitual micro-savings"]
+  }
+]

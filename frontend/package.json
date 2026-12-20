@@ -1,0 +1,29 @@
+{
+  "name": "niveshsetu-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-router-dom": "^7.9.1",
+    "lucide-react": "^0.544.0",
+    "recharts": "^3.2.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "vite": "^7",
+    "typescript": "~5.9.2",
+    "tailwindcss": "^4.1",
+    "@tailwindcss/vite": "^4.1"
+  }
+}

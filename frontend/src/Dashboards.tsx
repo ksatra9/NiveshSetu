@@ -1,0 +1,755 @@
+import { Continue } from "./journey/Path";
+import { Link } from "react-router-dom";
+import { marketImpact } from "./crisis/calculations";
+import { useState, useRef } from "react";
+import {
+  Download,
+  ArrowRight,
+  Wallet,
+  Coins,
+  BriefcaseBusiness,
+  Stethoscope,
+  TrendingDown,
+  RotateCcw,
+  Play,
+  CalendarDays,
+  ShoppingBasket,
+  Coffee,
+  HeartPulse,
+  Bus,
+  Store,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  PiggyBank,
+  ChevronDown,
+  ReceiptText,
+  Plus,
+} from "lucide-react";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { transactions, baseline, presets, type Scenario } from "./demo";
+import {
+  money,
+  metrics,
+  portfolio,
+  roundUp,
+  simulate,
+  sip,
+  historyFor,
+} from "./math";
+import { Card, Field, Note, ProfileFields, Stats, useDemo } from "./ui";
+import { Chart, Portfolio, colors } from "./Charts";
+export function Twin() {
+  const { p } = useDemo(),
+    [draft, set] = useState<Scenario>(baseline),
+    [run, apply] = useState(baseline);
+  const [amount, changeAmount] = useState(50000),
+    [starting, setStarting] = useState(50000);
+  const results = useRef<HTMLParagraphElement>(null);
+  const market = marketImpact({ amount: starting, decline: run.drop })!;
+  const rows = simulate(p, run, starting),
+    end = rows.at(-1)!;
+  const peakGap = Math.max(...rows.map((row) => row.Gap));
+  function choose(s: Scenario) {
+    const start = s.drop ? 100000 : 50000;
+    changeAmount(start);
+    setStarting(start);
+    set(s);
+    apply(s);
+  }
+  const coverage = (v: number | null) =>
+    v === null ? "N/A" : v.toFixed(1) + " months";
+  return (
+    <>
+      <div className="row">
+        <span className="sample">Hypothetical scenarios · Demo data</span>
+        <Link className="deepLink" to="/ai-companion#crisis">
+          Explore the 2020 decline and cash emergencies <ArrowRight size={16} />
+        </Link>
+      </div>
+      <div
+        className="scenarioChoices"
+        role="group"
+        aria-label="Choose a scenario"
+      >
+        {presets.map(([label, s], i) => {
+          const Icon = [BriefcaseBusiness, Stethoscope, TrendingDown][i];
+          return (
+            <button
+              key={label}
+              title={label}
+              aria-pressed={draft === s && amount === (s.drop ? 100000 : 50000)}
+              onClick={() => choose(s)}
+            >
+              <span className={"icon " + ["violet", "cyan", "orange"][i]}>
+                <Icon />
+              </span>
+              <span>
+                <b>
+                  {
+                    [
+                      "What if my income stops?",
+                      "What if I need money urgently?",
+                      "What if the market falls?",
+                    ][i]
+                  }
+                </b>
+                <small>
+                  {
+                    [
+                      "No income for 2 months",
+                      "₹20,000 one-time bill",
+                      "20% fall on ₹1,00,000",
+                    ][i]
+                  }
+                </small>
+              </span>
+              <ArrowRight size={16} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="workbench">
+        <Card
+          title="Scenario settings"
+          extra={
+            <button className="deepLink" onClick={() => choose(baseline)}>
+              <RotateCcw size={15} />
+              Reset
+            </button>
+          }
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              apply(draft);
+              setStarting(amount);
+              if (matchMedia("(max-width:850px)").matches)
+                results.current?.scrollIntoView({ block: "start" });
+            }}
+          >
+            <div className="fields">
+              <Field
+                label="Virtual investment (₹)"
+                value={amount}
+                on={changeAmount}
+              />
+              {(
+                [
+                  ["loss", "Income reduction (%)", 100],
+                  ["cost", "Unexpected expense (₹)", 99999999],
+                  ["drop", "Market decline (%)", 100],
+                  ["duration", "Duration (months)", 24],
+                ] as const
+              ).map(([k, label, max]) => (
+                <Field
+                  key={k}
+                  label={label}
+                  value={draft[k]}
+                  min={k === "duration" ? 1 : 0}
+                  max={max}
+                  on={(v) => set({ ...draft, [k]: v })}
+                />
+              ))}
+            </div>
+            <button className="primary full mt-5">
+              <Play size={16} />
+              Run simulation
+            </button>
+            <p className="fine mt-3">
+              {draft !== run || amount !== starting
+                ? "Settings changed. Run to update the results."
+                : "Choose a preset to run it instantly, or enter your own assumptions."}
+            </p>
+          </form>
+        </Card>
+        <Card
+          title="Before and after"
+          extra={<span className="sample">{run.duration} months</span>}
+        >
+          <p role="status" ref={results} style={{ scrollMarginTop: 80 }}>
+            {run.loss}% income loss · {money(run.cost)} expense · {run.drop}%
+            market decline
+          </p>
+          <div className="comparisonRows">
+            {(
+              [
+                [Wallet, "Cash savings", money(p.savings), money(end.Cash)],
+                [
+                  CalendarDays,
+                  "Emergency coverage",
+                  coverage(rows[0].Coverage),
+                  coverage(end.Coverage),
+                ],
+                [
+                  Coins,
+                  "Virtual investment",
+                  money(starting),
+                  money(market.after, Number.isInteger(market.after) ? 0 : 2),
+                ],
+              ] as const
+            ).map(([Icon, label, start, end]) => (
+              <div key={label}>
+                <span className="statLabel">
+                  <Icon size={18} />
+                  {label}
+                </span>
+                <span>{start}</span>
+                <ArrowRight size={17} />
+                <b>{end}</b>
+              </div>
+            ))}
+          </div>
+          <p className="example marketLine">
+            Hypothetical market loss of{" "}
+            {money(market.loss, Number.isInteger(market.loss) ? 0 : 2)}.
+            Individual mutual funds can move differently. This market change
+            does not reduce bank cash or fixed deposits.
+          </p>
+          {peakGap > 0 ? (
+            <div className="warning">
+              Uncovered expenses reach {money(peakGap)}. At the end of this
+              period, {money(end.Gap)} remains unpaid.
+            </div>
+          ) : (
+            <p className="positive">
+              No unpaid expenses at the end of this period.
+            </p>
+          )}
+        </Card>
+      </div>
+      <Card title="Monthly balances">
+        <Chart data={rows} keys={["Cash", "Virtual", "Gap"]} />
+        <details className="mt-4">
+          <summary>
+            Simulation assumptions <ChevronDown size={15} />
+          </summary>
+          <p>
+            Each month adds reduced income less normal expenses to cash. The
+            one-time expense and decline occur in month one. This separate
+            {money(starting)} virtual example stays invested. Coverage equals
+            cash divided by monthly essentials.
+          </p>
+        </details>
+      </Card>
+      <Continue to="/shadow-investment" label="Practise with virtual money" />
+    </>
+  );
+}
+export function Shadow() {
+  const { tx, rate, update } = useDemo(),
+    [amount, set] = useState(NaN);
+  const last = portfolio(tx, rate).at(-1);
+  const missing = transactions.filter(
+    (t) =>
+      !tx.some(
+        (row) =>
+          row.merchant === t.merchant &&
+          row.date === t.date &&
+          row.paise === t.paise,
+      ),
+  );
+  const delta = (last?.Virtual ?? 0) - (last?.Contributed ?? 0);
+  const merchants: Record<string, typeof Store> = {
+    Groceries: ShoppingBasket,
+    Dining: Coffee,
+    Health: HeartPulse,
+    Travel: Bus,
+  };
+  const [filter, show] = useState("All");
+  const visible = tx
+    .filter((t) => filter === "All" || t.category === filter)
+    .reverse();
+
+  return (
+    <>
+      <div className="portfolioBanner">
+        <div>
+          <span className="statusPill">
+            <Coins size={16} />
+            Virtual only · No real money moves.
+          </span>
+          <p>Virtual portfolio</p>
+          <strong>{money(last?.Virtual ?? 0, 2)}</strong>
+          <span>
+            {delta > 0 ? "+" : ""}
+            {money(delta, 2)} at {rate}% illustrative change
+          </span>
+        </div>
+        <div>
+          <p>Total virtual round-ups</p>
+          <strong>{money(last?.Contributed ?? 0, 2)}</strong>
+          <span>Across {tx.length} sample transactions</span>
+        </div>
+        <div className="roundExample">
+          <p>How round-ups work</p>
+          <b>₹123 purchase → ₹7 virtual</b>
+          <span>
+            The difference to the next ₹10 is added. Exact multiples add ₹0.
+          </span>
+        </div>
+      </div>
+      {missing.length > 0 && (
+        <div className="row">
+          <p>Explore more examples without changing your existing purchases.</p>
+          <button
+            onClick={() => {
+              show("All");
+              update({ tx: [...tx, ...missing] }, "Sample purchases added");
+            }}
+          >
+            Load sample purchases
+          </button>
+        </div>
+      )}
+      <div className="workbench reverse">
+        <Portfolio />
+        <Card
+          title="Add sample transaction"
+          extra={<ReceiptText color="#1466e8" />}
+        >
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget,
+                data = new FormData(form);
+              update(
+                {
+                  tx: [
+                    ...tx,
+                    {
+                      merchant: String(data.get("merchant")).trim(),
+                      category: String(data.get("category")),
+                      date: String(data.get("date")),
+                      paise: Math.round(amount * 100),
+                    },
+                  ],
+                },
+                "Sample transaction added",
+              );
+              show("All");
+              form.reset();
+              set(NaN);
+            }}
+          >
+            <label>
+              Merchant
+              <input
+                required
+                name="merchant"
+                maxLength={50}
+                pattern=".*\S.*"
+                placeholder="Sample shop"
+              />
+            </label>
+            <div className="fields">
+              <label>
+                Category
+                <select name="category">
+                  {["Groceries", "Dining", "Health", "Travel", "Other"].map(
+                    (c) => (
+                      <option key={c}>{c}</option>
+                    ),
+                  )}
+                </select>
+              </label>
+              <label>
+                Date
+                <input
+                  required
+                  type="date"
+                  name="date"
+                  defaultValue={new Date().toLocaleDateString("sv-SE")}
+                />
+              </label>
+            </div>
+            <Field
+              label="Amount (₹)"
+              value={amount}
+              on={set}
+              min={0.01}
+              step={0.01}
+            />
+            <div className="row roundPreview">
+              <span>Virtual round-up</span>
+              <b>
+                {amount > 0 && amount <= 99999999
+                  ? money(roundUp(Math.round(amount * 100)) / 100, 2)
+                  : "—"}
+              </b>
+            </div>
+            <button className="primary">
+              <Plus size={16} />
+              Add transaction
+            </button>
+          </form>
+        </Card>
+      </div>
+      <Card
+        title="Sample transactions"
+        extra={
+          <select
+            aria-label="Filter by category"
+            className="small"
+            value={filter}
+            onChange={(e) => show(e.target.value)}
+          >
+            {["All", ...Object.keys(merchants), "Other"].map((v) => (
+              <option key={v} value={v}>
+                {v === "All" ? "All categories" : v}
+              </option>
+            ))}
+          </select>
+        }
+      >
+        {!visible.length && (
+          <p>
+            No matching transactions. Add a sample purchase or change the
+            filter.
+          </p>
+        )}
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                {["Date", "Merchant", "Category", "Amount", "Round-up"].map(
+                  (k) => (
+                    <th key={k}>{k}</th>
+                  ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((t, i) => {
+                const Icon = merchants[t.category] ?? Store;
+                return (
+                  <tr key={i}>
+                    <td>{t.date}</td>
+                    <td>
+                      <span className="statLabel">
+                        <span className="icon blue">
+                          <Icon size={16} />
+                        </span>
+                        {t.merchant}
+                      </span>
+                    </td>
+                    <td>{t.category}</td>
+                    <td>{money(t.paise / 100, 2)}</td>
+                    <td className="positive">
+                      {money(roundUp(t.paise) / 100, 2)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-4">
+          These purchases are simulated. No account is connected. Virtual
+          outcomes do not predict real returns.
+        </p>
+      </Card>
+      <Continue to="/adaptive-sip" label="Explore monthly contributions" />
+    </>
+  );
+}
+export function Sip() {
+  const { p, update } = useDemo();
+  const [fixed, change] = useState(3000),
+    [months, length] = useState(12),
+    [event, toggle] = useState(true);
+  const [draft, set] = useState(p),
+    [original, sync] = useState(p);
+  if (original !== p) {
+    sync(p);
+    set(p);
+  }
+  const [f, setF] = useState(fixed),
+    [n, setN] = useState(months);
+  const rows = sip(p, fixed, months, event);
+  return (
+    <>
+      <Note>
+        A SIP lets you invest a chosen amount regularly in a mutual fund. Its
+        value can rise or fall. “Adaptive” means the example adjusts to what’s
+        left after bills. These totals show contributions only. Returns are not
+        guaranteed and no real SIP changes.
+      </Note>
+      <Stats
+        items={[
+          [
+            "Fixed total",
+            money(fixed * months),
+            "Over " + months + " months",
+            CalendarDays,
+          ],
+          [
+            "Adaptive total",
+            money(rows.reduce((sum, d) => sum + d.Adaptive, 0)),
+            event ? "Month 3 paused" : "Limited by surplus",
+            PiggyBank,
+          ],
+          [
+            "Monthly surplus",
+            money(metrics(p).surplus),
+            "Before contributions",
+            Wallet,
+          ],
+        ]}
+      />
+      <div className="workbench">
+        <Card title="Contribution settings">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              change(f);
+              length(n);
+              update({ p: draft }, "Profile and comparison updated");
+            }}
+          >
+            <div className="fields">
+              <Field
+                label="Fixed monthly contribution (₹)"
+                value={f}
+                on={setF}
+              />
+              <Field
+                label="Months (3–60)"
+                min={3}
+                max={60}
+                value={n}
+                on={setN}
+              />
+            </div>
+            <details className="budgetSettings">
+              <summary>
+                Edit monthly budget & savings <ChevronDown size={15} />
+              </summary>
+              <div className="fields mt-4">
+                <ProfileFields compact p={draft} set={set} />
+              </div>
+            </details>
+            <div className="stack mt-5">
+              <label className="check eventSwitch">
+                <input
+                  type="checkbox"
+                  checked={event}
+                  onChange={(e) => toggle(e.target.checked)}
+                />
+                Simulate an emergency in month 3
+              </label>
+              <button className="primary">Update profile & compare</button>
+            </div>
+          </form>
+        </Card>
+        <Card title="Monthly contributions">
+          <Chart bars data={rows} keys={["Fixed", "Adaptive"]} />
+          <p>
+            Fixed contributions stay unchanged. Adaptive contributions are
+            capped at positive surplus after all expenses and debt. An emergency
+            pauses month 3. Emergency savings stay separate. No returns are
+            included.
+          </p>
+        </Card>
+      </div>
+      <Card
+        title="Month by month"
+        extra={<span className="sample">Contributions only</span>}
+      >
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Fixed</th>
+                <th>Adaptive</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.label}>
+                  <td>{r.label}</td>
+                  <td>{money(r.Fixed)}</td>
+                  <td>{money(r.Adaptive)}</td>
+                  <td>
+                    {event && r.label === "M3"
+                      ? "Emergency pause"
+                      : r.Fixed === r.Adaptive
+                        ? "Matches fixed"
+                        : "Limited by surplus"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </>
+  );
+}
+export function Analytics() {
+  const { p, tx, rate } = useDemo(),
+    [period, periodSet] = useState(6),
+    { history, alerts } = historyFor(p, period);
+  const { expenses, surplus } = metrics(p);
+  const latest = portfolio(tx, rate).at(-1);
+  const cats = [
+    { name: "Essential", value: p.essential },
+    { name: "Discretionary", value: p.extra },
+    { name: "Debt", value: p.debt },
+  ];
+
+  function download() {
+    const csv = [
+      ["Month", "Income INR", "Expenses INR", "Savings INR"],
+      ...history.map((d) => Object.values(d)),
+      [],
+      ["Category", "INR"],
+      ...cats.map((c) => Object.values(c)),
+      [],
+      ["Transaction", "Contributed INR", "Virtual INR"],
+      ...portfolio(tx, rate).map((d) => Object.values(d)),
+    ]
+      .map((r) => r.join(","))
+      .join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "sample-finances.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  return (
+    <>
+      <div className="row">
+        <div className="actions">
+          <span className="sample">Sample data</span>
+          {[3, 6].map((v) => (
+            <button
+              aria-pressed={period === v}
+              key={v}
+              onClick={() => periodSet(v)}
+            >
+              {v} months
+            </button>
+          ))}
+        </div>
+        <button onClick={download}>
+          <Download size={17} />
+          Download CSV
+        </button>
+      </div>
+      <Stats
+        items={[
+          ["Income", money(p.income), "June · Demo profile", ArrowDownToLine],
+          [
+            "Expenses",
+            money(expenses),
+            "Includes debt payments",
+            ArrowUpFromLine,
+          ],
+          [
+            surplus < 0 ? "Shortfall" : "Surplus",
+            money(surplus),
+            p.income
+              ? Math.abs((surplus / p.income) * 100).toFixed(1) + "% of income"
+              : "No income",
+            Wallet,
+          ],
+          [
+            "Virtual portfolio",
+            money(latest?.Virtual || 0, 2),
+            "From " + tx.length + " sample purchases",
+            Coins,
+          ],
+        ]}
+      />
+      <div className="workbench">
+        <Card title="Monthly spending">
+          {metrics(p).expenses ? (
+            <>
+              <div className="donut" style={{ height: 190 }}>
+                <div>
+                  <b>{money(expenses)}</b>
+                  <small>June spending</small>
+                </div>
+                <ResponsiveContainer>
+                  <PieChart>
+                    <Pie
+                      isAnimationActive={false}
+                      data={cats}
+                      dataKey="value"
+                      innerRadius={55}
+                      outerRadius={85}
+                      paddingAngle={2}
+                    >
+                      {cats.map((c, i) => (
+                        <Cell key={c.name} fill={colors[i]} />
+                      ))}
+                    </Pie>
+                    <Tooltip formatter={(v) => money(Number(v))} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              {cats.map((c, i) => (
+                <div key={c.name} className="row py-1">
+                  <span>
+                    <i style={{ background: colors[i] }} />
+                    {c.name}
+                  </span>
+                  <b>
+                    {money(c.value)} · {((100 * c.value) / expenses).toFixed(0)}
+                    %
+                  </b>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p>No spending entered.</p>
+          )}
+        </Card>
+        <Card
+          title="Cash flow trend"
+          extra={
+            <span className="sample">{period === 6 ? "Jan" : "Apr"} – Jun</span>
+          }
+        >
+          <Chart data={history} keys={["Income", "Expenses", "Savings"]} />
+          <p>
+            Savings were positive in{" "}
+            {history.filter((d) => d.Savings > 0).length} of {period} months.
+            June uses your demo profile. Earlier months use illustrative
+            variations. Savings are income minus total spending.
+          </p>
+        </Card>
+      </div>
+      <div className="split">
+        <Portfolio />
+        <Card
+          title="Spending alerts"
+          extra={<span className="sample">{alerts.length} flagged</span>}
+        >
+          <p>
+            We flag sample months when expenses including debt exceed 80% of
+            income.
+          </p>
+          {alerts.length ? (
+            alerts.map((d) => (
+              <div className="row py-4 border-b border-slate-100" key={d.label}>
+                {d.label} ·{" "}
+                {d.Income
+                  ? ((d.Expenses / d.Income) * 100).toFixed(1) + "%"
+                  : "No income"}
+                <b>
+                  {money(d.Expenses)} spent of {money(d.Income)}
+                </b>
+              </div>
+            ))
+          ) : (
+            <p className="mt-5">No months above the threshold.</p>
+          )}
+        </Card>
+      </div>
+    </>
+  );
+}

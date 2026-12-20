@@ -1,0 +1,62 @@
+[
+  {
+    "id": "FAQ_001",
+    "topic": "sip",
+    "question": "Is a SIP guaranteed to give positive returns?",
+    "answer": "No. A Systematic Investment Plan (SIP) is only a disciplined method of investing fixed amounts regularly. Returns depend on the underlying asset and market conditions and can be negative in the short term."
+  },
+  {
+    "id": "FAQ_002",
+    "topic": "emergency_fund",
+    "question": "Should I keep my emergency fund in equity mutual funds?",
+    "answer": "Generally no. Emergency money needs high safety and immediate liquidity. Keeping it in accessible savings accounts or liquid instruments avoids having to sell volatile investments during a market downturn."
+  },
+  {
+    "id": "FAQ_003",
+    "topic": "inflation",
+    "question": "Why does money lose value in a regular savings account?",
+    "answer": "When everyday prices (inflation) rise faster than the interest earned in a savings account, the real purchasing power of your money shrinks over time."
+  },
+  {
+    "id": "FAQ_004",
+    "topic": "fd",
+    "question": "Are Fixed Deposits completely risk-free?",
+    "answer": "Bank FDs offer predictable interest and high capital safety (insured up to statutory limits per depositor per bank in India), but they carry inflation risk and possible premature withdrawal penalties."
+  },
+  {
+    "id": "FAQ_005",
+    "topic": "gold",
+    "question": "Does gold always go up every year?",
+    "answer": "No. Gold prices fluctuate based on global demand, currency rates, and interest rates. It can stay flat or decline for multi-year periods."
+  },
+  {
+    "id": "FAQ_006",
+    "topic": "diversification",
+    "question": "What does diversification actually protect against?",
+    "answer": "Diversification spreads money across different asset types so a sharp fall in one asset does not wipe out your entire financial plan. It reduces concentration risk but cannot eliminate all market risk."
+  },
+  {
+    "id": "FAQ_007",
+    "topic": "fraud_prevention",
+    "question": "Will a genuine bank or broker ever ask for my OTP or UPI PIN?",
+    "answer": "Never. No genuine bank, regulator, broker, or support agent will ever ask for your OTP, UPI PIN, ATM PIN, CVV, or banking password."
+  },
+  {
+    "id": "FAQ_008",
+    "topic": "compounding",
+    "question": "Why does starting earlier matter more than investing a bigger amount later?",
+    "answer": "Compounding allows returns to generate their own returns over time. Extra years give the compounding curve dramatically more time to accelerate."
+  },
+  {
+    "id": "FAQ_009",
+    "topic": "liquidity",
+    "question": "What is the difference between liquidity and profitability?",
+    "answer": "Liquidity measures how quickly you can convert an asset into usable cash without heavy loss or penalty. Assets designed for long-term growth often have lower short-term predictability."
+  },
+  {
+    "id": "FAQ_010",
+    "topic": "mutual_funds",
+    "question": "Are all mutual funds invested in the stock market?",
+    "answer": "No. Mutual funds include equity funds, debt funds, hybrid funds, and liquid funds, each with different risk, return potential, and liquidity characteristics."
+  }
+]

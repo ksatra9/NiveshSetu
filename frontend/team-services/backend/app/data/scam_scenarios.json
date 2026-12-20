@@ -1,0 +1,243 @@
+[
+  {
+    "id": "SCAM_GUARANTEED_RETURNS",
+    "category": "guaranteed_high_returns",
+    "title": "Guaranteed Double Money Scheme",
+    "sample_message": "Congratulations! Join our VIP wealth club and earn guaranteed 40% monthly return with zero risk. Deposit INR 10,000 today to lock your spot.",
+    "warning_signs": [
+      "Promises guaranteed high returns with zero risk",
+      "Unrealistic monthly return rate far above bank or market norms",
+      "Artificial urgency to deposit money immediately"
+    ],
+    "risk_level": "critical",
+    "safe_options": [
+      {"id": "ignore_report", "label": "Ignore, do not send money, and block/report the sender", "is_safe": true},
+      {"id": "verify_regulator", "label": "Independently check SEBI/RBI registration on official websites", "is_safe": true},
+      {"id": "send_small_test", "label": "Send a small INR 1,000 test amount first", "is_safe": false},
+      {"id": "share_with_friends", "label": "Forward the message to friends to try together", "is_safe": false}
+    ],
+    "verification_guidance": "No legitimate investment in India can promise guaranteed 40% monthly returns. Verify entities directly on official SEBI or RBI portals without clicking sender-provided links.",
+    "explanation": "Scammers often return small fake profits on a 'test deposit' to lure victims into sending larger sums later.",
+    "assessment": {
+      "question": "If a scheme gives you back INR 200 profit on a INR 1,000 test, does that prove it is genuine?",
+      "options": ["Yes, payout proves safety", "No, scammers often bait victims with small payouts"],
+      "correct_option": "No, scammers often bait victims with small payouts"
+    }
+  },
+  {
+    "id": "SCAM_FAKE_APP",
+    "category": "fake_investment_app",
+    "title": "Unverified Trading APK Download",
+    "sample_message": "Download our exclusive pro trading APK directly from our chat attachment (not on Play Store) for institutional IPO allotments and instant profits.",
+    "warning_signs": [
+      "Requests sideloading an APK file outside official app stores",
+      "Claims exclusive institutional access unavailable to regular investors",
+      "Unverifiable developer and no regulator registration"
+    ],
+    "risk_level": "critical",
+    "safe_options": [
+      {"id": "refuse_apk", "label": "Never install unknown APK files; use only verified regulated platforms", "is_safe": true},
+      {"id": "install_and_check", "label": "Install the app to look at its dashboard without investing", "is_safe": false},
+      {"id": "upload_kyc", "label": "Upload PAN and bank details to check eligibility", "is_safe": false}
+    ],
+    "verification_guidance": "Download financial apps only from official app stores after checking the developer matches the SEBI-registered broker listed on official exchange directories.",
+    "explanation": "Fake trading apps display fabricated profit screens while stealing credentials or blocking withdrawals behind fake tax demands.",
+    "assessment": {
+      "question": "Why can installing an unknown finance APK be risky even before depositing money?",
+      "options": ["It may contain malware or steal SMS/device data", "There is no risk if you don't pay"],
+      "correct_option": "It may contain malware or steal SMS/device data"
+    }
+  },
+  {
+    "id": "SCAM_PONZI",
+    "category": "ponzi_scheme",
+    "title": "Referral-Only High Payout Network",
+    "sample_message": "Earn fixed INR 2,000 daily per member you recruit! No real product is needed—just invite 5 people and get paid from new member deposits.",
+    "warning_signs": [
+      "Returns come from recruiting new members rather than legitimate business or assets",
+      "Heavy emphasis on bringing friends and family into a downline",
+      "Fixed daily payout promises without disclosed underlying risk"
+    ],
+    "risk_level": "critical",
+    "safe_options": [
+      {"id": "refuse_ponzi", "label": "Decline participation and do not recruit others", "is_safe": true},
+      {"id": "join_early", "label": "Join early to exit before it collapses", "is_safe": false},
+      {"id": "invite_family", "label": "Only invite close family members to reduce risk", "is_safe": false}
+    ],
+    "verification_guidance": "Any plan paying old members purely from new members' money is unsustainable and illegal in India under prize-chit/unregulated deposit laws.",
+    "explanation": "Ponzi and pyramid schemes always collapse when new recruitment slows, leaving most participants with total losses.",
+    "assessment": {
+      "question": "What funds the payouts in a classic Ponzi scheme?",
+      "options": ["Real corporate dividends", "Deposits from newer participants"],
+      "correct_option": "Deposits from newer participants"
+    }
+  },
+  {
+    "id": "SCAM_FAKE_ADVISER",
+    "category": "fake_financial_adviser",
+    "title": "Unregistered Telegram Advisory Guru",
+    "sample_message": "I am a senior analyst giving 98% accurate intraday tips. Pay INR 5,000 fee to my personal UPI handle to enter the private group.",
+    "warning_signs": [
+      "Claims near-perfect prediction accuracy (98%)",
+      "Requests advisory fees to a personal UPI ID instead of a registered business account",
+      "No verifiable SEBI Investment Adviser or Research Analyst registration number"
+    ],
+    "risk_level": "high",
+    "safe_options": [
+      {"id": "check_sebi_registry", "label": "Do not pay; verify registration independently on SEBI's official registry", "is_safe": true},
+      {"id": "pay_trial", "label": "Pay a reduced fee for 1 week of tips", "is_safe": false},
+      {"id": "follow_blindly", "label": "Take small trades based on their screenshots", "is_safe": false}
+    ],
+    "verification_guidance": "Always verify an adviser's exact name and registration number independently on SEBI's official website. Screenshots of profits are trivial to fabricate.",
+    "explanation": "Unregistered finfluencers and fake advisers often run pump-and-dump groups where retail learners become exit liquidity.",
+    "assessment": {
+      "question": "Can profit screenshots on social media prove an adviser is trustworthy?",
+      "options": ["Yes, images cannot be faked", "No, screenshots are easily fabricated or cherry-picked"],
+      "correct_option": "No, screenshots are easily fabricated or cherry-picked"
+    }
+  },
+  {
+    "id": "SCAM_SOCIAL_MEDIA_TIPS",
+    "category": "social_media_tips",
+    "title": "Viral Social Media Penny-Stock Tip",
+    "sample_message": "BREAKING! Operator news confirmed—this tiny unknown company will jump 500% next week. Buy before 3 PM and forward to 10 groups!",
+    "warning_signs": [
+      "Claims 'operator news' or insider tips",
+      "Extreme short-term gain hype (500% in a week)",
+      "Pressures rapid viral forwarding and rushed action"
+    ],
+    "risk_level": "high",
+    "safe_options": [
+      {"id": "ignore_tip", "label": "Ignore the viral tip and never buy on social media hype", "is_safe": true},
+      {"id": "invest_emergency", "label": "Use emergency savings to catch the quick jump", "is_safe": false},
+      {"id": "buy_now_check_later", "label": "Buy immediately and research the company next week", "is_safe": false}
+    ],
+    "verification_guidance": "Genuine investing is never based on forwarded 'operator news'. Verify company filings through official exchange websites if studying businesses.",
+    "explanation": "Classic pump-and-dump campaigns hype illiquid stocks so promoters can sell into public buying pressure, crashing the price afterward.",
+    "assessment": {
+      "question": "Who usually profits most from viral 'operator news' messages?",
+      "options": ["Late retail buyers", "Early manipulators selling into the hype"],
+      "correct_option": "Early manipulators selling into the hype"
+    }
+  },
+  {
+    "id": "SCAM_SUSPICIOUS_PAYMENT",
+    "category": "suspicious_payment_request",
+    "title": "Unexpected UPI Collect Request for Refund",
+    "sample_message": "Your cashback refund of INR 3,500 is approved! Accept the UPI collect request and enter your PIN to receive the refund directly into your bank.",
+    "warning_signs": [
+      "Claims you must enter your UPI PIN to RECEIVE money",
+      "Unsolicited refund or cashback approval message",
+      "Uses a collect request instead of a legitimate credit"
+    ],
+    "risk_level": "critical",
+    "safe_options": [
+      {"id": "decline_collect", "label": "Decline the collect request immediately—PIN is only for sending money", "is_safe": true},
+      {"id": "enter_pin_refund", "label": "Approve the request and enter your UPI PIN to claim cashback", "is_safe": false},
+      {"id": "call_message_number", "label": "Call the phone number inside the SMS for help", "is_safe": false}
+    ],
+    "verification_guidance": "You NEVER need to enter a UPI PIN or approve a collect request to receive a refund, prize, or cashback. Report cyber fraud on helpline 1930 or cybercrime.gov.in.",
+    "explanation": "Entering a UPI PIN ALWAYS authorises money leaving your bank account, never entering it.",
+    "assessment": {
+      "question": "Do you ever need to enter your UPI PIN to receive money?",
+      "options": ["No, never", "Yes, for refunds above INR 1,000"],
+      "correct_option": "No, never"
+    }
+  },
+  {
+    "id": "SCAM_OTP_PIN_REQUEST",
+    "category": "otp_upi_pin_request",
+    "title": "Fake KYC Freeze Call Asking for OTP",
+    "sample_message": "Urgent alert from bank security desk: Your account will be blocked in 15 minutes due to pending KYC. Share the 6-digit OTP sent to your phone to verify.",
+    "warning_signs": [
+      "Threatens immediate account freeze within minutes",
+      "Explicitly asks you to share an OTP",
+      "Creates panic so you bypass normal verification"
+    ],
+    "risk_level": "critical",
+    "safe_options": [
+      {"id": "hang_up_verify", "label": "Hang up immediately, do not share OTP, and contact the bank via its official app/number", "is_safe": true},
+      {"id": "share_otp_quickly", "label": "Read out the OTP to prevent account blocking", "is_safe": false},
+      {"id": "share_screen", "label": "Install a screen-sharing app so the caller can complete KYC", "is_safe": false}
+    ],
+    "verification_guidance": "Banks never ask for OTPs, UPI PINs, passwords, or screen-sharing access over a call. Always initiate contact yourself through official apps.",
+    "explanation": "Sharing an OTP lets fraudsters complete unauthorised logins or transfers from your account within seconds.",
+    "assessment": {
+      "question": "What should you do if a caller threatens to block your bank account unless you read out an OTP?",
+      "options": ["Share it quickly", "Hang up and verify directly via your bank's official app or branch"],
+      "correct_option": "Hang up and verify directly via your bank's official app or branch"
+    }
+  },
+  {
+    "id": "SCAM_PRESSURE_TACTICS",
+    "category": "pressure_to_invest",
+    "title": "Limited-Slot Urgency Investment Pitch",
+    "sample_message": "Only 2 slots left! This special government-linked bond closes in 20 minutes. Do not tell your family or adviser—transfer immediately to hold your seat.",
+    "warning_signs": [
+      "Artificial countdown deadline (20 minutes)",
+      "Explicitly tells you to keep it secret from family or advisers",
+      "Name-drops 'government-linked' without verifiable official documentation"
+    ],
+    "risk_level": "high",
+    "safe_options": [
+      {"id": "pause_consult", "label": "Pause, refuse rushed transfers, and discuss with trusted family/official sources", "is_safe": true},
+      {"id": "pay_booking", "label": "Transfer a booking fee immediately to hold the slot", "is_safe": false},
+      {"id": "keep_secret", "label": "Keep it secret so no one takes your opportunity", "is_safe": false}
+    ],
+    "verification_guidance": "Legitimate financial products never require secrecy or 20-minute countdown transfers. Time pressure is a classic manipulation tactic.",
+    "explanation": "Secrecy prevents victims from getting a second opinion that would immediately expose the scam.",
+    "assessment": {
+      "question": "Why do fraudsters urge victims not to tell family before transferring money?",
+      "options": ["To stop others from catching the red flags", "Because investments require strict secrecy"],
+      "correct_option": "To stop others from catching the red flags"
+    }
+  },
+  {
+    "id": "SCAM_IMPERSONATION",
+    "category": "impersonation_of_financial_institutions",
+    "title": "Fake Regulator / Bank Officer Notice",
+    "sample_message": "Official notice from RBI/SEBI Enforcement Desk: Your Demat account is flagged for compliance penalty. Transfer INR 8,500 within 1 hour to a personal verification account to avoid suspension.",
+    "warning_signs": [
+      "Impersonates official regulators (RBI/SEBI) or bank officers via unsolicited message",
+      "Demands penalty payment to a personal or unknown account",
+      "Threatens imminent account suspension to trigger panic"
+    ],
+    "risk_level": "critical",
+    "safe_options": [
+      {"id": "verify_official_portal", "label": "Do not pay; verify independently via official RBI/SEBI/bank websites", "is_safe": true},
+      {"id": "pay_penalty_now", "label": "Transfer the fee immediately to stop suspension", "is_safe": false},
+      {"id": "send_id_docs", "label": "Reply with Aadhaar, PAN, and bank statement copies", "is_safe": false}
+    ],
+    "verification_guidance": "Neither RBI nor SEBI contacts retail investors demanding penalty transfers to personal accounts. Verify any notice independently on official .gov.in/.org.in portals.",
+    "explanation": "Impersonation scams borrow the authority of regulators and major banks to frighten victims into fast, unverified transfers.",
+    "assessment": {
+      "question": "How should you verify a threatening notice claiming to come from RBI or SEBI?",
+      "options": ["Pay the fee first and dispute later", "Ignore sender links/numbers and verify independently on official regulator websites"],
+      "correct_option": "Ignore sender links/numbers and verify independently on official regulator websites"
+    }
+  },
+  {
+    "id": "SCAM_UNVERIFIED_PLATFORM",
+    "category": "unverified_investment_platforms",
+    "title": "Unregistered Global High-Yield Platform",
+    "sample_message": "New international wealth portal offering guaranteed 5% daily returns on digital baskets! Zero regulation needed—deposit via personal wallet transfer to start immediately.",
+    "warning_signs": [
+      "Promotes an unverified platform operating outside regulated frameworks",
+      "Promises unrealistic guaranteed 5% daily returns",
+      "Requests deposits via personal wallet transfers instead of regulated escrow/bank channels"
+    ],
+    "risk_level": "critical",
+    "safe_options": [
+      {"id": "avoid_unverified", "label": "Avoid unverified platforms and verify regulator registration independently", "is_safe": true},
+      {"id": "test_deposit", "label": "Deposit INR 2,000 to test daily payouts", "is_safe": false},
+      {"id": "ignore_regulation", "label": "Proceed because global platforms do not need local checks", "is_safe": false}
+    ],
+    "verification_guidance": "Unregulated portals offer zero investor protection or dispute redressal. Always check SEBI/RBI authorised entity lists before committing funds.",
+    "explanation": "Guaranteed daily returns combined with unverified platforms and urgency are classic signs of high-risk fraudulent offers.",
+    "assessment": {
+      "question": "Why is an unverified platform promising 5% daily returns a major red flag?",
+      "options": ["5% daily is mathematically unrealistic and lacks regulated investor protection", "Daily returns are always guaranteed in regulated funds"],
+      "correct_option": "5% daily is mathematically unrealistic and lacks regulated investor protection"
+    }
+  }
+]

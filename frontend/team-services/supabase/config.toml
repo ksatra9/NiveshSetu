@@ -1,0 +1,50 @@
+project_id = "niveshsetu-ai"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+[storage.buckets.voice-recordings]
+public = false
+file_size_limit = "10MiB"
+allowed_mime_types = ["audio/wav", "audio/mpeg", "audio/webm", "audio/ogg", "audio/mp4", "audio/aac"]
+
+[storage.buckets.generated-audio]
+public = false
+file_size_limit = "10MiB"
+allowed_mime_types = ["audio/wav", "audio/mpeg", "audio/ogg"]
+
+[storage.buckets.financial-reports]
+public = false
+file_size_limit = "10MiB"
+allowed_mime_types = ["application/pdf", "application/json", "text/csv"]
+
+[realtime]
+enabled = true

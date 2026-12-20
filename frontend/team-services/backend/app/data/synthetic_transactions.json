@@ -1,0 +1,43 @@
+{
+  "salaried_starter": [
+    {"date": "2026-09-01", "amount": 45000, "type": "credit", "category": "salary", "description": "Monthly salary credit", "channel": "bank_transfer"},
+    {"date": "2026-09-03", "amount": 12000, "type": "debit", "category": "rent", "description": "PG/Flat rent", "channel": "upi"},
+    {"date": "2026-09-05", "amount": 4500, "type": "debit", "category": "emi", "description": "Two-wheeler loan EMI", "channel": "nach"},
+    {"date": "2026-09-08", "amount": 3843, "type": "debit", "category": "groceries", "description": "Supermarket monthly stock", "channel": "upi"},
+    {"date": "2026-09-12", "amount": 642, "type": "debit", "category": "dining", "description": "Weekend dinner", "channel": "upi"},
+    {"date": "2026-09-16", "amount": 1287, "type": "debit", "category": "utilities", "description": "Electricity & broadband", "channel": "upi"},
+    {"date": "2026-09-20", "amount": 412, "type": "debit", "category": "transport", "description": "Metro & auto", "channel": "upi"},
+    {"date": "2026-09-24", "amount": 1850, "type": "debit", "category": "shopping", "description": "Clothing purchase", "channel": "upi"},
+    {"date": "2026-10-01", "amount": 45000, "type": "credit", "category": "salary", "description": "Monthly salary credit", "channel": "bank_transfer"},
+    {"date": "2026-10-03", "amount": 12000, "type": "debit", "category": "rent", "description": "PG/Flat rent", "channel": "upi"},
+    {"date": "2026-10-05", "amount": 4500, "type": "debit", "category": "emi", "description": "Two-wheeler loan EMI", "channel": "nach"},
+    {"date": "2026-10-09", "amount": 4118, "type": "debit", "category": "groceries", "description": "Grocery & essentials", "channel": "upi"},
+    {"date": "2026-10-14", "amount": 785, "type": "debit", "category": "dining", "description": "Cafe & snacks", "channel": "upi"},
+    {"date": "2026-10-17", "amount": 1350, "type": "debit", "category": "utilities", "description": "Electricity & mobile", "channel": "upi"},
+    {"date": "2026-10-21", "amount": 9650, "type": "debit", "category": "shopping", "description": "Festival electronics spike", "channel": "card"},
+    {"date": "2026-10-25", "amount": 524, "type": "debit", "category": "transport", "description": "Cab rides", "channel": "upi"},
+    {"date": "2026-11-01", "amount": 45000, "type": "credit", "category": "salary", "description": "Monthly salary credit", "channel": "bank_transfer"},
+    {"date": "2026-11-03", "amount": 12000, "type": "debit", "category": "rent", "description": "PG/Flat rent", "channel": "upi"},
+    {"date": "2026-11-05", "amount": 4500, "type": "debit", "category": "emi", "description": "Two-wheeler loan EMI", "channel": "nach"},
+    {"date": "2026-11-10", "amount": 3910, "type": "debit", "category": "groceries", "description": "Monthly groceries", "channel": "upi"},
+    {"date": "2026-11-14", "amount": 593, "type": "debit", "category": "dining", "description": "Lunch outing", "channel": "upi"},
+    {"date": "2026-11-18", "amount": 1210, "type": "debit", "category": "utilities", "description": "Broadband & power", "channel": "upi"},
+    {"date": "2026-11-22", "amount": 388, "type": "debit", "category": "transport", "description": "Fuel & metro", "channel": "upi"},
+    {"date": "2026-11-27", "amount": 1190, "type": "debit", "category": "shopping", "description": "Household items", "channel": "upi"}
+  ],
+  "freelancer_irregular": [
+    {"date": "2026-09-04", "amount": 78000, "type": "credit", "category": "freelance", "description": "Client project milestone", "channel": "bank_transfer"},
+    {"date": "2026-09-06", "amount": 14000, "type": "debit", "category": "rent", "description": "Studio rent", "channel": "upi"},
+    {"date": "2026-09-10", "amount": 6500, "type": "debit", "category": "groceries", "description": "Groceries", "channel": "upi"},
+    {"date": "2026-09-18", "amount": 2200, "type": "debit", "category": "utilities", "description": "Internet & cloud tools", "channel": "card"},
+    {"date": "2026-10-12", "amount": 28000, "type": "credit", "category": "freelance", "description": "Retainer payout", "channel": "bank_transfer"},
+    {"date": "2026-10-06", "amount": 14000, "type": "debit", "category": "rent", "description": "Studio rent", "channel": "upi"},
+    {"date": "2026-10-14", "amount": 5900, "type": "debit", "category": "groceries", "description": "Groceries", "channel": "upi"},
+    {"date": "2026-10-20", "amount": 2400, "type": "debit", "category": "utilities", "description": "Internet & subscriptions", "channel": "card"},
+    {"date": "2026-11-08", "amount": 62000, "type": "credit", "category": "freelance", "description": "Two client invoices", "channel": "bank_transfer"},
+    {"date": "2026-11-06", "amount": 14000, "type": "debit", "category": "rent", "description": "Studio rent", "channel": "upi"},
+    {"date": "2026-11-11", "amount": 6100, "type": "debit", "category": "groceries", "description": "Groceries", "channel": "upi"},
+    {"date": "2026-11-19", "amount": 2150, "type": "debit", "category": "utilities", "description": "Internet & power", "channel": "card"},
+    {"date": "2026-11-26", "amount": 11500, "type": "debit", "category": "equipment", "description": "Monitor repair spike", "channel": "card"}
+  ]
+}

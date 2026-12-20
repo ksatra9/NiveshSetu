@@ -1,0 +1,559 @@
+/* Guided learning and comparison */
+aside nav a,
+.mobileNav nav a {
+  min-height: 46px;
+  padding: 11px 10px;
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+nav a:nth-child(6) {
+  font-size: 13px;
+}
+.caption {
+  margin-top: 30px;
+}
+@media (max-height: 880px) {
+  .sideGoal {
+    display: none;
+  }
+}
+footer a,
+#next-steps p a {
+  color: #0c56c5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.startPanel {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--lift);
+  border: 1px solid #cee2f8;
+  background: white;
+}
+.pathHero {
+  padding: 30px 3.3%;
+  background:
+    url(../landscape.svg) right bottom/44% 100% no-repeat,
+    linear-gradient(112deg, #f1f9ff 0, #e6f6ff 54%, #a6e0ff);
+}
+.pathHero h2 {
+  font-size: clamp(28px, 2.55vw, 40px);
+  max-width: 16em;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  font-weight: 800;
+}
+.pathHero p {
+  margin: 13px 0 21px;
+  color: #365171;
+  font-size: 15px;
+  max-width: min(56%, 510px);
+}
+.pathPrimary,
+.pathSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 11px;
+  border: 1px solid #bdd7f6;
+  padding: 12px 16px;
+  background: white;
+  color: #0b50ba;
+  font-size: 13px;
+  font-weight: 720;
+  box-shadow: var(--lift);
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.pathPrimary {
+  background: #105beb;
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 5px 14px #1368ed24;
+}
+.pathPrimary:hover,
+.pathSecondary:hover,
+.stepLink:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px #1761cc22;
+}
+.pathHero .deepLink {
+  margin-top: 18px;
+}
+.startPanel ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 16px 1%;
+}
+.startPanel li + li {
+  border-left: 1px solid var(--line);
+}
+.startPanel li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8%;
+  font-weight: 700;
+  font-size: 13px;
+}
+.startPanel li a:hover {
+  color: var(--brand);
+}
+.startPanel li:nth-child(2) .icon {
+  background: #dcf9ff;
+  color: #087d9a;
+}
+.startPanel li:nth-child(3) .icon {
+  background: #f1ecff;
+  color: #7450d5;
+}
+.startPanel li:nth-child(4) .icon {
+  background: #d9faee;
+  color: #07765b;
+}
+.startPanel small,
+.stepLink small {
+  display: block;
+  font-weight: 550;
+  font-size: 12px;
+}
+#next-steps,
+#quiz {
+  scroll-margin-top: 20px;
+}
+#next-steps .stepLink {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+  color: #1056bf;
+  padding: 18px;
+  transition: 0.2s;
+}
+.stepLink svg:last-child {
+  margin-left: auto;
+}
+.pathContinue {
+  gap: 18px;
+}
+.learnBand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  flex-wrap: wrap;
+  background: linear-gradient(120deg, #0a2756, #0a54c0);
+  border-radius: var(--radius);
+  color: white;
+  padding: 24px 28px;
+}
+.learnBand > div:first-child {
+  flex: 1 1 260px;
+}
+.learnBand h2 {
+  margin: 6px 0 11px;
+  font-size: 23px;
+}
+.learnBand span {
+  color: #d5edff;
+  font-weight: 600;
+}
+.learnBand .resetPath {
+  border-color: #99c3f5;
+  background: transparent;
+  color: white;
+}
+.learnBand .resetPath:hover {
+  background: #ffffff20;
+}
+progress {
+  display: block;
+  appearance: none;
+  width: min(100%, 430px);
+  height: 9px;
+  border: none;
+  border-radius: 12px;
+  background: #ffffff30;
+  overflow: hidden;
+  accent-color: #29dfe7;
+}
+progress::-webkit-progress-bar {
+  background: #ffffff16;
+}
+progress::-webkit-progress-value {
+  background: #3ae6da;
+  border-radius: 12px;
+}
+.concerns h2 {
+  margin-bottom: 11px;
+}
+.concerns p {
+  margin-top: 10px;
+}
+.lessonLayout {
+  display: grid;
+  grid-template-columns: minmax(255px, 34%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.lessonIndex.card {
+  padding: 16px;
+}
+.lessonIndex h2 {
+  margin: 0 0 10px 8px;
+}
+.lessonIndex select {
+  display: none;
+}
+.lessonIndex button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  border: 0;
+  font-size: 13px;
+  padding: 7px 9px;
+  min-height: 42px;
+}
+.lessonIndex button[aria-current] {
+  background: #e6f2ff;
+  color: #0358d4;
+}
+.lessonIndex button span {
+  flex: none;
+  height: 26px;
+  width: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 12px;
+  background: #f0f5fb;
+  color: #48648a;
+}
+.lessonIndex button[aria-current] span {
+  background: #115ce8;
+  color: white;
+}
+.lessonIndex button .finished {
+  background: #d9f7ed;
+  color: #057256;
+}
+.lessonBody.card {
+  padding: clamp(20px, 2.3vw, 34px);
+  gap: 22px;
+}
+.lessonBody h2 {
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+.lessonBody p {
+  color: #344d6d;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.lessonBody h3 {
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.example {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #eaf6ff;
+  color: #0c569f;
+}
+.quizOptions,
+.thinking {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.quizOptions button {
+  text-align: left;
+}
+.quizOptions button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.compareIntro,
+.compareIntro .actions {
+  margin-top: 6px;
+}
+.compareIntro p {
+  margin: 6px 0 15px;
+}
+.compareGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 17px;
+}
+.product.card {
+  display: grid;
+  grid-template-rows: subgrid;
+  overflow: hidden;
+  padding: 0;
+}
+.productTop {
+  background: linear-gradient(120deg, #ecf6ff, #d1e8ff);
+  padding: 21px;
+}
+.productTop .icon {
+  background: white;
+  box-shadow: var(--lift);
+  margin-bottom: 11px;
+}
+.productTop h2 {
+  margin-bottom: 3px;
+}
+.product1 .productTop {
+  background: linear-gradient(120deg, #fff9ed, #ffedcb);
+}
+.product2 .productTop {
+  background: linear-gradient(120deg, #f5f2ff, #e8e4ff);
+}
+.product section,
+.refs {
+  padding: 16px 20px;
+  border-top: 1px solid var(--line);
+}
+.product section h3 {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  margin-bottom: 5px;
+}
+.product p {
+  color: #405675;
+}
+.refs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fbfdff;
+}
+.thinking details {
+  margin: 0;
+  width: calc(50% - 6px);
+  padding: 11px;
+  background: #f5f9ff;
+  border-radius: 10px;
+}
+.thinking summary {
+  color: #214571;
+}
+.marketLine {
+  font-size: 13px;
+  padding: 10px 14px;
+  margin-bottom: 9px;
+}
+.moreQuestions {
+  margin: 0 0 13px;
+}
+.moreQuestions button {
+  text-align: left;
+}
+.scenarioChoices button {
+  align-items: center;
+}
+.scenarioChoices button b {
+  display: block;
+  line-height: 1.45;
+}
+@media (max-width: 1170px) {
+  .pathHero {
+    background-size:
+      38% 87%,
+      cover;
+  }
+  .pathHero h2 {
+    max-width: 65%;
+  }
+  .pathHero p {
+    max-width: 65%;
+  }
+  .startPanel li a {
+    padding: 6px 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .startPanel .icon {
+    width: 32px;
+    height: 32px;
+  }
+  .product section,
+  .refs,
+  .productTop {
+    padding: 15px;
+  }
+  .compareGrid {
+    gap: 0 11px;
+  }
+}
+@media (max-width: 850px) {
+  .lessonLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .lessonIndex ol {
+    display: none;
+  }
+  .lessonIndex select {
+    display: block;
+  }
+  .lessonIndex.card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+  }
+  .lessonIndex h2 {
+    flex-shrink: 0;
+    font-size: 15px;
+    margin: 0;
+  }
+  .pathHero {
+    background-size:
+      36% 72%,
+      cover;
+  }
+  .scenarioChoices button {
+    text-align: left;
+    align-items: start;
+  }
+}
+@media (max-width: 720px) {
+  .pathHero {
+    padding: 21px 17px 94px;
+    background-size:
+      224px 110px,
+      cover;
+  }
+  .pathHero h2,
+  .pathHero p {
+    max-width: none;
+  }
+  .pathHero h2 {
+    font-size: 26px;
+  }
+  .pathHero p {
+    font-size: 14px;
+    margin: 11px 0 16px;
+  }
+  .pathHero .actions {
+    align-items: start;
+    flex-direction: column;
+  }
+  .pathHero .deepLink {
+    margin-top: 14px;
+  }
+  .pathHero .pathSecondary {
+    font-size: 12px;
+  }
+  .startPanel ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 3px;
+    row-gap: 7px;
+  }
+  .startPanel li a {
+    padding: 6px;
+  }
+  .startPanel li:nth-child(3) {
+    border: 0;
+  }
+  .startPanel small {
+    font-size: 11px;
+  }
+  .learnBand {
+    padding: 17px;
+    gap: 16px;
+  }
+  .learnBand h2 {
+    font-size: 19px;
+  }
+  .learnBand .actions button {
+    padding: 9px;
+  }
+  .lessonBody.card {
+    padding: 16px;
+    gap: 16px;
+  }
+  .lessonBody p {
+    font-size: 14px;
+  }
+  .quizOptions button {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .compareGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .product.card {
+    display: block;
+    grid-row: auto !important;
+  }
+  .productTop .icon {
+    float: left;
+    margin: 3px 12px 0 0;
+  }
+  .product section {
+    padding: 13px 15px;
+  }
+  .thinking details {
+    width: 100%;
+  }
+  .compareIntro .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .compareIntro .actions button {
+    padding: 11px 4px;
+  }
+  .scenarioChoices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scenarioChoices button {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px;
+    gap: 12px;
+  }
+  .scenarioChoices button small {
+    font-size: 12px;
+  }
+  .scenarioChoices button > svg {
+    display: block;
+  }
+  .pathContinue {
+    align-items: start;
+    flex-direction: column;
+  }
+  .moreQuestions {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 850px) {
+  .scenarioChoices + .workbench > .card:last-child {
+    grid-row: 1;
+  }
+  .scenarioChoices + .workbench .comparisonRows > div {
+    padding: 11px 0;
+  }
+  .scenarioChoices + .workbench .comparisonRows .statLabel {
+    font-size: 13px;
+  }
+}
+@media (max-width: 420px) {
+  .lessonIndex.card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .lessonIndex.card h2 {
+    display: none;
+  }
+}

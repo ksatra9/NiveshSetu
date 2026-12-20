@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "rbi2020": {"name":"RBI Annual Report 2019–20", "url":"https://rbi.org.in/scripts/AnnualReportPublications.aspx?Id=1286"},
+    "rbi2025": {"name":"RBI Handbook, Table 181 (NSE monthly averages)", "url":"https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23355"},
+    "nse2020": {"name":"NSE Annual Report 2019–20", "url":"https://nsearchives.nseindia.com/s3fs-public/inline-files/NSE_Annual_Report_2020.pdf#page=92"},
+    "rbi2009": {"name":"RBI Annual Report 2008–09", "url":"https://rbi.org.in/scripts/AnnualReportPublications.aspx?Id=896"},
+    "amfi": {"name":"AMFI NAV download", "url":"https://www.amfiindia.com/net-asset-value/nav-download"},
+    "mospiCpi": {"name":"MoSPI CPI press release, 12 Feb 2025", "url":"https://www.cpi.mospi.gov.in/PDFile/Press/PR%20January%202025.pdf"},
+    "rbiRepo": {"name":"RBI policy decision, 7 Feb 2025", "url":"https://www.rbi.org.in/scripts/FS_Notification.aspx?Id=12775&Mode=0&fn=2752"}
+  },
+  "series": {
+    "nifty2020": {"instrument":"Nifty 50", "unit":"index points", "frequency":"monthly average", "source":"rbi2025", "observations":[
+      ["2019-12-31",12096.88],["2020-01-31",12183.07],["2020-02-29",11934.47],["2020-03-31",9426.31],["2020-04-30",9063.58],["2020-05-31",9192.01],["2020-06-30",10116.45],["2020-07-31",10897.70],["2020-08-31",11318.57],["2020-09-30",11336.61],["2020-10-31",11789.46],["2020-11-30",12602.32],["2020-12-31",13550.44]
+    ]},
+    "nifty2008": {"instrument":"S&P CNX Nifty", "unit":"index points", "frequency":"financial year end", "source":"rbi2009", "observations":[["2007-03-31",3822],["2008-03-31",4735],["2009-03-31",3021]]}
+  },
+  "economy": [
+    {"indicator":"Headline CPI inflation (provisional)","observationDate":"2025-01-31","publicationDate":"2025-02-12","value":4.31,"unit":"% year on year","source":"mospiCpi"},
+    {"indicator":"Policy repo rate","observationDate":"2025-02-07","publicationDate":"2025-02-07","value":6.25,"unit":"%","source":"rbiRepo"}
+  ],
+  "crises": [
+    {"id":"covid2020", "name":"COVID-19 market shock", "series":"nifty2020", "start":"2020-01-14", "end":"2020-03-23", "peak":12362.30, "trough":7610.25, "source":"nse2020", "context":"The pandemic and associated disruption coincided with a sharp equity decline. RBI described tightening financial conditions.", "contextSource":"rbi2020"},
+    {"id":"gfc2008", "name":"Global financial crisis", "series":"nifty2008", "start":"2008-03-31", "end":"2009-03-31", "peak":4735, "trough":3021, "source":"rbi2009", "context":"RBI reported a 36.2% fall in the Nifty between end-March 2008 and end-March 2009. These are year-end observations, not the crisis peak and trough.", "contextSource":"rbi2009"}
+  ]
+}

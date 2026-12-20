@@ -1,0 +1,12 @@
+﻿# Integration audit at 4e10e70
+
+13 commits, 515 tracked files. ksatra9 contributed the Pehla Kadam practice experience, intelligence datasets, readiness rubric and wealth workflows. AWMM-22 contributed the FastAPI service, Gemini orchestrator, Sarvam and Supabase. Deepak Vishwakarma contributed the React workspace, companion, journey and crisis screens and copies of the services. Nine pre-existing local changes cover setup, scoring, auth and the Sarvam script.
+
+## Entry points and conflicts
+
+- Root Vite/React 19, src/main.tsx and App.tsx serve the invite, lessons, experiments, quiz, presenter and intelligence. src/readiness.ts uses a learning rubric including goal horizon. src/wealth.ts models virtual scenarios. public/mark.svg and data/intelligence.json support the practice experience. backend/app.py and engine.py expose market history and crisis APIs.
+- frontend/src/main.tsx is also Vite/React 19, with React Router and the approved sidebar. Readiness.tsx, Dashboards.tsx, journey and crisis use demo.ts and math.ts. Sample scores, transaction balances, trends, SIP and coverage disagree with backend definitions. Chat.tsx uses a separate login, /agent-api on port 8001 and local examples. History and structured actions are disconnected.
+- Use the existing root invite and lazy-load the existing workspace for its paths in one Vite build. Keep global styles separated by entry route. Reuse the same API proxy. Keep learning illustrations explicitly separate from personal results. Do not run frontend/backend or frontend/team-services copies.
+- backend/app/main.py mounts auth, dashboards, chat and 12 feature routers. app/ai contains the tool loop, deterministic fallback, SQLite conversation manager and Supabase mirror. Shared auth client sessions, fallback to local data, missing service isolation, mismatched demo identity and the default Gemini model need attention. Both dependency manifests and locks exist. Root lacks workspace router and font. Python email validation already repaired locally.
+- supabase/migrations 001–018 define 27 tables, RPCs, triggers, RLS and storage. Read-only REST discovery exposed none of these tables. profiles, chat_messages and virtual_wallets returned PGRST205. No migration applied. No Android capture module found.
+- Existing checks cover root Node and Playwright, Python intelligence, workspace math/journey/crisis, backend features, agent, ownership and schema. They do not prove live persistence. See API_CONTRACT and FEATURE_INTEGRATION_MATRIX for the route and implementation inventory.

@@ -2,6 +2,10 @@
 
 The existing Pehla Kadam learning flow remains at `/`. Select **Explore financial intelligence** for the market, crisis, digital twin, virtual portfolio, SIP planner, analytics and explanation views. The digital twin and analytics also link to the existing readiness assessment.
 
+The four wealth workflows share the open dashboard session. Digital twin compares baseline and stressed timelines. Virtual portfolio accepts manual Paytm UPI entries or a user-provided CSV, calculates virtual round-ups and records hypothetical purchases. SIP planner compares fixed and cash-buffer-aware contributions. Analytics groups spending by month and category, flags unusually large amounts and exports a CSV report. No Paytm account connection or real investment is made.
+
+For the shadow workspace, use CSV columns `date,type,amount,category`, for example `2025-01-03,expense,850.50,Food`. Load sample transactions to demonstrate the linked views. Transactions and virtual purchases last only while the dashboard is open.
+
 ## Run locally
 
 Use Node.js 22.18+ and Python 3.11+. From `proto` run `npm ci` and `python -m pip install -r backend/requirements.txt`.

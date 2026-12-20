@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Button } from './components/button.tsx';
+import { WealthWorkflows } from './WealthWorkflows.tsx';
 import type { ReadinessInput } from './readiness.ts';
-import { crisisById, dataset, explainQuestion, money, personalImpact, planContributions, seriesFor, seriesMetrics, simulateCrisis, type CrisisId } from './intelligence.ts';
+import { crisisById, dataset, explainQuestion, money, personalImpact, seriesFor, simulateCrisis, type CrisisId } from './intelligence.ts';
 
 type Tab = 'market' | 'crisis' | 'impact' | 'ask' | 'portfolio' | 'sip' | 'analytics';
 type Mode = 'beginner' | 'visual' | 'advanced';
@@ -82,10 +83,7 @@ export function Intelligence({ onBack, onReadiness }: { onBack: () => void; onRe
   const [sourceStatus, setSourceStatus] = useState<{ source: string; last_success: string | null; status: string }[]>([]);
   const [simulation, setSimulation] = useState<ReturnType<typeof simulateCrisis> | null>(null);
   const [impact, setImpact] = useState<ReturnType<typeof personalImpact> | null>(null);
-  const [portfolioHistory, setPortfolioHistory] = useState<[string, number][]>([]);
-  const [goal, setGoal] = useState({ target: 120000, saved: 20000, months: 36 });
-  const plan = (() => { try { return planContributions(goal.target, goal.saved, goal.months, Math.max(0, values.income - values.expenses)); } catch { return null; } })();
-  const metrics = seriesMetrics(seriesFor(crisis).observations as [string, number][]);
+  const [goal] = useState({ target: 120000, saved: 20000, months: 36 });
   const openReadiness = () => onReadiness({ income: values.income, essentials: values.expenses, debtPayment: 0,
     liquidSavings: values.savings, ...(goal.target > 0 && goal.months >= 1 && Number.isInteger(goal.months) && goal.months <= 600 && goal.saved <= values.savings
       ? { goalAmount: goal.target, goalSavings: goal.saved, goalMonths: goal.months } : {}) });
@@ -226,27 +224,10 @@ export function Intelligence({ onBack, onReadiness }: { onBack: () => void; onRe
         <p>Emergency cost {money(shownImpact.emergencyCost)} assumes no income during the selected months. {shownImpact.bufferMonths === null ? 'Buffer months are unavailable with zero expenses.' : `Savings cover about ${shownImpact.bufferMonths.toFixed(1)} months of expenses before the emergency.`}</p>
       </>}
     </section>}
-    {tab === 'portfolio' && <section className="intel-section"><h2>Shadow investment engine</h2><p className="data-badge">Virtual portfolio · No trades</p>
-      <p>Enter a hypothetical equity value in the digital twin, then record snapshots for comparison.</p>
-      <label className="intel-mode">Virtual equity value (₹)<input type="number" min="0" max="1000000000000" value={values.equity} onChange={(event) => { setValues({ ...values, equity: Number(event.target.value) }); setImpact(null); }} /></label>
-      <button className="button primary" disabled={values.equity < 0 || !Number.isFinite(values.equity)} onClick={() => setPortfolioHistory((previous) => [...previous, [`Snapshot ${previous.length + 1}`, values.equity]])}>Record virtual snapshot</button>
-      {portfolioHistory.length > 0 && <><Chart title="Virtual portfolio snapshots" unit="₹" values={portfolioHistory} /><button className="button secondary" onClick={() => setPortfolioHistory([])}>Clear snapshots</button></>}
-      <p className="fineprint">Snapshots are kept only while this dashboard is open. They are manually entered and do not represent actual trades.</p>
-    </section>}
-    {tab === 'sip' && <section className="intel-section"><h2>Adaptive SIP planner</h2><p>Explore a monthly contribution ceiling using the cash left in your digital twin. This is a savings illustration.</p>
-      <div className="intel-form">{([['target', 'Goal target (₹)'], ['saved', 'Already saved (₹)'], ['months', 'Months to goal']] as const).map(([key, label]) => <label key={key}>{label}
-        <input type="number" min={key === 'months' ? 1 : 0} max={key === 'months' ? 600 : 1e12} step={key === 'months' ? 1 : 'any'} value={goal[key]} onChange={(event) => setGoal({ ...goal, [key]: Number(event.target.value) })} /></label>)}</div>
-      {plan ? <><div className="intel-results"><article><h3>Monthly amount needed</h3><strong>{money(plan.needed)}</strong></article><article><h3>Cash-flow ceiling</h3><strong>{money(Math.max(0, values.income - values.expenses))}</strong></article><article><h3>Monthly gap</h3><strong>{money(plan.gap)}</strong></article></div>
-        <p>At the illustrated contribution of {money(plan.affordable)} per month, the goal balance would be {money(plan.projected)}. This assumes no returns, inflation, fees or income changes.</p></> : <p role="status">Enter a positive goal and a whole number of months from 1 to 600.</p>}
-    </section>}
-    {tab === 'analytics' && <section className="intel-section"><h2>Financial analytics</h2><p>Historical index metrics for the selected crisis and current session figures.</p>
-      <label className="intel-mode">Historical series<select value={crisis} onChange={(event) => changeCrisis(event.target.value as CrisisId)}><option value="covid2020">COVID-19</option><option value="gfc2008">Global financial crisis</option></select></label>
-      <Chart title={`${series.instrument} · ${series.frequency}`} unit="index points" values={series.observations as [string, number][]} />
-      <p className="fineprint">Source <a href={dataset.sources[series.source as keyof typeof dataset.sources].url}>{dataset.sources[series.source as keyof typeof dataset.sources].name}</a></p>
-      <div className="intel-results"><article><h3>Maximum observed drawdown</h3><strong>{metrics.maxDrawdown.toFixed(1)}%</strong></article><article><h3>Period return volatility</h3><strong>{metrics.periodVolatility === null ? 'Unavailable' : `${metrics.periodVolatility.toFixed(2)}%`}</strong></article></div>
-      <p className="fineprint">Volatility is the sample standard deviation of returns between the displayed observations. It is not annualised. Sparse observations can miss larger moves.</p>
-      <button className="button secondary" onClick={openReadiness}>Open readiness score</button>
-    </section>}
+    <WealthWorkflows view={tab === 'impact' ? 'twin' : tab === 'portfolio' ? 'shadow' : tab === 'sip' ? 'sip' : tab === 'analytics' ? 'analytics' : null}
+      twin={{ income: values.income, expenses: values.expenses, savings: values.savings, equity: values.equity }}
+      onEquity={(equity) => { setValues((previous) => ({ ...previous, equity })); setImpact(null); }}
+      onMonthly={(income, expenses) => { setValues((previous) => ({ ...previous, income, expenses })); setImpact(null); }} />
     {tab === 'ask' && <section className="intel-section"><h2>Ask your money</h2><p>Explore explanations from the bundled historical data and learning topics. This demo uses structured answers.</p>
       <form className="intel-form" onSubmit={ask}><label>Your question<input value={question} required maxLength={500} onChange={(event) => setQuestion(event.target.value)} placeholder="What happened during COVID-19?" /></label>
         <button className="button primary">Explain</button><button className="button secondary" type="button" onClick={voice}>Ask by voice</button></form>

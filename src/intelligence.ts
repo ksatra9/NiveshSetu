@@ -5,7 +5,7 @@ export type CrisisId = 'covid2020' | 'gfc2008';
 export type Observation = [string, number];
 export const crisisById = (id: CrisisId) => dataset.crises.find((crisis) => crisis.id === id)!;
 export const seriesFor = (id: CrisisId) => dataset.series[crisisById(id).series as keyof typeof dataset.series];
-export const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+export const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
 
 export function seriesMetrics(values: Observation[]) {
   let peak = 0, maxDrawdown = 0;

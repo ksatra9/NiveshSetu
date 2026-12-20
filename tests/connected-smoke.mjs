@@ -32,12 +32,21 @@ try {
   const impact = page.waitForResponse((r) => r.url().includes('/api/financial-impact/analyse'));
   await page.getByRole('button', { name: 'Analyse impact' }).click();
   assert.equal((await impact).status(), 200);
+  await page.getByRole('button', { name: 'Virtual portfolio' }).click();
+  await page.getByRole('button', { name: 'Load sample transactions' }).click();
+  await page.getByRole('button', { name: 'Invest available round-ups virtually' }).click();
+  assert.match(await page.getByText(/virtual units ·/).textContent(), /1 purchases/);
+  await page.getByRole('button', { name: 'Use portfolio value in digital twin' }).click();
+  await page.getByRole('button', { name: 'Analytics' }).click();
+  assert.equal(await page.getByRole('heading', { name: 'Spending by category' }).count(), 1);
+  await page.getByRole('button', { name: 'SIP planner' }).click();
+  assert.equal(await page.getByRole('heading', { name: 'Income-aware SIP forecast' }).count(), 1);
   await page.getByRole('button', { name: 'Ask your money' }).click();
   await page.getByLabel('Your question').fill('What happened in COVID 2020?');
   const answer = page.waitForResponse((r) => r.url().includes('/api/ai/ask-your-money'));
   await page.getByRole('button', { name: 'Explain', exact: true }).click();
   assert.equal((await answer).status(), 200);
-  console.log('Connected smoke passed: schemes, crisis simulation, impact and explanation.');
+  console.log('Connected smoke passed: schemes, crisis, digital twin, round-ups, analytics, SIP and explanation.');
 } finally {
   await browser?.close();
   frontend.kill(); backend.kill();

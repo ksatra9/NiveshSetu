@@ -1,0 +1,338 @@
+[
+  {
+    "question_id": "Q001",
+    "topic": "income_expenses",
+    "difficulty": "beginner",
+    "type": "calculation",
+    "question": "Your monthly income is INR 45,000. Essential expenses are INR 25,000, discretionary expenses are INR 8,000, and EMI is INR 5,000. What is your monthly surplus in INR?",
+    "options": null,
+    "correct_answer": 7000,
+    "numeric_tolerance": 5,
+    "explanation": "Monthly surplus = 45,000 - (25,000 + 8,000 + 5,000) = INR 7,000.",
+    "lesson_id": "LES_INCOME_EXPENSES"
+  },
+  {
+    "question_id": "Q002",
+    "topic": "savings",
+    "difficulty": "beginner",
+    "type": "mcq",
+    "question": "Which approach best builds a consistent saving habit?",
+    "options": [
+      "Save whatever remains on the last day of the month",
+      "Transfer a fixed saving amount right after income arrives",
+      "Only save when receiving an annual bonus"
+    ],
+    "correct_answer": "Transfer a fixed saving amount right after income arrives",
+    "explanation": "Paying yourself first prevents discretionary leaks from erasing savings.",
+    "lesson_id": "LES_SAVINGS"
+  },
+  {
+    "question_id": "Q003",
+    "topic": "budgeting",
+    "difficulty": "beginner",
+    "type": "scenario",
+    "question": "A freelancer earns INR 80,000 in some months and INR 25,000 in slow months. Which rent + fixed-bill budget is safer?",
+    "options": [
+      "Commit INR 55,000/month in fixed bills",
+      "Keep fixed bills near INR 22,000/month and build an income-smoothing buffer",
+      "Use credit cards during every slow month"
+    ],
+    "correct_answer": "Keep fixed bills near INR 22,000/month and build an income-smoothing buffer",
+    "explanation": "Irregular earners stay safer by matching fixed commitments to conservative lower-month income.",
+    "lesson_id": "LES_BUDGETING"
+  },
+  {
+    "question_id": "Q004",
+    "topic": "inflation",
+    "difficulty": "beginner",
+    "type": "true_false",
+    "question": "True or False: If prices rise by 6% a year and your savings account pays 3% interest, your purchasing power grows over time.",
+    "options": ["True", "False"],
+    "correct_answer": "False",
+    "explanation": "When inflation exceeds interest earned, the real purchasing power of your money shrinks.",
+    "lesson_id": "LES_INFLATION"
+  },
+  {
+    "question_id": "Q005",
+    "topic": "compounding",
+    "difficulty": "beginner",
+    "type": "mcq",
+    "question": "Why is starting a small investment 10 years earlier often so impactful?",
+    "options": [
+      "Returns generate their own returns over more compounding cycles",
+      "Banks double small accounts automatically every year",
+      "Earlier investments carry zero risk"
+    ],
+    "correct_answer": "Returns generate their own returns over more compounding cycles",
+    "explanation": "Compounding accelerates nonlinearly with time.",
+    "lesson_id": "LES_COMPOUNDING"
+  },
+  {
+    "question_id": "Q006",
+    "topic": "emergency_fund",
+    "difficulty": "beginner",
+    "type": "calculation",
+    "question": "Your essential expenses are INR 20,000 and EMI is INR 5,000 per month. What is a 6-month emergency fund target in INR?",
+    "options": null,
+    "correct_answer": 150000,
+    "numeric_tolerance": 100,
+    "explanation": "Monthly essential obligation = 20,000 + 5,000 = INR 25,000. Six months = INR 1,50,000.",
+    "lesson_id": "LES_EMERGENCY_FUND"
+  },
+  {
+    "question_id": "Q007",
+    "topic": "emergency_fund",
+    "difficulty": "beginner",
+    "type": "decision",
+    "question": "You want to store your 6-month emergency fund. What do you choose?",
+    "options": [
+      "Safe, liquid savings or liquid instruments accessible on short notice",
+      "Volatile single-stock bets aiming for quick doubling",
+      "A 5-year locked scheme with no early exit"
+    ],
+    "correct_answer": "Safe, liquid savings or liquid instruments accessible on short notice",
+    "explanation": "Emergency money prioritises safety and immediate liquidity over high return potential.",
+    "lesson_id": "LES_EMERGENCY_FUND"
+  },
+  {
+    "question_id": "Q008",
+    "topic": "fd",
+    "difficulty": "beginner",
+    "type": "true_false",
+    "question": "True or False: Fixed Deposit interest is predictable, yet after tax and inflation it may grow slowly for very long-term goals.",
+    "options": ["True", "False"],
+    "correct_answer": "True",
+    "explanation": "FDs offer high predictability and safety, but inflation and taxation reduce real long-term growth.",
+    "lesson_id": "LES_FD"
+  },
+  {
+    "question_id": "Q009",
+    "topic": "gold",
+    "difficulty": "beginner",
+    "type": "true_false",
+    "question": "True or False: Gold guarantees a positive return every calendar year.",
+    "options": ["True", "False"],
+    "correct_answer": "False",
+    "explanation": "Gold prices fluctuate with global markets and can stay flat or drop for multi-year stretches.",
+    "lesson_id": "LES_GOLD"
+  },
+  {
+    "question_id": "Q010",
+    "topic": "fraud_prevention",
+    "difficulty": "beginner",
+    "type": "decision",
+    "question": "A caller claims your bank account will be frozen in 10 minutes unless you read back an OTP. What is the safe action?",
+    "options": [
+      "Read back the OTP quickly to keep the account open",
+      "Hang up and contact your bank only through its official app or published number",
+      "Install a screen-sharing app so the caller can help"
+    ],
+    "correct_answer": "Hang up and contact your bank only through its official app or published number",
+    "explanation": "Genuine banks never ask for OTPs, UPI PINs, or remote screen-sharing.",
+    "lesson_id": "LES_FRAUD_PREVENTION"
+  },
+  {
+    "question_id": "Q011",
+    "topic": "fraud_prevention",
+    "difficulty": "beginner",
+    "type": "true_false",
+    "question": "True or False: You must enter your UPI PIN to receive a refund or cashback.",
+    "options": ["True", "False"],
+    "correct_answer": "False",
+    "explanation": "UPI PIN is only required to authorise outgoing payments, never to receive money.",
+    "lesson_id": "LES_FRAUD_PREVENTION"
+  },
+  {
+    "question_id": "Q012",
+    "topic": "mutual_funds",
+    "difficulty": "intermediate",
+    "type": "mcq",
+    "question": "Which statement best describes a mutual fund?",
+    "options": [
+      "A bank account with guaranteed 15% interest",
+      "A pooled investment vehicle holding a diversified basket of securities according to its category mandate",
+      "A government lottery offering fixed monthly payouts"
+    ],
+    "correct_answer": "A pooled investment vehicle holding a diversified basket of securities according to its category mandate",
+    "explanation": "Mutual funds pool investor money across securities; returns are market-linked and not guaranteed.",
+    "lesson_id": "LES_MUTUAL_FUNDS"
+  },
+  {
+    "question_id": "Q013",
+    "topic": "stock_market_basics",
+    "difficulty": "intermediate",
+    "type": "mcq",
+    "question": "When you buy a share of a listed company, what do you actually own?",
+    "options": [
+      "A fractional ownership stake in the business",
+      "A guaranteed bond insured against any loss",
+      "A fixed deposit inside the stock exchange"
+    ],
+    "correct_answer": "A fractional ownership stake in the business",
+    "explanation": "Shares represent partial ownership and fluctuate with business fundamentals and market sentiment.",
+    "lesson_id": "LES_STOCK_BASICS"
+  },
+  {
+    "question_id": "Q014",
+    "topic": "sip",
+    "difficulty": "intermediate",
+    "type": "scenario",
+    "question": "You lose your primary income for 3 months and have only 2 months of emergency cash left. What should you do with a voluntary INR 6,000 monthly SIP?",
+    "options": [
+      "Borrow on a credit card to keep the SIP running",
+      "Temporarily pause the SIP to preserve essential cash and resume after stability returns",
+      "Delete your bank account"
+    ],
+    "correct_answer": "Temporarily pause the SIP to preserve essential cash and resume after stability returns",
+    "explanation": "Safety-based SIP pauses prevent high-interest debt during genuine emergencies.",
+    "lesson_id": "LES_SIP"
+  },
+  {
+    "question_id": "Q015",
+    "topic": "risk_and_return",
+    "difficulty": "intermediate",
+    "type": "calculation",
+    "question": "If a portfolio falls by 20% from INR 1,00,000 to INR 80,000, what percentage gain is needed to recover back to INR 1,00,000?",
+    "options": null,
+    "correct_answer": 25,
+    "numeric_tolerance": 0.5,
+    "explanation": "To gain INR 20,000 on INR 80,000 requires 20,000 / 80,000 = 25%.",
+    "lesson_id": "LES_RISK_RETURN"
+  },
+  {
+    "question_id": "Q016",
+    "topic": "risk_and_return",
+    "difficulty": "intermediate",
+    "type": "calculation",
+    "question": "If a portfolio drops by 50%, what percentage gain is needed to return to its original value?",
+    "options": null,
+    "correct_answer": 100,
+    "numeric_tolerance": 0.5,
+    "explanation": "After dropping from 100 to 50, gaining 50 represents a 100% increase.",
+    "lesson_id": "LES_RISK_RETURN"
+  },
+  {
+    "question_id": "Q017",
+    "topic": "diversification",
+    "difficulty": "intermediate",
+    "type": "true_false",
+    "question": "True or False: Diversification eliminates 100% of market downturn risk.",
+    "options": ["True", "False"],
+    "correct_answer": "False",
+    "explanation": "Diversification lowers concentration risk across assets, but broad market risk still remains.",
+    "lesson_id": "LES_DIVERSIFICATION"
+  },
+  {
+    "question_id": "Q018",
+    "topic": "liquidity",
+    "difficulty": "intermediate",
+    "type": "scenario",
+    "question": "You need INR 50,000 in 4 months to pay college tuition. Which approach fits best?",
+    "options": [
+      "Keep it in safe, liquid cash or short-term stable savings",
+      "Put it in a volatile equity investment hoping for a quick surge",
+      "Invest it in an unregulated WhatsApp tip"
+    ],
+    "correct_answer": "Keep it in safe, liquid cash or short-term stable savings",
+    "explanation": "Short-horizon non-negotiable expenses require capital preservation and liquidity.",
+    "lesson_id": "LES_LIQUIDITY"
+  },
+  {
+    "question_id": "Q019",
+    "topic": "sip",
+    "difficulty": "intermediate",
+    "type": "true_false",
+    "question": "True or False: A SIP guarantees positive returns as long as you invest every month for 1 year.",
+    "options": ["True", "False"],
+    "correct_answer": "False",
+    "explanation": "SIP is an investment method, not a return guarantee; short-term returns can be negative.",
+    "lesson_id": "LES_SIP"
+  },
+  {
+    "question_id": "Q020",
+    "topic": "diversification",
+    "difficulty": "intermediate",
+    "type": "decision",
+    "question": "You already hold 95% of your savings in one single company's stock. What reduces concentration risk?",
+    "options": [
+      "Adding even more of that same stock",
+      "Gradually diversifying across different asset classes and broad holdings",
+      "Ignoring your portfolio for 5 years"
+    ],
+    "correct_answer": "Gradually diversifying across different asset classes and broad holdings",
+    "explanation": "Spreading exposure prevents a single business setback from wiping out total wealth.",
+    "lesson_id": "LES_DIVERSIFICATION"
+  },
+  {
+    "question_id": "Q021",
+    "topic": "financial_goals",
+    "difficulty": "advanced",
+    "type": "calculation",
+    "question": "A goal costs INR 1,00,000 today. With 6% annual inflation for 1 year, what is the approximate cost next year in INR?",
+    "options": null,
+    "correct_answer": 106000,
+    "numeric_tolerance": 50,
+    "explanation": "1,00,000 * 1.06 = INR 1,06,000.",
+    "lesson_id": "LES_FINANCIAL_GOALS"
+  },
+  {
+    "question_id": "Q022",
+    "topic": "investment_psychology",
+    "difficulty": "advanced",
+    "type": "scenario",
+    "question": "Your long-term 10-year diversified portfolio temporarily drops 25%. You have a full 6-month emergency fund and stable income. What is the difference between holding vs panic selling?",
+    "options": [
+      "Selling locks in a realised loss permanently; holding leaves it unrealised while recognising recovery is not guaranteed",
+      "Selling guarantees a tax-free bonus",
+      "Holding legally forces the market to bounce back next week"
+    ],
+    "correct_answer": "Selling locks in a realised loss permanently; holding leaves it unrealised while recognising recovery is not guaranteed",
+    "explanation": "Calm review distinguishes realised losses from temporary fluctuations without assuming guaranteed recovery.",
+    "lesson_id": "LES_PSYCHOLOGY"
+  },
+  {
+    "question_id": "Q023",
+    "topic": "investment_psychology",
+    "difficulty": "advanced",
+    "type": "decision",
+    "question": "A viral social media video claims an unknown stock will surge 500% this week. What aligns with disciplined investing?",
+    "options": [
+      "Buy immediately before checking fundamentals",
+      "Pause, avoid FOMO hype, and never risk emergency money on tips",
+      "Borrow money to increase position size"
+    ],
+    "correct_answer": "Pause, avoid FOMO hype, and never risk emergency money on tips",
+    "explanation": "Viral urgency often fuels pump-and-dump traps.",
+    "lesson_id": "LES_PSYCHOLOGY"
+  },
+  {
+    "question_id": "Q024",
+    "topic": "financial_goals",
+    "difficulty": "advanced",
+    "type": "mcq",
+    "question": "Which trio of inputs is most important before choosing a financial strategy for a life goal?",
+    "options": [
+      "Celebrity endorsements, viral screenshots, and luck",
+      "Inflation-adjusted target cost, time horizon, and affordable monthly contribution",
+      "Only yesterday's top-performing asset"
+    ],
+    "correct_answer": "Inflation-adjusted target cost, time horizon, and affordable monthly contribution",
+    "explanation": "Sound goal planning matches realistic contributions and horizon against future inflation-adjusted cost.",
+    "lesson_id": "LES_FINANCIAL_GOALS"
+  },
+  {
+    "question_id": "Q025",
+    "topic": "fraud_prevention",
+    "difficulty": "advanced",
+    "type": "scenario",
+    "question": "An unregulated investment group paid you a INR 500 profit on a INR 2,000 deposit and now asks for INR 1,00,000 immediately. What is likely happening?",
+    "options": [
+      "Classic advance-trust bait often used in Ponzi/fake-app scams",
+      "Proof of guaranteed long-term returns",
+      "Standard SEBI verification process"
+    ],
+    "correct_answer": "Classic advance-trust bait often used in Ponzi/fake-app scams",
+    "explanation": "Scammers frequently pay small early withdrawals to build false trust before stealing a much larger deposit.",
+    "lesson_id": "LES_FRAUD_PREVENTION"
+  }
+]

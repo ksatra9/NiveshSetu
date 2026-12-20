@@ -1,0 +1,132 @@
+"""FastAPI application entrypoint for NiveshSetu AI v2 (Supabase + Gemini Agent + Sarvam AI)."""
+
+import importlib
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.ai.gemini_client import get_gemini_client
+from app.ai.sarvam_client import get_sarvam_client
+from app.config import get_settings
+from app.core.exceptions import register_exception_handlers
+from app.database.legacy_compat import init_db
+from app.database.supabase_client import get_supabase_gateway
+
+settings = get_settings()
+
+OPENAPI_TAGS = [
+    {"name": "System", "description": "Health and service metadata."},
+    {"name": "Auth & Profiles", "description": "Supabase Auth, profile, consent, and financial profile."},
+    {"name": "Standalone Dashboards", "description": "5 AI-independent dashboards backed by Supabase repositories."},
+    {"name": "Persistent Chat & Agent", "description": "Persistent conversations, SSE streaming, tool agent, and Sarvam voice."},
+    {"name": "Fear Detection", "description": "Feature 1: Investment fear classification and activity mapping."},
+    {"name": "Financial Education", "description": "Feature 2: Reviewed lessons and Gemini-personalised explanations."},
+    {"name": "Adaptive Learning", "description": "Feature 3: Rule-based adaptive learning journey."},
+    {"name": "Emergency Simulator", "description": "Feature 4: Deterministic 3-timeline emergency resilience simulator."},
+    {"name": "Panic Simulator", "description": "Feature 5: Market crash volatility & recovery math simulator."},
+    {"name": "Parallel Lives", "description": "Feature 6: Counterfactual Cash, FD, Gold, and Mutual Fund comparison."},
+    {"name": "Life Decision Simulator", "description": "Feature 7: 12-month stateful financial education game."},
+    {"name": "Scam Awareness", "description": "Feature 8: Financial fraud education and red-flag detection."},
+    {"name": "Goal Planning", "description": "Feature 9: Inflation-adjusted financial goal planning engine."},
+    {"name": "Financial Insights", "description": "Feature 10: Statistical transaction insights, anomalies, and round-ups."},
+    {"name": "Financial Assessment", "description": "Feature 11: Adaptive multi-format financial literacy assessment."},
+    {"name": "Multilingual Companion", "description": "Feature 12: Sarvam AI & Hinglish multilingual capabilities."},
+]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Initialize SQLite agent conversation tables and Supabase gateway
+    init_db()
+    get_supabase_gateway()
+    yield
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title=settings.APP_NAME,
+        version=settings.APP_VERSION,
+        description=(
+            f"**Theme:** {settings.APP_THEME}\n\n"
+            f"**Tagline:** {settings.APP_TAGLINE}\n\n"
+            "Supabase PostgreSQL + FastAPI + Gemini Function-Calling Agent + Sarvam AI backend. "
+            "All financial math is deterministic Python (`Decimal` / paise precision); "
+            "all 5 standalone dashboards work independently of AI availability."
+        ),
+        openapi_tags=OPENAPI_TAGS,
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.allowed_origins_list or ["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    register_exception_handlers(app)
+
+    @app.get("/health", tags=["System"])
+    def health_check() -> dict:
+        gw = get_supabase_gateway()
+        return {
+            "status": "ok",
+            "app": settings.APP_NAME,
+            "version": settings.APP_VERSION,
+            "demo_mode": settings.DEMO_MODE,
+            "supabase_mode": "live" if gw.is_live else "in_memory_demo",
+            "is_simulation": True,
+        }
+
+    @app.get("/api/health", tags=["System"], summary="Detailed backend & AI service health without secrets")
+    def api_health_check() -> dict:
+        gw = get_supabase_gateway()
+        gem = get_gemini_client()
+        sar = get_sarvam_client()
+        return {
+            "status": "ok",
+            "app": settings.APP_NAME,
+            "version": settings.APP_VERSION,
+            "demo_mode": settings.DEMO_MODE,
+            "gemini_mode": "live" if gem.is_live else "demo_fallback",
+            "gemini_model": gem.model,
+            "sarvam_mode": "live" if sar.is_live else "demo_fallback",
+            "supabase_mode": "live" if gw.is_live else "in_memory_demo",
+            "sqlite_conversations": "enabled",
+            "standalone_dashboards_ai_independent": True,
+            "is_simulation": True,
+        }
+
+    _mount_feature_routers(app)
+    return app
+
+
+def _mount_feature_routers(app: FastAPI) -> None:
+    router_specs = [
+        ("app.routes.auth", "router"),
+        ("app.routes.dashboards", "router"),
+        ("app.routes.chat", "router"),
+        ("app.routes.fear", "router"),
+        ("app.routes.education", "router"),
+        ("app.routes.learning", "router"),
+        ("app.routes.emergency", "router"),
+        ("app.routes.panic", "router"),
+        ("app.routes.parallel", "router"),
+        ("app.routes.life", "router"),
+        ("app.routes.scam", "router"),
+        ("app.routes.goals", "router"),
+        ("app.routes.insights", "router"),
+        ("app.routes.assessment", "router"),
+        ("app.routes.multilingual", "router"),
+    ]
+    for module_name, attr in router_specs:
+        try:
+            mod = importlib.import_module(module_name)
+            app.include_router(getattr(mod, attr))
+        except ModuleNotFoundError as exc:
+            if exc.name in (module_name, "app.routes"):
+                continue
+            raise
+
+
+app = create_app()

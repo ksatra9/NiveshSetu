@@ -1,83 +1,236 @@
-# Financial intelligence prototype
+# NiveshSetu AI — Backend API
 
-The existing Pehla Kadam learning flow remains at `/`. Select **Explore financial intelligence** for the market, crisis, digital twin, virtual portfolio, SIP planner, analytics and explanation views. The digital twin and analytics also link to the existing readiness assessment.
+> **Theme:** Money that grows, for people who have never invested.  
+> **Tagline:** Experience investing before risking a single rupee.
 
-The four wealth workflows share the open dashboard session. Digital twin compares baseline and stressed timelines. Virtual portfolio accepts manual Paytm UPI entries or a user-provided CSV, calculates virtual round-ups and records hypothetical purchases. SIP planner compares fixed and cash-buffer-aware contributions. Analytics groups spending by month and category, flags unusually large amounts and exports a CSV report. No Paytm account connection or real investment is made.
+A modular **FastAPI + SQLite + Deterministic Financial Engine** backend built for the Paytm Hackathon MVP. Designed for first-time investors, traditional FD/gold savers, salaried employees, small merchants, freelancers, and gig workers with irregular incomes.
 
-For the shadow workspace, use CSV columns `date,type,amount,category`, for example `2025-01-03,expense,850.50,Food`. Load sample transactions to demonstrate the linked views. Transactions and virtual purchases last only while the dashboard is open.
+---
 
-## Run locally
+## Core Design Principles
 
-Use Node.js 22.18+ and Python 3.11+. From `proto` run `npm ci` and `python -m pip install -r backend/requirements.txt`.
+- **Deterministic Python Math (`Decimal` / paise precision):** Gemini never calculates financial numbers independently. All compounding, inflation, SIP, recovery, shortfall, tax, and statistical analytics are pure Python (`decimal`, `numpy`, `pandas`).
+- **Strictly Non-Advisory & Virtual Only:** Zero real-money execution, zero payment processing, zero specific securities recommendations, and zero guaranteed-return claims.
+- **No Forbidden Frameworks:** Built without RAG, vector databases, LangChain, custom ML training, CatBoost, XGBoost, or external financial APIs.
+- **Out-of-the-Box Demo Mode:** Runs cleanly with `DEMO_MODE=true` using deterministic fallbacks when live Gemini or Sarvam AI keys are not supplied.
+- **Safety & Privacy First:** Rejects actual OTPs, UPI PINs, CVVs, banking passwords, and card numbers (`422`), enforces explicit user consent (`400`), and flags notification-reported transactions as non-bank-verified records.
 
-Start the backend in one terminal.
+---
 
-```powershell
-python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+## Verified External AI Integrations
+
+1. **Google Gemini (`google-genai` SDK)** — Structured JSON output via `response_schema` + plain-language educational explanations (`GEMINI_MODEL=gemini-helium` default).
+2. **Sarvam AI (`httpx` REST client against `https://api.sarvam.ai`)** using `api-subscription-key` header:
+   - Language Detection: `POST /text-lid`
+   - Translation: `POST /translate` (`mayura:v1` default / `sarvam-translate:v1`)
+   - Speech-to-Text: `POST /speech-to-text` (`saaras:v4` default, supports `codemix` for Hinglish)
+   - Text-to-Speech: `POST /text-to-speech` (`bulbul:v3` default with speaker `shubh`)
+
+---
+
+## Setup Instructions
+
+```bash
+cd backend
+python -m venv .venv
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+copy .env.example .env
 ```
 
-Import AMFI observations in another terminal. The latest report and historical import are independent. Historical requests are split into at most 90-day windows.
+Configure `.env`:
 
-```powershell
-python -m backend.amfi
-python -m backend.amfi --start 2020-03-01 --end 2020-03-31
+```env
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-helium
+SARVAM_API_KEY=
+SARVAM_STT_MODEL=saaras:v4
+SARVAM_TTS_MODEL=bulbul:v3
+SARVAM_TRANSLATION_MODEL=mayura:v1
+DATABASE_URL=sqlite:///./niveshsetu.db
+DEMO_MODE=true
 ```
 
-For a running daily importer, use `python -m backend.amfi --watch`. It refreshes immediately and every 24 hours while the process runs. The local SQLite database is created at `backend/intelligence.sqlite3`.
+Run the API server:
 
-Start the frontend with the backend connection enabled.
-
-```powershell
-$env:VITE_INTELLIGENCE_API_URL = '/api'
-npm run dev
+```bash
+uvicorn app.main:app --reload --port 8000
 ```
 
-Vite proxies `/api` to the local backend. Without that environment setting the frontend runs its bundled, clearly dated demo locally. The static Vercel deployment does not host this Python server. A separate backend deployment and a same-origin API route are needed for hosted API mode.
+- **Swagger UI:** `http://localhost:8000/docs`
+- **ReDoc:** `http://localhost:8000/redoc`
+- **OpenAPI JSON:** `http://localhost:8000/openapi.json`
+- **Health Check:** `http://localhost:8000/health`
 
-## Data and calculations
+Run the full test suite:
 
-* RBI Handbook Table 181 supplies monthly Nifty 50 averages for December 2019–December 2020. NSE Annual Report 2019–20 supplies the separate intraday high and low. The RBI 2008–09 report supplies financial year-end Nifty values. These are different observation types.
-* MoSPI January 2025 provisional CPI and the RBI February 2025 policy decision supply dated economic examples. Their observation and publication dates are displayed separately.
-* AMFI latest and historical NAV reports are imported on demand or by the running importer. NAV observation dates are displayed. Retrieval time and failed attempts are tracked. An import older than 48 hours is marked stale by the status endpoint.
-* Crisis simulations use the displayed period averages or year-end values as hypothetical prices. A sale is held as cash without interest. Contributions occur at each subsequent observation, monthly for the COVID example and yearly for the 2008 example. These are not executable prices. Dividends, fees, taxes and inflation are excluded. Recovery is the first later observation at or above the starting observation, where available.
-* The digital twin keeps cash savings separate from hypothetical equity losses. Job loss assumes zero income during the selected months. The SIP planner compares the required monthly saving with available cash flow and assumes no returns.
-* CSV import accepts one month at a time with header `date,type,amount` and rows such as `2025-01-01,income,40000` and `2025-01-03,expense,25000`. Totals replace the form's monthly income and expenses. Imported data and virtual snapshots remain in the open dashboard session.
-* Explanations use deterministic structured retrieval and templates. Voice input and playback depend on browser support and have text alternatives.
-
-## API routes
-
-| Method | Route | Purpose |
-| --- | --- | --- |
-| GET | `/api/market/overview`, `/api/market/historical` | Dated market observations |
-| GET | `/api/mutual-funds/schemes`, `/api/mutual-funds/nav-history?code=...` | Imported NAV data |
-| GET | `/api/economy/indicators` | Dated economic observations |
-| GET | `/api/crises`, `/api/crises/{id}` | Historical event metadata |
-| POST | `/api/crises/simulate` | Sale, hold and contribution comparisons |
-| POST | `/api/financial-impact/analyse` | Personal impact calculation |
-| GET | `/api/news`, `/api/data-status` | News records and provider status |
-| POST | `/api/ai/explain`, `/api/ai/ask-your-money` | Structured explanations |
-
-FastAPI also exposes its interactive API description at `/docs`.
-
-## Database
-
-`backend/engine.py` defines the SQLite schema and indexes. `market_instruments` and `market_prices` hold attributed observations. `mutual_fund_schemes` and `mutual_fund_nav_history` hold NAV records. `economic_indicators` retains observation and publication dates. `historical_crises` and `crisis_scenarios` describe events and scenarios. `financial_news`, `user_transactions`, `virtual_portfolios`, `virtual_portfolio_history` and `ai_explanations` are schema provisions for future persistence. `data_source_status` records import attempts and last success. Personal records are currently session-only and are not written to those tables.
-
-## Verification
-
-```powershell
-npm run build
-npm test
-python -m unittest discover -s tests -p 'test_*.py' -v
-npm run test:connected
+```bash
+# From repo root or backend/
+pytest backend/tests -v
 ```
 
-The connected smoke test starts local Python and Vite servers and uses installed Chrome. It exercises real API requests through the Vite proxy. The Playwright suite also includes a dashboard flow. The Windows Playwright web-server runner has previously hung during cleanup after reporting passing tests.
+---
 
-## Limits and remaining work
+## Project Structure
 
-There is no live index feed, current market-open indicator, Sensex feed, news provider, Gemini generation, account connection, multi-user persistence or production deployment. The economic observations are a small historical snapshot, not a continuously refreshed RBI feed. The source schema includes future tables that are not yet populated by the UI. The interface is English for the new dashboard.
+```text
+backend/
+├── app/
+│   ├── main.py
+│   ├── config.py
+│   ├── database.py
+│   ├── models/db_models.py
+│   ├── schemas/                  # Common envelope + 12 feature schemas
+│   ├── routes/                   # 12 FastAPI router modules
+│   ├── services/                 # 12 independent feature services
+│   │   ├── fear_detection/
+│   │   ├── financial_education/
+│   │   ├── adaptive_learning/
+│   │   ├── emergency_simulator/
+│   │   ├── panic_simulator/
+│   │   ├── parallel_lives/
+│   │   ├── life_decision/
+│   │   ├── scam_awareness/
+│   │   ├── goal_planning/
+│   │   ├── financial_insights/
+│   │   ├── financial_assessment/
+│   │   └── multilingual/
+│   ├── ai/
+│   │   ├── gemini_client.py
+│   │   └── sarvam_client.py
+│   ├── core/
+│   │   ├── financial_calculations.py
+│   │   ├── scenario_engine.py
+│   │   ├── safety_rules.py
+│   │   ├── data_loader.py
+│   │   └── exceptions.py
+│   └── data/                     # Reviewed starter JSON datasets
+│       ├── financial_lessons.json         (17 lessons)
+│       ├── financial_faqs.json            (10 FAQs)
+│       ├── fear_categories.json           (9 categories)
+│       ├── emergency_scenarios.json       (6 scenarios)
+│       ├── life_scenarios.json            (12 virtual months)
+│       ├── scam_scenarios.json            (8 fictional scenarios)
+│       ├── assessment_questions.json      (25 questions, 5 formats)
+│       ├── synthetic_profiles.json        (5 Indian personas)
+│       └── synthetic_transactions.json    (multi-month INR logs)
+├── tests/                        # Core, per-feature (01–12), and E2E tests
+├── requirements.txt
+├── .env.example
+└── README.md
+```
 
-Upstox's [API usage policy](https://upstox.com/developer/api-documentation/api-usage-policy/) restricts market-data display on educational and paper-trading platforms. No Upstox data is displayed. Public distribution rights for any additional provider, including NAV redistribution, must be established before public deployment. A personal API subscription alone does not establish those rights.
+---
 
-Source references are embedded in `data/intelligence.json`. AMFI documents the [90-day historical download limit](https://www.amfiindia.com/net-asset-value/nav-download).
+## API Endpoints Overview
+
+Every feature endpoint returns the consistent `FeatureResponse` envelope (`feature`, `status`, `input_assumptions`, `calculated_results`, `educational_explanation`, `chart_data`, `available_actions`, `warnings`, `is_simulation`, `simulation_disclaimer`).
+
+| # | Module | Endpoints |
+|---|--------|-----------|
+| 1 | Fear Detection | `POST /api/fear/detect` |
+| 2 | Financial Education | `GET /api/education/topics`, `GET /api/education/lessons/{lesson_id}`, `POST /api/education/explain` |
+| 3 | Adaptive Learning | `POST /api/learning/path`, `GET /api/learning/progress/{user_id}`, `POST /api/learning/complete`, `GET /api/learning/next/{user_id}` |
+| 4 | Emergency Simulator | `GET /api/emergency/scenarios`, `POST /api/emergency/simulate`, `POST /api/emergency/compare` |
+| 5 | Panic Simulator | `POST /api/panic/simulate`, `POST /api/panic/decision` |
+| 6 | Parallel Lives | `POST /api/parallel/compare` |
+| 7 | Life Decision Simulator | `POST /api/life/start`, `GET /api/life/state/{session_id}`, `POST /api/life/decision`, `GET /api/life/report/{session_id}` |
+| 8 | Scam Awareness | `GET /api/scam/scenarios`, `POST /api/scam/analyse`, `POST /api/scam/decision` |
+| 9 | Goal Planning | `POST /api/goals/simulate`, `POST /api/goals/compare` |
+| 10 | Financial Insights | `POST /api/insights/analyse`, `GET /api/insights/summary/{user_id}` |
+| 11 | Financial Assessment | `POST /api/assessment/start`, `POST /api/assessment/answer`, `GET /api/assessment/results/{session_id}` |
+| 12 | Multilingual Companion | `POST /api/language/detect`, `POST /api/language/translate`, `POST /api/language/transcribe`, `POST /api/language/speak` |
+
+---
+
+## Central Gemini Agentic AI Companion (`app/ai/`)
+
+All 12 independent financial education and simulation modules are orchestrated by a single Gemini function-calling companion using the official `google-genai` SDK and Sarvam AI multilingual pipeline (no RAG, no vector databases, no LangChain, no custom ML training):
+
+```text
+app/ai/
+├── agent.py                 # Central NiveshSetuAgent multi-round tool loop & fallback
+├── agent_orchestrator.py    # Backward-compatible wrapper delegating to NiveshSetuAgent
+├── gemini_client.py         # google-genai SDK wrapper + generate_with_tools()
+├── sarvam_client.py         # Verified Sarvam AI REST client (LID, translate, STT, TTS)
+├── system_prompt.py         # 13 behavioral, safety & prompt-injection mandates
+├── tool_registry.py         # 28 canonical tools + full allowlist with Pydantic schemas
+├── tool_executor.py         # Timeouts, bounded retries, loop guard & secret redaction
+├── conversation_manager.py  # SQLite session store mirrored to Supabase repositories
+├── context_manager.py       # Authorised structured context builder (no vectors)
+├── response_builder.py      # 11 typed XSS-safe UI component schemas & AgentChatResponse
+├── safety_validator.py      # Credential blocker, injection isolation & output guardrails
+└── language_pipeline.py     # en/hi/mr/hinglish pipeline skipping redundant translation
+```
+
+### Agent Configuration Environment Variables
+
+```env
+AGENT_MAX_TOOL_ROUNDS=5
+AGENT_MAX_TOOL_CALLS_PER_TURN=8
+AGENT_TOOL_TIMEOUT_SECONDS=15.0
+AGENT_TOOL_MAX_RETRIES=1
+GEMINI_TIMEOUT_SECONDS=25.0
+```
+
+### Central Agent API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/chat` | Multi-tool Gemini agent turn returning structured `AgentChatResponse` |
+| `POST` | `/api/chat/stream` | SSE stream (`message_start`, `tool_started`, `tool_completed`, `text_delta`, `component`, `warning`, `message_complete`, `error`) |
+| `POST` | `/api/chat/action` | Execute typed UI button/form/quiz/life-decision actions |
+| `POST` | `/api/chat/voice` | Sarvam STT -> Agent -> Sarvam TTS -> private Storage signed URL |
+| `GET` | `/api/chat/history/{conversation_id}` | Isolated SQLite conversation history, tool summaries & session state |
+| `GET` | `/api/chat/conversations` | List authenticated user's conversations |
+| `DELETE` | `/api/chat/conversations/{conversation_id}` | Delete conversation and its messages |
+| `GET` | `/api/agent/capabilities` | Public list of tools, languages, component types & safety guardrails |
+| `GET` | `/api/health` | Service & AI provider mode status (no secrets exposed) |
+
+Example `POST /api/chat` request:
+
+```json
+{
+  "message": "Mujhe mutual fund mein paisa lagane se darr lagta hai.",
+  "language": "hinglish"
+}
+```
+
+Example `POST /api/chat` response contract:
+
+```json
+{
+  "conversation_id": "conv_abc123",
+  "message_id": "msg_xyz789",
+  "language": "hinglish",
+  "intent": "fear_detection",
+  "message": "...",
+  "components": [
+    { "type": "metric_card", "data": {} },
+    { "type": "action_buttons", "data": {} }
+  ],
+  "tool_calls": [
+    { "name": "detect_investment_fear", "status": "completed", "execution_time_ms": 12 }
+  ],
+  "suggested_questions": [],
+  "warnings": [],
+  "simulation": false
+}
+```
+
+The 5 standalone dashboards (`/api/dashboards/*`) remain 100% independent of Gemini and Sarvam AI availability.
+
+---
+
+## MVP Scope & Known Limitations
+
+- **Demo Mode Fallbacks:** When `DEMO_MODE=true` or API keys are blank, Gemini and Sarvam AI endpoints return clearly labelled deterministic demo outputs (e.g., silent valid WAV base64 for TTS, keyword-based fear classification, prefix-labelled demo translation). Set `DEMO_MODE=false` with valid API keys in `.env` for live AI calls.
+- **No Production Authentication / RBAC:** `user_id` is passed directly for hackathon MVP simplicity. A production deployment would add OAuth2/JWT user auth, session ownership checks, and encrypted-at-rest storage.
+- **No Live Account Aggregator / Bank Sync:** Financial Insights accepts synthetic personas, manually entered cashflow, or user-submitted JSON transactions. Notification-reported records are explicitly flagged as unverified.
+- **No Real Payment or Investment Execution:** All portfolios, SIPs, goals, and life-simulator balances are strictly virtual.

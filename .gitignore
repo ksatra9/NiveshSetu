@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 dist/
 *.tsbuildinfo
 test-results/
@@ -6,4 +6,10 @@ playwright-report/
 tmp/
 backend/*.sqlite3
 __pycache__/
-*.pyc
+*.py[cod]
+.env
+backend/.env
+*.db
+.pytest_cache/
+.venv/
+backend/.venv/

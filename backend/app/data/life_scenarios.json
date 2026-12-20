@@ -1,0 +1,422 @@
+[
+  {
+    "month": 1,
+    "event_id": "first_salary",
+    "title": "First Monthly Income Arrives",
+    "description": "Your salary/business surplus arrives. How do you allocate INR 12,000 of extra cash available after essential expenses?",
+    "options": [
+      {
+        "id": "m1_build_emergency",
+        "label": "Put INR 8,000 into Emergency Fund and INR 4,000 into virtual diversified SIP",
+        "cash_delta": -12000,
+        "emergency_fund_delta": 8000,
+        "investment_delta": 4000,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["emergency_preparedness", "goal_discipline"],
+        "feedback": "Balanced start: you protected short-term safety first while starting a modest long-term habit."
+      },
+      {
+        "id": "m1_all_invest",
+        "label": "Put all INR 12,000 into virtual high-volatility investments (no emergency buffer)",
+        "cash_delta": -12000,
+        "emergency_fund_delta": 0,
+        "investment_delta": 12000,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["high_concentration_risk"],
+        "feedback": "Investing without an emergency cushion exposes you to forced selling if an urgent bill appears."
+      },
+      {
+        "id": "m1_spend_all",
+        "label": "Celebrate and spend the entire INR 12,000 on lifestyle upgrades",
+        "cash_delta": -12000,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["lifestyle_inflation"],
+        "feedback": "Celebrating is fine in moderation, but saving zero surplus leaves you vulnerable next month."
+      }
+    ]
+  },
+  {
+    "month": 2,
+    "event_id": "vehicle_repair",
+    "title": "Unexpected Vehicle Repair (INR 7,500)",
+    "description": "Your daily scooter/bike breaks down and urgently needs INR 7,500 in repairs so you can get to work.",
+    "options": [
+      {
+        "id": "m2_use_emergency",
+        "label": "Pay INR 7,500 from your Emergency Fund / cash reserve",
+        "cash_delta": 0,
+        "emergency_fund_delta": -7500,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["emergency_preparedness", "debt_avoided"],
+        "feedback": "Exactly what an emergency fund is built for—no high-interest debt and no panic selling."
+      },
+      {
+        "id": "m2_take_card_debt",
+        "label": "Put INR 7,500 on revolving credit / informal loan at high interest",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 8200,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["debt_accumulated"],
+        "feedback": "High-interest debt turns a INR 7,500 repair into a larger recurring drag."
+      },
+      {
+        "id": "m2_break_investment",
+        "label": "Break virtual investments to pay the repair bill",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": -7500,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["forced_liquidation"],
+        "feedback": "Interrupting long-term investments for minor repairs disrupts compounding."
+      }
+    ]
+  },
+  {
+    "month": 3,
+    "event_id": "salary_increment",
+    "title": "Salary Increment / Better Business Month (+INR 5,000/month)",
+    "description": "Your monthly income rises by INR 5,000. How do you respond?",
+    "options": [
+      {
+        "id": "m3_split_raise",
+        "label": "Save INR 3,500/month toward emergency & goals; allow INR 1,500 lifestyle upgrade",
+        "cash_delta": 1500,
+        "emergency_fund_delta": 2000,
+        "investment_delta": 1500,
+        "debt_delta": 0,
+        "income_delta": 5000,
+        "expense_delta": 1500,
+        "learning_tags": ["goal_discipline", "habit_consistency"],
+        "feedback": "Smart step-up saving lets you enjoy progress while strengthening financial safety."
+      },
+      {
+        "id": "m3_lifestyle_creep",
+        "label": "Upgrade rent/subscriptions to consume the full INR 5,000 increment",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 5000,
+        "expense_delta": 5000,
+        "learning_tags": ["lifestyle_inflation"],
+        "feedback": "When expenses always rise as fast as income, your savings ratio stays flat."
+      }
+    ]
+  },
+  {
+    "month": 4,
+    "event_id": "suspicious_investment_offer",
+    "title": "Suspicious Investment Offer",
+    "description": "A stranger on chat invites you to a 'guaranteed 35% monthly return' VIP trading app and asks for INR 10,000 immediately.",
+    "options": [
+      {
+        "id": "m4_refuse_report",
+        "label": "Refuse, verify nothing through sender links, and block/report",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["scam_avoided"],
+        "feedback": "Strong protection! Guaranteed huge monthly returns are a textbook fraud warning sign."
+      },
+      {
+        "id": "m4_fall_for_scam",
+        "label": "Send INR 10,000 to test if the promise is real",
+        "cash_delta": -10000,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["scam_loss"],
+        "feedback": "The fake app vanished with your INR 10,000. Never test unregulated guaranteed-return offers."
+      }
+    ]
+  },
+  {
+    "month": 5,
+    "event_id": "festival_spending",
+    "title": "Festival Season Spending Pressure",
+    "description": "Festivals arrive with gifts, travel, and zero-cost EMI ads encouraging INR 15,000 of extra spending.",
+    "options": [
+      {
+        "id": "m5_planned_budget",
+        "label": "Set a modest INR 5,000 cash budget and avoid unnecessary EMIs",
+        "cash_delta": -5000,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["debt_avoided", "habit_consistency"],
+        "feedback": "Enjoying festivals within a planned cash budget prevents post-festival debt stress."
+      },
+      {
+        "id": "m5_big_emi",
+        "label": "Buy gadgets and gifts worth INR 15,000 on credit/EMI",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 15000,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["debt_accumulated"],
+        "feedback": "Multiple small EMIs quietly reduce your future monthly cash flexibility."
+      }
+    ]
+  },
+  {
+    "month": 6,
+    "event_id": "mid_year_refill",
+    "title": "Mid-Year Surplus Allocation",
+    "description": "You receive a INR 10,000 mid-year bonus / good business week.",
+    "options": [
+      {
+        "id": "m6_clear_debt_or_buffer",
+        "label": "Prioritise paying down debt or topping up Emergency Fund by INR 7,000, invest INR 3,000",
+        "cash_delta": 0,
+        "emergency_fund_delta": 7000,
+        "investment_delta": 3000,
+        "debt_delta": -3000,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["emergency_preparedness", "debt_avoided", "goal_discipline"],
+        "feedback": "Using windfalls to cut debt and strengthen safety nets improves long-term resilience."
+      },
+      {
+        "id": "m6_all_speculative",
+        "label": "Put the entire INR 10,000 into a single trending asset",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": 10000,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["high_concentration_risk"],
+        "feedback": "Concentrating all extra money into one volatile trend increases downside risk."
+      }
+    ]
+  },
+  {
+    "month": 7,
+    "event_id": "medical_emergency",
+    "title": "Family Medical Emergency (INR 18,000)",
+    "description": "An unexpected clinic visit and tests require INR 18,000 immediately.",
+    "options": [
+      {
+        "id": "m7_use_emergency_buffer",
+        "label": "Cover from Emergency Fund and pause non-essential spending temporarily",
+        "cash_delta": 0,
+        "emergency_fund_delta": -18000,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["emergency_preparedness", "debt_avoided"],
+        "feedback": "Using liquid reserves for medical costs keeps you out of debt and protects long-term plans."
+      },
+      {
+        "id": "m7_high_cost_loan",
+        "label": "Take a short-term personal loan of INR 18,000 with interest/fees",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 20500,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["debt_accumulated"],
+        "feedback": "Emergency borrowing adds extra interest cost on top of an already stressful event."
+      }
+    ]
+  },
+  {
+    "month": 8,
+    "event_id": "market_crash",
+    "title": "Sudden Market Crash (-25%)",
+    "description": "News headlines turn alarming and virtual market-linked investments drop 25% temporarily. This money is meant for a 5+ year goal.",
+    "options": [
+      {
+        "id": "m8_hold_review",
+        "label": "Review your goal horizon and continue holding calmly without panic selling",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": -1500,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["panic_resisted", "habit_consistency"],
+        "feedback": "Calm review prevents locking in temporary paper losses, though market recovery is never guaranteed."
+      },
+      {
+        "id": "m8_panic_sell",
+        "label": "Sell everything immediately out of fear",
+        "cash_delta": 2500,
+        "emergency_fund_delta": 0,
+        "investment_delta": -5000,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["panic_sold"],
+        "feedback": "Panic selling turns an unrealised decline into a permanent realised loss."
+      }
+    ]
+  },
+  {
+    "month": 9,
+    "event_id": "job_loss",
+    "title": "Temporary Income Disruption",
+    "description": "A slowdown or temporary job transition cuts your cash inflow for the month by INR 15,000.",
+    "options": [
+      {
+        "id": "m9_pause_sip_trim",
+        "label": "Pause discretionary SIPs, trim extras, and bridge essentials from Emergency Fund",
+        "cash_delta": -5000,
+        "emergency_fund_delta": -10000,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["emergency_preparedness", "habit_consistency"],
+        "feedback": "Safety-first pausing keeps household essentials safe without taking panic debt."
+      },
+      {
+        "id": "m9_keep_sip_borrow",
+        "label": "Keep spending and investing as normal using borrowed money",
+        "cash_delta": 0,
+        "emergency_fund_delta": 0,
+        "investment_delta": 3000,
+        "debt_delta": 18000,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["debt_accumulated"],
+        "feedback": "Borrowing to fund routine investments during an income shock usually backfires."
+      }
+    ]
+  },
+  {
+    "month": 10,
+    "event_id": "business_opportunity",
+    "title": "Skill Upgrade / Small Business Opportunity",
+    "description": "A colleague offers a side business / certification costing INR 8,000. It has genuine demand but requires planning.",
+    "options": [
+      {
+        "id": "m10_calculated_test",
+        "label": "Invest INR 8,000 only from spare cash (leaving Emergency Fund untouched)",
+        "cash_delta": -8000,
+        "emergency_fund_delta": 0,
+        "investment_delta": 4000,
+        "debt_delta": 0,
+        "income_delta": 3000,
+        "expense_delta": 0,
+        "learning_tags": ["goal_discipline", "calculated_risk"],
+        "feedback": "Testing opportunities with surplus cash protects your downside while creating upside."
+      },
+      {
+        "id": "m10_skip_rebuild",
+        "label": "Skip the offer and focus on rebuilding your Emergency Fund (+INR 5,000)",
+        "cash_delta": -5000,
+        "emergency_fund_delta": 5000,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["emergency_preparedness"],
+        "feedback": "Rebuilding cash reserves first is also a responsible, disciplined choice."
+      },
+      {
+        "id": "m10_borrow_big",
+        "label": "Borrow INR 25,000 to go all-in on the unverified idea",
+        "cash_delta": -2000,
+        "emergency_fund_delta": 0,
+        "investment_delta": 5000,
+        "debt_delta": 25000,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["debt_accumulated", "high_concentration_risk"],
+        "feedback": "Heavy debt for an untested venture creates fragile cashflow."
+      }
+    ]
+  },
+  {
+    "month": 11,
+    "event_id": "inflation_budget_check",
+    "title": "Rising Household Costs Check-In",
+    "description": "Rent and groceries have crept up by INR 2,500/month. How do you adapt?",
+    "options": [
+      {
+        "id": "m11_rebalance_budget",
+        "label": "Audit subscriptions, trim discretionary leaks, and maintain core savings",
+        "cash_delta": 3000,
+        "emergency_fund_delta": 2000,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": -1500,
+        "learning_tags": ["habit_consistency", "debt_avoided"],
+        "feedback": "Regular budget audits counter slow inflation creep without sacrificing long-term security."
+      },
+      {
+        "id": "m11_ignore_creep",
+        "label": "Ignore the increase and let monthly cash buffer shrink",
+        "cash_delta": -2500,
+        "emergency_fund_delta": 0,
+        "investment_delta": 0,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 2500,
+        "learning_tags": ["lifestyle_inflation"],
+        "feedback": "Unnoticed cost increases erode savings capacity over time."
+      }
+    ]
+  },
+  {
+    "month": 12,
+    "event_id": "annual_financial_review",
+    "title": "Annual Financial Review",
+    "description": "One full virtual year is complete! Choose how to close the year and set next year's foundation.",
+    "options": [
+      {
+        "id": "m12_review_rebalance",
+        "label": "Review emergency buffer, clear remaining debt if possible, and document next year's goals",
+        "cash_delta": -4000,
+        "emergency_fund_delta": 4000,
+        "investment_delta": 2000,
+        "debt_delta": -2000,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["goal_discipline", "emergency_preparedness", "habit_consistency"],
+        "feedback": "Annual reviews keep your plan aligned with real life, not short-term noise."
+      },
+      {
+        "id": "m12_chase_returns",
+        "label": "Move emergency savings into high-risk bets to chase a bigger year-end number",
+        "cash_delta": 0,
+        "emergency_fund_delta": -10000,
+        "investment_delta": 10000,
+        "debt_delta": 0,
+        "income_delta": 0,
+        "expense_delta": 0,
+        "learning_tags": ["high_concentration_risk"],
+        "feedback": "Remember: NiveshSetu AI values financial resilience over chasing the highest raw return."
+      }
+    ]
+  }
+]

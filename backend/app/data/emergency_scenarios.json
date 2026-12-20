@@ -1,0 +1,58 @@
+[
+  {
+    "id": "job_loss",
+    "name": "Job Loss",
+    "description": "Temporary complete loss of primary monthly income while essential bills and EMIs continue.",
+    "default_duration_months": 3,
+    "default_emergency_cost": 0,
+    "key_lesson": "Build accessible cash covering 3 to 6 months of essential expenses plus EMIs before aggressive investing."
+  },
+  {
+    "id": "medical_emergency",
+    "name": "Medical Emergency",
+    "description": "Sudden unexpected hospitalisation or healthcare expense that must be paid immediately.",
+    "default_duration_months": 1,
+    "default_emergency_cost": 75000,
+    "key_lesson": "A dedicated liquid emergency buffer helps avoid forced liquidation of investments or high-interest debt."
+  },
+  {
+    "id": "salary_reduction",
+    "name": "Salary Reduction",
+    "description": "Temporary pay cut or drop in freelance/salaried monthly income by a percentage.",
+    "default_duration_months": 4,
+    "default_emergency_cost": 0,
+    "key_lesson": "Trimming discretionary outflows and temporarily pausing SIPs preserves essential cashflow."
+  },
+  {
+    "id": "inflation",
+    "name": "Inflation Shock",
+    "description": "Sharp rise in everyday essential expenses (groceries, fuel, rent, utilities) over several months.",
+    "default_duration_months": 6,
+    "default_emergency_cost": 0,
+    "key_lesson": "Essential cost inflation quietly shrinks your monthly surplus and requires periodic budget reviews."
+  },
+  {
+    "id": "unexpected_expense",
+    "name": "Unexpected Household Expense",
+    "description": "One-time urgent household, vehicle, or appliance repair expense.",
+    "default_duration_months": 1,
+    "default_emergency_cost": 30000,
+    "key_lesson": "Small recurring shocks are best absorbed by cash buffers, not credit card revolving debt."
+  },
+  {
+    "id": "business_income_reduction",
+    "name": "Business Income Reduction",
+    "description": "Temporary slowdown in small-business, shop, or freelance revenue while fixed obligations continue.",
+    "default_duration_months": 4,
+    "default_emergency_cost": 0,
+    "key_lesson": "Variable earners benefit from a larger 6–9 month liquid buffer and flexible SIP pauses during lean months."
+  },
+  {
+    "id": "combined_crisis",
+    "name": "Combined Financial Crisis",
+    "description": "Simultaneous income drop, elevated inflation, and an unexpected medical/repair bill.",
+    "default_duration_months": 3,
+    "default_emergency_cost": 60000,
+    "key_lesson": "Safety-first SIP pauses and conservative cash buffers are vital when multiple risks overlap."
+  }
+]

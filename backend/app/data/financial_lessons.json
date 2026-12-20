@@ -1,0 +1,614 @@
+[
+  {
+    "lesson_id": "LES_INCOME_EXPENSES",
+    "lesson_code": "LES_INCOME_EXPENSES",
+    "topic": "income_expenses",
+    "category": "income_expenses",
+    "title": "Income and Expenses Basics",
+    "difficulty": "beginner",
+    "estimated_minutes": 5,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Distinguish between inflows, essential expenses, discretionary spending, and net monthly surplus.",
+    "reviewed_explanation": "Every financial journey begins with cashflow. Income is money coming in (salary, shop profit, freelance invoices). Essential expenses keep your life running (rent, groceries, utilities, EMIs). Discretionary expenses are optional comforts (dining out, streaming, gadgets). Whatever remains is your monthly surplus, which funds savings and future goals.",
+    "real_life_example": "A salaried employee earning INR 35,000 spends INR 20,000 on rent, food, and bills, and INR 7,000 on outings. The remaining INR 8,000 is the surplus available for emergency reserves and goals.",
+    "occupation_analogies": {
+      "small_merchant": "Like separating daily shop sales into supplier restocking (essentials), shop upgrades (optional), and actual take-home profit (surplus) instead of spending straight from the cash drawer.",
+      "salaried": "Like dividing your monthly salary slip into fixed bills, lifestyle choices, and the leftover amount you can actually save.",
+      "freelancer": "Like setting aside money for tools, internet, and rent from every client invoice before counting the rest as personal spending money.",
+      "gig_worker": "Like tracking gross weekly payouts minus fuel, maintenance, and mobile bills to see what you truly earned.",
+      "default": "Think of cashflow like water in a tank: income flows in, essential and optional expenses flow out, and surplus is what stays stored safely."
+    },
+    "financial_risks": [
+      "Confusing total revenue or gross salary with actual spendable surplus can lead to overspending.",
+      "Small untracked daily expenses quietly drain monthly savings capacity."
+    ],
+    "interactive_activity": "List your last 30 days of spending and tag each item as Essential, Discretionary, or Debt/EMI.",
+    "related_simulation": "financial_insights",
+    "knowledge_assessment": {
+      "question": "If your monthly income is INR 40,000 and total expenses are INR 34,000, what is your monthly surplus?",
+      "options": ["INR 4,000", "INR 6,000", "INR 34,000"],
+      "correct_option": "INR 6,000",
+      "explanation": "Monthly surplus equals income minus total expenses (INR 40,000 - INR 34,000 = INR 6,000)."
+    },
+    "lesson_summary": "Knowing your exact monthly surplus—income minus essential and discretionary expenses—is the foundation for every savings or investment decision.",
+    "suggested_next_topic": "LES_BUDGETING",
+    "completion_criteria": "Read the lesson and correctly calculate monthly surplus in the knowledge check."
+  },
+  {
+    "lesson_id": "LES_BUDGETING",
+    "lesson_code": "LES_BUDGETING",
+    "topic": "budgeting",
+    "category": "budgeting",
+    "title": "Practical Budgeting for Regular and Irregular Incomes",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Apply a flexible budgeting rule (such as 50/30/20 or baseline-month budgeting) suited to income type.",
+    "reviewed_explanation": "A budget is a spending plan, not a punishment. Salaried earners can use simple guidelines like 50% essentials, 30% wants, and 20% savings/goals. Freelancers and small merchants with irregular income should budget essentials around their lowest typical monthly income and divert high-month surplus into an income-smoothing buffer.",
+    "real_life_example": "A freelancer earning between INR 25,000 and INR 75,000 sets monthly fixed expenses at INR 22,000 and parks surplus from strong months in liquid reserves for slow months.",
+    "occupation_analogies": {
+      "small_merchant": "Like planning fixed shop rent and staff wages around slow festival-off months, while saving extra profits from peak season for leaner weeks.",
+      "salaried": "Like putting each month's salary into three labeled envelopes on day 1: Needs, Wants, and Savings.",
+      "freelancer": "Like building your own steady 'salary' from variable client payments and keeping extra earnings in a buffer account.",
+      "gig_worker": "Like setting fixed weekly targets for bills first so a slow weather or low-demand week does not cause stress.",
+      "default": "A budget is a simple map telling your money where to go before the month ends, instead of wondering where it went."
+    },
+    "financial_risks": [
+      "Building fixed monthly commitments around your highest earning month creates cash shortages in slow months.",
+      "Overly strict budgets without room for small joys are hard to sustain long term."
+    ],
+    "interactive_activity": "Draft a baseline budget using your lowest recent monthly income.",
+    "related_simulation": "emergency_simulator",
+    "knowledge_assessment": {
+      "question": "How should a freelancer with irregular income plan essential monthly expenses?",
+      "options": ["Based on their highest earning month", "Based on a conservative lower-month income estimate"],
+      "correct_option": "Based on a conservative lower-month income estimate",
+      "explanation": "Anchoring essential expenses to a conservative lower-month estimate prevents debt or missed bills during slow periods."
+    },
+    "lesson_summary": "A realistic budget matches your income pattern—fixed guidelines for steady salaries, and baseline-month planning with a buffer for irregular incomes.",
+    "suggested_next_topic": "LES_SAVINGS",
+    "completion_criteria": "Select the correct budgeting approach for irregular income."
+  },
+  {
+    "lesson_id": "LES_SAVINGS",
+    "lesson_code": "LES_SAVINGS",
+    "topic": "savings",
+    "category": "savings",
+    "title": "Building the Saving Habit",
+    "difficulty": "beginner",
+    "estimated_minutes": 5,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Understand why paying yourself first creates consistent savings even on modest incomes.",
+    "reviewed_explanation": "Saving is money set aside before spending on non-essentials. Waiting until month-end often leaves zero surplus. Automating even a small fixed amount—like INR 500 or 10% of income—right after receiving money builds resilience and consistency over time.",
+    "real_life_example": "A kirana store owner moves INR 200 every evening into a separate savings account rather than keeping everything in the shop cash drawer.",
+    "occupation_analogies": {
+      "small_merchant": "Like moving a small fixed amount out of the evening cash box into a separate savings jar before counting tomorrow's spendable cash.",
+      "salaried": "Like moving your savings into a separate account on payday morning before shopping or dining bills begin.",
+      "freelancer": "Like immediately transferring a fixed percentage of every cleared invoice into a savings pocket before spending.",
+      "gig_worker": "Like setting aside a small amount from each day's payout so savings grow quietly every week.",
+      "default": "Paying yourself first means treating savings like an important bill you pay right at the start of the month."
+    },
+    "financial_risks": [
+      "Leaving all savings in a low-interest savings account for long horizons can lose real purchasing power to inflation.",
+      "Waiting to earn 'more money' before starting the habit often delays financial resilience for years."
+    ],
+    "interactive_activity": "Calculate how much virtual money you could save in 12 months by setting aside INR 100 per day.",
+    "related_simulation": "financial_insights",
+    "knowledge_assessment": {
+      "question": "Which habit usually builds savings more reliably?",
+      "options": ["Saving whatever is left on the 30th", "Saving a fixed amount first right when income arrives"],
+      "correct_option": "Saving a fixed amount first right when income arrives",
+      "explanation": "Setting savings aside first prevents discretionary spending from consuming the entire month's income."
+    },
+    "lesson_summary": "Consistent small savings set aside first build far stronger habits and buffers than waiting to save leftovers at month-end.",
+    "suggested_next_topic": "LES_INFLATION",
+    "completion_criteria": "Identify the 'pay yourself first' principle in the quiz."
+  },
+  {
+    "lesson_id": "LES_INFLATION",
+    "lesson_code": "LES_INFLATION",
+    "topic": "inflation",
+    "category": "inflation",
+    "title": "Inflation: The Silent Shrinking of Cash",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Explain how inflation reduces real purchasing power over time.",
+    "reviewed_explanation": "Inflation means everyday prices rise over time. If groceries cost INR 100 today and inflation is 6% per year, the same basket costs about INR 106 next year and INR 179 in 10 years. Keeping all long-term money in low-interest cash causes its real purchasing power to fall.",
+    "real_life_example": "INR 1,00,000 kept untouched in a low-interest account for 10 years buys significantly fewer household items than it does today.",
+    "occupation_analogies": {
+      "small_merchant": "Like wholesale prices for tea, oil, or flour gradually creeping up every year—the same cash note buys fewer cartons than it did five years ago.",
+      "salaried": "Like noticing that the same monthly grocery bill or school fee costs noticeably more every few years even when your lifestyle stays identical.",
+      "freelancer": "Like realizing that keeping your fees unchanged for five years actually lowers what you can buy with each invoice.",
+      "gig_worker": "Like fuel, servicing, and meal costs rising over time so the same cash earnings cover fewer expenses than before.",
+      "default": "Inflation is like a slow leak in the buying power of idle cash—the rupee number looks the same, yet it buys less each year."
+    },
+    "financial_risks": [
+      "Ignoring inflation makes long-term goals like education or retirement silently underfunded.",
+      "Relying only on idle cash for multi-year goals guarantees loss of real purchasing power when prices rise faster than interest."
+    ],
+    "interactive_activity": "Compare nominal vs inflation-adjusted final values in the Parallel Financial Lives Simulator.",
+    "related_simulation": "parallel_lives",
+    "knowledge_assessment": {
+      "question": "If inflation is 6% and your savings account pays 3%, your real purchasing power:",
+      "options": ["Increases by 3%", "Stays unchanged", "Decreases over time"],
+      "correct_option": "Decreases over time",
+      "explanation": "When prices rise faster (6%) than your money earns (3%), the real amount you can buy falls each year."
+    },
+    "lesson_summary": "Inflation silently reduces what idle cash can buy, so long-term planning should compare inflation-adjusted (real) value rather than just nominal rupees.",
+    "suggested_next_topic": "LES_COMPOUNDING",
+    "completion_criteria": "Answer the real purchasing power question correctly."
+  },
+  {
+    "lesson_id": "LES_COMPOUNDING",
+    "lesson_code": "LES_COMPOUNDING",
+    "topic": "compounding",
+    "category": "compounding",
+    "title": "The Power of Compounding",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Understand how returns earned on previous returns accelerate growth over long horizons.",
+    "reviewed_explanation": "Compounding happens when your earnings are reinvested and begin earning returns themselves. Unlike simple interest, growth accelerates over longer durations. Time and consistency matter deeply—starting earlier with modest contributions can rival starting much later with larger amounts.",
+    "real_life_example": "At a hypothetical 10% annual rate (non-guaranteed), INR 10,000 earns INR 1,000 in year 1, INR 1,100 in year 2, and over INR 2,357 in year 10 alone.",
+    "occupation_analogies": {
+      "small_merchant": "Like reinvesting part of your shop's profits back into faster-moving stock, which generates even more profit next season.",
+      "salaried": "Like planting a seed early: the first years look slow, and over many years the tree produces far more fruit on its own.",
+      "freelancer": "Like building repeat clients and reinvested savings so past effort keeps creating future momentum.",
+      "gig_worker": "Like a small snowball rolling downhill—each turn adds a thin layer, and over a long slope it grows noticeably larger.",
+      "default": "Compounding means earnings generate their own earnings over time, making patience and consistency powerful allies."
+    },
+    "financial_risks": [
+      "Compounding works against you on high-interest debt such as unpaid credit card balances.",
+      "Market-linked compounding is uneven and non-guaranteed—real returns fluctuate rather than growing in a smooth line."
+    ],
+    "interactive_activity": "Test 5-year vs 15-year horizons in the Financial Goal Planner.",
+    "related_simulation": "goal_planning",
+    "knowledge_assessment": {
+      "question": "Which factor makes compounding noticeably stronger?",
+      "options": ["Short 6-month holding period", "Longer time horizon with reinvested earnings"],
+      "correct_option": "Longer time horizon with reinvested earnings",
+      "explanation": "Reinvested earnings need time to build upon previous earnings and accelerate growth."
+    },
+    "lesson_summary": "Time and reinvestment power compounding—starting modestly and staying consistent matters, though market-linked returns are never guaranteed.",
+    "suggested_next_topic": "LES_EMERGENCY_FUND",
+    "completion_criteria": "Recognise the role of time in compounding."
+  },
+  {
+    "lesson_id": "LES_EMERGENCY_FUND",
+    "lesson_code": "LES_EMERGENCY_FUND",
+    "topic": "emergency_fund",
+    "category": "emergency_fund",
+    "title": "Emergency Funds First",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Size and store a liquid emergency buffer separately from long-term investments.",
+    "reviewed_explanation": "An emergency fund is accessible cash covering 3 to 6 months of essential expenses plus EMIs (often 6 to 9 months for irregular incomes). It exists strictly for surprises like job loss, medical bills, or urgent repairs so you do not have to take expensive debt or sell long-term investments at a bad time.",
+    "real_life_example": "With INR 25,000 essential expenses and INR 5,000 EMI per month, a 6-month emergency fund target is INR 1,80,000 kept in safe, liquid accounts.",
+    "occupation_analogies": {
+      "small_merchant": "Like keeping a separate reserve for sudden shop repairs, medical bills, or slow festival months so you never have to borrow at high interest or close shop.",
+      "salaried": "Like carrying a spare tyre in a car—you hope not to need it, and it saves you during an unexpected puncture like a job pause or hospital bill.",
+      "freelancer": "Like a bridge fund covering dry months when client payments are delayed or projects pause unexpectedly.",
+      "gig_worker": "Like a rainy-day backup that covers rent and vehicle repairs if you cannot work for a few weeks.",
+      "default": "An emergency fund is your personal safety cushion that keeps unexpected bills from turning into high-interest debt."
+    },
+    "financial_risks": [
+      "Investing emergency cash in volatile equities may force you to sell at a loss right when you need funds.",
+      "Keeping no emergency reserve often pushes families toward costly personal loans or credit card debt."
+    ],
+    "interactive_activity": "Run a 3-month job loss simulation in the Financial Emergency Simulator.",
+    "related_simulation": "emergency_simulator",
+    "knowledge_assessment": {
+      "question": "Where is the most suitable place to keep an emergency fund?",
+      "options": ["High-volatility small-cap stocks", "Accessible, liquid, low-risk savings or liquid instruments"],
+      "correct_option": "Accessible, liquid, low-risk savings or liquid instruments",
+      "explanation": "Emergency cash must prioritise quick access and stability over high return potential."
+    },
+    "lesson_summary": "Build 3–6 months (or 6–9 months for irregular incomes) of essential expenses in safe, accessible accounts before committing surplus money to volatile investments.",
+    "suggested_next_topic": "LES_FD",
+    "completion_criteria": "Identify liquidity and safety as top priorities for emergency money."
+  },
+  {
+    "lesson_id": "LES_FD",
+    "lesson_code": "LES_FD",
+    "topic": "fd",
+    "category": "fd",
+    "title": "Fixed Deposits (FD) Explained",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Evaluate FD safety, predictability, liquidity rules, and inflation trade-offs.",
+    "reviewed_explanation": "A Fixed Deposit locks money with a bank for a chosen tenure at a predetermined interest rate. FDs are popular in India for predictable returns and high safety (subject to statutory deposit insurance limits per depositor per bank). However, interest is taxable, early withdrawal may carry penalties, and post-tax returns may barely beat inflation.",
+    "real_life_example": "Parking money needed for a tuition fee in 12 months inside a 1-year FD provides predictability without market swings.",
+    "occupation_analogies": {
+      "small_merchant": "Like giving a trusted bank a known sum for a fixed term at an agreed rent (interest)—calm and predictable, great for near-term obligations.",
+      "salaried": "Like reserving a fixed seat for a short-term goal such as school fees or an appliance upgrade next year.",
+      "freelancer": "Like locking aside upcoming tax payments or slow-season reserves where capital certainty matters most.",
+      "gig_worker": "Like keeping a reliable backup deposit whose maturity amount you already know ahead of time.",
+      "default": "An FD trades higher growth potential for calm predictability—understandable and useful for short-to-medium certainty goals."
+    },
+    "financial_risks": [
+      "FD interest is taxable according to your slab, which reduces net returns.",
+      "Breaking an FD early may incur a premature withdrawal penalty, and long-term post-tax growth can trail inflation."
+    ],
+    "interactive_activity": "Compare FD against Cash, Gold, and Mutual Funds in Parallel Financial Lives.",
+    "related_simulation": "parallel_lives",
+    "knowledge_assessment": {
+      "question": "What is a common trade-off of relying only on Fixed Deposits for 15-year goals?",
+      "options": ["Extreme daily price crashes", "Lower post-tax real growth relative to inflation"],
+      "correct_option": "Lower post-tax real growth relative to inflation",
+      "explanation": "FDs offer strong predictability, yet after taxes and inflation their long-term purchasing-power growth is often modest."
+    },
+    "lesson_summary": "FDs are a sensible, predictable choice for short-term certainty and capital preservation; balance them thoughtfully with inflation over long horizons.",
+    "suggested_next_topic": "LES_GOLD",
+    "completion_criteria": "Complete the FD trade-off assessment."
+  },
+  {
+    "lesson_id": "LES_GOLD",
+    "lesson_code": "LES_GOLD",
+    "topic": "gold",
+    "category": "gold",
+    "title": "Gold as a Traditional Store of Value",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Understand gold's role as a portfolio diversifier and its non-guaranteed price volatility.",
+    "reviewed_explanation": "Gold has deep cultural trust in India and often helps hedge against currency weakness or high uncertainty over long periods. However, gold does not pay regular interest or dividends, making-charges apply to physical jewellery, and its market price can stay flat or drop for several years. Gold is never a guaranteed-return product.",
+    "real_life_example": "Families often hold a modest allocation to gold alongside savings and growth assets rather than putting 100% of wealth into jewellery.",
+    "occupation_analogies": {
+      "small_merchant": "Like holding a timeless store of family value that can help during uncertain times, while remembering it sits idle instead of producing monthly shop income.",
+      "salaried": "Like keeping an umbrella for uncertain economic weather—valuable as part of a mix, yet it generates no monthly interest.",
+      "freelancer": "Like holding a cultural safety reserve that may behave differently from bank deposits or equities, while still swinging in price.",
+      "gig_worker": "Like family savings stored in gold coins or jewellery—trusted across generations, though selling jewellery involves making-charge losses.",
+      "default": "Gold is respected as a long-term diversifier and store of value, though its price can stay flat or fall and is never guaranteed."
+    },
+    "financial_risks": [
+      "Gold prices fluctuate and can stay flat or negative for multi-year stretches—returns are not guaranteed.",
+      "Physical jewellery carries making charges, storage/security concerns, and no ongoing interest or dividend income."
+    ],
+    "interactive_activity": "Inspect the negative and positive gold scenarios in Parallel Financial Lives.",
+    "related_simulation": "parallel_lives",
+    "knowledge_assessment": {
+      "question": "True or False: Gold prices always rise steadily every single year.",
+      "options": ["True", "False"],
+      "correct_option": "False",
+      "explanation": "Gold prices move with global demand, interest rates, and currencies—they can fall or remain flat for years."
+    },
+    "lesson_summary": "Gold plays a respected role in Indian families and diversification, yet it generates no income and carries non-guaranteed market price risk.",
+    "suggested_next_topic": "LES_MUTUAL_FUNDS",
+    "completion_criteria": "Correctly identify that gold prices fluctuate and are not guaranteed."
+  },
+  {
+    "lesson_id": "LES_MUTUAL_FUNDS",
+    "lesson_code": "LES_MUTUAL_FUNDS",
+    "topic": "mutual_funds",
+    "category": "mutual_funds",
+    "title": "Mutual Funds in Plain Language",
+    "difficulty": "intermediate",
+    "estimated_minutes": 7,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Describe how pooled funds work across equity, debt, hybrid, and liquid categories.",
+    "reviewed_explanation": "A mutual fund pools money from many investors and invests across a basket of stocks, bonds, or money-market instruments according to a stated mandate, regulated in India by SEBI. Fund types vary widely: liquid and debt funds aim for relative stability, while equity funds carry higher volatility and long-term growth potential. No mutual fund guarantees returns.",
+    "real_life_example": "Instead of buying a single company's share with INR 1,000, a broad equity mutual fund spreads that rupee across dozens of companies.",
+    "occupation_analogies": {
+      "small_merchant": "Like a group of neighbours pooling money to buy a wholesale basket of mixed goods together—everyone shares the basket proportionally instead of risking everything on one box.",
+      "salaried": "Like riding a shared bus managed by a licensed driver rather than having to buy and steer your own car across unfamiliar roads.",
+      "freelancer": "Like outsourcing research to a SEBI-regulated basket so your savings stay spread across many businesses without tracking each daily.",
+      "gig_worker": "Like ordering a balanced thali instead of a single dish—one small ticket lets you hold a diversified mix of assets.",
+      "default": "A mutual fund is a pooled basket of investments managed under SEBI rules, spanning calm liquid options to volatile equity options."
+    },
+    "financial_risks": [
+      "Market-linked mutual funds can lose value—especially equity funds during downturns—and never guarantee returns.",
+      "Ongoing fees (expense ratio) and exit loads can reduce net returns; always match the fund category to your goal horizon."
+    ],
+    "interactive_activity": "Test how hypothetical market swings impact a diversified portfolio in the Panic Simulator.",
+    "related_simulation": "panic_simulator",
+    "knowledge_assessment": {
+      "question": "Do all mutual funds carry the exact same level of risk?",
+      "options": ["Yes, all are identical", "No, risk depends on whether the fund holds equity, debt, hybrid, or liquid assets"],
+      "correct_option": "No, risk depends on whether the fund holds equity, debt, hybrid, or liquid assets",
+      "explanation": "Liquid/debt funds generally fluctuate less than equity funds, though market-linked funds never offer guaranteed returns."
+    },
+    "lesson_summary": "Mutual funds pool money into regulated baskets with very different risk levels—from liquid and debt to hybrid and equity—with no guaranteed returns.",
+    "suggested_next_topic": "LES_STOCK_BASICS",
+    "completion_criteria": "Distinguish mutual fund categories by risk profile."
+  },
+  {
+    "lesson_id": "LES_STOCK_BASICS",
+    "lesson_code": "LES_STOCK_BASICS",
+    "topic": "stock_market_basics",
+    "category": "stock_market_basics",
+    "title": "Stock Market Basics Without Jargon",
+    "difficulty": "intermediate",
+    "estimated_minutes": 7,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Understand what a share represents and why stock prices fluctuate in the short term.",
+    "reviewed_explanation": "Buying a share means owning a tiny slice of a real business. Stock exchanges (like NSE and BSE) act as regulated marketplaces where buyers and sellers trade shares. Over days and months, prices swing based on news, emotions, and expectations; over years, company earnings and economic growth drive value. Individual stocks can fall sharply or even fail.",
+    "real_life_example": "Just like a local business has strong and slow quarters, a listed company's market price moves up and down as investors react to quarterly results.",
+    "occupation_analogies": {
+      "small_merchant": "Like owning a tiny partnership slice in a large well-known company—you share in its ups and downs just like a neighbourhood shop has busy and slow seasons.",
+      "salaried": "Like becoming a tiny co-owner of a real business rather than buying a lottery ticket—long-term value follows business performance.",
+      "freelancer": "Like investing in a real studio or agency: short-term moods swing prices daily, while lasting value comes from steady earnings.",
+      "gig_worker": "Like holding a tiny share of a big delivery or consumer company whose daily price moves with news and demand.",
+      "default": "A stock is a small slice of real business ownership traded on regulated exchanges—prices move daily and carry real loss risk."
+    },
+    "financial_risks": [
+      "An individual company's stock can drop sharply or lose nearly all its value if the business struggles.",
+      "Chasing viral stock tips or day-trading without understanding risk frequently leads to heavy losses."
+    ],
+    "interactive_activity": "Explore a hypothetical 30% market decline in the Panic Simulator.",
+    "related_simulation": "panic_simulator",
+    "knowledge_assessment": {
+      "question": "What does owning one share of a publicly listed company represent?",
+      "options": ["A guaranteed monthly bank deposit", "A fractional ownership stake in that business"],
+      "correct_option": "A fractional ownership stake in that business",
+      "explanation": "Shares represent partial ownership in a company and do not offer guaranteed deposits or fixed returns."
+    },
+    "lesson_summary": "A share is fractional ownership in a real business traded on regulated exchanges—short-term prices fluctuate, and individual companies carry loss risk.",
+    "suggested_next_topic": "LES_SIP",
+    "completion_criteria": "Identify shares as fractional business ownership."
+  },
+  {
+    "lesson_id": "LES_SIP",
+    "lesson_code": "LES_SIP",
+    "topic": "sip",
+    "category": "sip",
+    "title": "SIP: Systematic Investment Plans",
+    "difficulty": "intermediate",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Explain how SIPs automate investing and why pausing SIPs during genuine emergencies is sensible.",
+    "reviewed_explanation": "A Systematic Investment Plan (SIP) invests a fixed amount at regular intervals (usually monthly). It encourages discipline and buys more units when prices are lower and fewer when prices are higher (rupee-cost averaging). However, SIPs are NOT guaranteed investments, and pausing a SIP during an income crisis is safer than falling into high-interest debt.",
+    "real_life_example": "During a 3-month job loss, pausing a INR 5,000 monthly SIP preserves INR 15,000 of essential living cash.",
+    "occupation_analogies": {
+      "small_merchant": "Like restocking a small amount of goods every month at whatever market price prevails—some months cheaper, some costlier—and pausing temporarily if urgent cash is needed.",
+      "salaried": "Like turning saving into a calm monthly routine right after payday, with the flexibility to pause if an emergency hits.",
+      "freelancer": "Like matching contributions to your cashflow—smaller or paused in lean months, steady in stronger months.",
+      "gig_worker": "Like setting aside small affordable amounts regularly rather than trying to guess the single best day to invest.",
+      "default": "A SIP is simply a disciplined way to invest regularly over time—not a guaranteed deposit, and always pausable during real emergencies."
+    },
+    "financial_risks": [
+      "SIPs invest in market-linked funds and can show negative returns during prolonged downturns.",
+      "Continuing a fixed SIP by taking high-interest debt during an income crisis harms financial health."
+    ],
+    "interactive_activity": "Compare 'unchanged SIP' vs 'safety-based SIP pause' in the Emergency Simulator.",
+    "related_simulation": "emergency_simulator",
+    "knowledge_assessment": {
+      "question": "If you lose your income and your cash buffer falls dangerously low, what is the safer step?",
+      "options": ["Take a high-interest loan to keep SIP running", "Temporarily pause the SIP to protect essential living cash"],
+      "correct_option": "Temporarily pause the SIP to protect essential living cash",
+      "explanation": "Protecting essential cashflow during an emergency avoids expensive debt and forced withdrawals."
+    },
+    "lesson_summary": "SIPs build disciplined investing habits through regular contributions, carry market risk, and should be paused whenever essential living cash needs protection.",
+    "suggested_next_topic": "LES_RISK_RETURN",
+    "completion_criteria": "Understand SIP flexibility during emergencies."
+  },
+  {
+    "lesson_id": "LES_RISK_RETURN",
+    "lesson_code": "LES_RISK_RETURN",
+    "topic": "risk_and_return",
+    "category": "risk_and_return",
+    "title": "Risk and Return Trade-Off",
+    "difficulty": "intermediate",
+    "estimated_minutes": 7,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Apply the fundamental link between return potential, volatility, and recovery math.",
+    "reviewed_explanation": "Higher potential returns usually require accepting higher short-term uncertainty and temporary losses. Moreover, losses hurt asymmetrically: a 20% drop requires a 25% gain just to get back to even, while a 50% drop requires a 100% gain. Always beware anyone promising high returns with zero risk.",
+    "real_life_example": "If INR 1,00,000 drops 50% to INR 50,000, gaining 50% only takes it back to INR 75,000—it must double (+100%) to recover fully.",
+    "occupation_analogies": {
+      "small_merchant": "Like comparing staple goods (steady modest margin, low spoilage risk) against trendy seasonal items (higher possible profit, bigger loss risk if unsold).",
+      "salaried": "Like choosing between a slow guaranteed bridge and a faster mountain road with ups and downs—higher potential reward usually involves bigger bumps.",
+      "freelancer": "Like choosing between predictable retainer work and speculative new projects with higher upside but higher uncertainty.",
+      "gig_worker": "Like balancing safe steady hours against surge opportunities that vary widely day to day.",
+      "default": "Risk and return travel together: anyone promising high returns with zero risk is hiding the real risk."
+    },
+    "financial_risks": [
+      "Asymmetric losses require disproportionately larger percentage gains just to break even.",
+      "Taking more risk than your emergency buffer or emotional comfort allows increases the chance of panic selling."
+    ],
+    "interactive_activity": "Compare 10%, 30%, and 50% crash recovery requirements in the Panic Simulator.",
+    "related_simulation": "panic_simulator",
+    "knowledge_assessment": {
+      "question": "If an investment falls by 50%, what percentage gain is needed to return to the original value?",
+      "options": ["50%", "75%", "100%"],
+      "correct_option": "100%",
+      "explanation": "From 50 back to 100 requires gaining 50 on a base of 50, which is a +100% gain."
+    },
+    "lesson_summary": "Higher potential returns come with higher volatility and asymmetric recovery math—protecting against outsized losses matters deeply.",
+    "suggested_next_topic": "LES_DIVERSIFICATION",
+    "completion_criteria": "Calculate asymmetric recovery requirement correctly."
+  },
+  {
+    "lesson_id": "LES_DIVERSIFICATION",
+    "lesson_code": "LES_DIVERSIFICATION",
+    "topic": "diversification",
+    "category": "diversification",
+    "title": "Diversification: Not Putting All Eggs in One Basket",
+    "difficulty": "intermediate",
+    "estimated_minutes": 7,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Design a balanced mindset across cash, fixed income, gold, and diversified growth assets.",
+    "reviewed_explanation": "Diversification spreads wealth across assets that behave differently in various economic environments. It reduces the damage if a single company, sector, or asset class underperforms. While diversification lowers concentration risk, it does not guarantee profits or prevent temporary declines during broad market crashes.",
+    "real_life_example": "Holding emergency cash for short-term bills, stable fixed-income for medium goals, and diversified market-linked assets for distant goals prevents one shock from ruining everything.",
+    "occupation_analogies": {
+      "small_merchant": "Just like a small merchant stocks different types of products (daily groceries, snacks, household essentials, and seasonal items) instead of depending on one product whose demand could drop, diversification spreads savings across different asset types.",
+      "salaried": "Like keeping different tools for different jobs—accessible cash for emergencies, predictable deposits for near-term goals, and diversified growth assets for distant goals.",
+      "freelancer": "Like serving multiple clients across different industries so losing one contract never wipes out your entire income.",
+      "gig_worker": "Like working across more than one platform or peak slot instead of relying solely on a single source of rides or orders.",
+      "default": "Diversification means spreading savings across assets that behave differently—just like never relying on a single product or income stream."
+    },
+    "financial_risks": [
+      "Diversification reduces single-asset risk, yet broad market downturns can still pull multiple assets down at the same time.",
+      "Holding 100% in one familiar option (single stock, single chit fund, or only cash) leaves you exposed to concentration or inflation risk."
+    ],
+    "interactive_activity": "Compare single-asset behaviours across positive and negative paths in Parallel Financial Lives.",
+    "related_simulation": "parallel_lives",
+    "knowledge_assessment": {
+      "question": "Does diversification guarantee you can never lose money in a market crash?",
+      "options": ["Yes, losses become impossible", "No, it reduces concentration risk but market risk still exists"],
+      "correct_option": "No, it reduces concentration risk but market risk still exists",
+      "explanation": "Diversification cushions single-asset failures, though overall market declines can still cause temporary losses."
+    },
+    "lesson_summary": "Spreading money across cash, fixed income, gold, and diversified assets lowers concentration risk—like selling different types of products in a shop—though it never guarantees profits.",
+    "suggested_next_topic": "LES_LIQUIDITY",
+    "completion_criteria": "Explain both the benefit and limitation of diversification."
+  },
+  {
+    "lesson_id": "LES_LIQUIDITY",
+    "lesson_code": "LES_LIQUIDITY",
+    "topic": "liquidity",
+    "category": "liquidity",
+    "title": "Liquidity and Access to Your Money",
+    "difficulty": "intermediate",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Match asset liquidity with the timeline of when cash will actually be needed.",
+    "reviewed_explanation": "Liquidity is how easily and quickly an asset can be turned into usable cash without heavy penalty or loss. Savings accounts have instant liquidity; FDs are liquid but may carry premature penalties; equity investments can be sold quickly, yet selling during a downturn locks in losses. Always separate short-term cash from long-term growth money.",
+    "real_life_example": "Money needed for next month's rent belongs in liquid cash, not inside a 5-year market-linked investment.",
+    "occupation_analogies": {
+      "small_merchant": "Like cash in the shop register (instant access) versus stock on a back shelf (takes time or a discount to turn quickly into cash).",
+      "salaried": "Like keeping next month's bills in your wallet rather than locking them inside a long-term vault.",
+      "freelancer": "Like keeping near-term tax and rent money immediately reachable while setting only longer-term surplus aside.",
+      "gig_worker": "Like keeping vehicle repair cash ready within minutes rather than tied up in something hard to sell quickly.",
+      "default": "Liquidity measures how fast money becomes usable cash without penalties or forced losses—match access speed to when you need the money."
+    },
+    "financial_risks": [
+      "Locking short-term emergency money into volatile or illiquid assets can force costly sales or penalties.",
+      "Leaving long-term savings in ultra-liquid low-interest cash forfeits inflation protection over many years."
+    ],
+    "interactive_activity": "Review the liquidity profile of all 4 strategies in Parallel Financial Lives.",
+    "related_simulation": "parallel_lives",
+    "knowledge_assessment": {
+      "question": "Why should money needed in 3 months NOT be placed in volatile equity investments?",
+      "options": ["A short-term drop could force you to withdraw at a loss", "Equity markets are closed for 3 months"],
+      "correct_option": "A short-term drop could force you to withdraw at a loss",
+      "explanation": "Short-term money needs price stability and liquidity so a sudden dip cannot disrupt your upcoming expense."
+    },
+    "lesson_summary": "Keep short-term and emergency money in liquid, stable accounts, and reserve volatile growth assets only for horizons where you will not be forced to sell early.",
+    "suggested_next_topic": "LES_FINANCIAL_GOALS",
+    "completion_criteria": "Match liquidity horizon with asset volatility."
+  },
+  {
+    "lesson_id": "LES_FINANCIAL_GOALS",
+    "lesson_code": "LES_FINANCIAL_GOALS",
+    "topic": "financial_goals",
+    "category": "financial_goals",
+    "title": "Goal-Based Financial Planning",
+    "difficulty": "advanced",
+    "estimated_minutes": 7,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Translate life milestones into inflation-adjusted targets, horizons, and monthly plans.",
+    "reviewed_explanation": "Effective investing starts with a clear goal—an emergency fund, vehicle, education, home down payment, marriage, business, or retirement—not a random product tip. Defining target cost today, time horizon, expected inflation, and realistic monthly savings turns vague wishes into measurable plans.",
+    "real_life_example": "A INR 5,00,000 education goal 10 years away grows to nearly INR 8,95,000 at 6% annual inflation—planning against today's price underfunds the goal.",
+    "occupation_analogies": {
+      "small_merchant": "Like planning to expand your shop in 3 years by estimating future renovation costs, saving monthly, and keeping working capital separate.",
+      "salaried": "Like booking a journey by picking the destination and arrival date first, before deciding which route or vehicle fits best.",
+      "freelancer": "Like turning big milestones (equipment upgrade, home deposit, retirement) into calm monthly saving milestones.",
+      "gig_worker": "Like setting clear targets—bike upgrade, family health buffer, children's education—so every rupee saved has a purpose.",
+      "default": "Goal-based planning starts with your life milestone, its future inflation-adjusted cost, and your timeline—not with a random product tip."
+    },
+    "financial_risks": [
+      "Ignoring inflation causes long-term milestones like college fees or retirement to fall short of actual future costs.",
+      "Mismatching goal timeline with risk level can leave you exposed right when the goal arrives."
+    ],
+    "interactive_activity": "Simulate a personal milestone in the Financial Goal Planner.",
+    "related_simulation": "goal_planning",
+    "knowledge_assessment": {
+      "question": "Why should long-term goal targets be adjusted for inflation?",
+      "options": ["Prices of goals like education and homes rise over time", "Inflation always lowers goal costs"],
+      "correct_option": "Prices of goals like education and homes rise over time",
+      "explanation": "Future nominal costs are higher because of inflation, so planning only for today's price creates a funding gap."
+    },
+    "lesson_summary": "Tie every rupee saved to a clear milestone, adjust long-term goals for inflation, and align risk with your actual timeline.",
+    "suggested_next_topic": "LES_PSYCHOLOGY",
+    "completion_criteria": "Apply inflation adjustment reasoning to goal planning."
+  },
+  {
+    "lesson_id": "LES_PSYCHOLOGY",
+    "lesson_code": "LES_PSYCHOLOGY",
+    "topic": "investment_psychology",
+    "category": "investment_psychology",
+    "title": "Investment Psychology & Calm Decisions",
+    "difficulty": "advanced",
+    "estimated_minutes": 7,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Recognise panic selling, FOMO, and herd behaviour during market swings.",
+    "reviewed_explanation": "Human emotions—fear during crashes and greed/FOMO during rallies—often cause bigger losses than market volatility itself. Panic selling locks in unrealised declines permanently, while chasing viral tips leads to buying high. Pre-written rules, realistic goal horizons, and solid emergency reserves help keep emotions in check.",
+    "real_life_example": "Two investors face the same 30% temporary drop: one with 6 months of emergency cash stays calm, while one with zero cash buffer is forced to sell at the bottom.",
+    "occupation_analogies": {
+      "small_merchant": "Like staying calm during one slow rainy week instead of shutting down a healthy shop or copying every neighbour's rushed discount.",
+      "salaried": "Like sticking to your planned route during temporary traffic rather than making sudden risky U-turns in panic.",
+      "freelancer": "Like not abandoning your entire career after one quiet month, and instead relying on your pre-built buffer and calm checklist.",
+      "gig_worker": "Like keeping steady judgment during quiet hours rather than chasing risky rumours or over-stretching.",
+      "default": "Calm, pre-written rules and a solid emergency buffer protect you from panic selling during drops and FOMO buying during hype."
+    },
+    "financial_risks": [
+      "Selling during temporary downturns converts unrealised paper losses into permanent realised losses.",
+      "Following crowd hype or fear-based social media posts increases the odds of buying high and selling low."
+    ],
+    "interactive_activity": "Experience 12 months of realistic emotional money events in the Life Decision Simulator.",
+    "related_simulation": "life_decision",
+    "knowledge_assessment": {
+      "question": "What happens when an investor sells all holdings purely out of fear during a temporary downturn?",
+      "options": ["An unrealised loss becomes a realised loss", "The market is legally required to refund the difference"],
+      "correct_option": "An unrealised loss becomes a realised loss",
+      "explanation": "Once you sell below your purchase price, the temporary paper decline becomes a permanent locked-in loss."
+    },
+    "lesson_summary": "Understanding fear, FOMO, and herd behaviour—backed by a healthy emergency buffer—helps turn reactive decisions into calm, rule-based choices.",
+    "suggested_next_topic": "LES_FRAUD_PREVENTION",
+    "completion_criteria": "Distinguish unrealised vs realised loss during emotional decisions."
+  },
+  {
+    "lesson_id": "LES_FRAUD_PREVENTION",
+    "lesson_code": "LES_FRAUD_PREVENTION",
+    "topic": "fraud_prevention",
+    "category": "fraud_prevention",
+    "title": "Financial Fraud & Scam Prevention",
+    "difficulty": "beginner",
+    "estimated_minutes": 6,
+    "is_reviewed": false,
+    "content_version": 1,
+    "learning_objective": "Spot common investment fraud red flags and follow safe verification protocols.",
+    "reviewed_explanation": "Most investment scams exploit greed, urgency, or fear. Major red flags include guaranteed high returns, pressure to act immediately, secrecy requests, APK downloads outside official stores, personal UPI fee demands, and requests for OTPs or UPI PINs. Always verify registrations independently on official SEBI/RBI portals and report fraud via 1930 or cybercrime.gov.in.",
+    "real_life_example": "A caller claiming 'bank KYC freeze in 10 minutes' asks for an OTP. Genuine banks never ask for OTPs or UPI PINs over phone or chat.",
+    "occupation_analogies": {
+      "small_merchant": "Like never handing the shop locker key or signing a blank cheque for a stranger promising instant double-profit delivery.",
+      "salaried": "Like checking the official ID badge and calling the bank's official helpline directly before transferring a single rupee.",
+      "freelancer": "Like verifying every new payment link or contract independently instead of installing unknown apps or sharing OTPs.",
+      "gig_worker": "Like ignoring urgent fake 'account blocked' calls or 'double money in 7 days' messages—real services never ask for your UPI PIN.",
+      "default": "Healthy skepticism protects hard-earned money: pause on urgency, never share OTP/UPI PIN, and verify independently on official SEBI/RBI portals."
+    },
+    "financial_risks": [
+      "Sharing OTPs, UPI PINs, or screen access can drain bank accounts within seconds.",
+      "Unregulated apps and 'guaranteed double return' schemes can freeze funds and disappear completely."
+    ],
+    "interactive_activity": "Practise spotting warning signs in the Investment Scam Awareness module.",
+    "related_simulation": "scam_awareness",
+    "knowledge_assessment": {
+      "question": "Which phrase is a classic investment scam warning sign?",
+      "options": ["Returns depend on market risk", "Guaranteed 30% monthly return—slots close in 15 minutes"],
+      "correct_option": "Guaranteed 30% monthly return—slots close in 15 minutes",
+      "explanation": "Guaranteed unusually high returns combined with artificial urgency are hallmarks of investment fraud."
+    },
+    "lesson_summary": "Never share OTPs or UPI PINs, pause when pressured to act urgently, beware guaranteed high-return promises, and verify via official SEBI/RBI sources.",
+    "suggested_next_topic": "LES_INCOME_EXPENSES",
+    "completion_criteria": "Correctly flag guaranteed-return urgency tactics."
+  }
+]

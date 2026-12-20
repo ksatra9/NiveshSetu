@@ -92,6 +92,46 @@ legend { padding: 0; }
 .quiet:hover, .app-footer a:hover { text-decoration: underline; }
 .quiet svg { width: 17px; height: 17px; }
 .how { margin-top: 6px; }
+.readiness-entry { margin-top: 10px; }
+.readiness-page { display: grid; gap: 16px; }
+.readiness-page > .quiet { justify-self: start; }
+.readiness-page .lede { margin-top: 0; }
+.readiness-form, .readiness-breakdown, .readiness-metrics { display: grid; gap: 12px; }
+.readiness-form label { display: grid; gap: 6px; font-weight: 650; font-size: .875rem; }
+.readiness-form input, .readiness-form select { width: 100%; min-height: 46px; padding: 8px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.readiness-card, .readiness-method { padding: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
+.readiness-score { font-size: 2.5rem; letter-spacing: -.05em; color: var(--blue); }
+.readiness-breakdown > div { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; font-size: .875rem; }
+.readiness-breakdown progress { grid-column: 1 / -1; width: 100%; accent-color: var(--blue); }
+.readiness-metrics > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; font-size: .875rem; }
+.readiness-metrics dd { font-weight: 700; text-align: right; }
+.readiness-method summary { cursor: pointer; font-weight: 700; }
+.readiness-method p { margin-top: 8px; font-size: .875rem; }
+.intelligence-workspace .app-shell { width: min(100%, 960px); }
+.intelligence-workspace .screen { padding: clamp(16px, 4vw, 36px); }
+.intelligence-page, .intel-section { display: grid; gap: 16px; }
+.intelligence-page > .quiet { justify-self: start; }
+.intelligence-page .lede { margin: 0; }
+.intel-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.intel-tabs button, .intel-mode select { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-height: 44px; background: var(--paper); font-weight: 650; }
+.intel-tabs button[aria-pressed=true] { background: var(--navy); color: white; }
+.intel-mode, .intel-form label { display: grid; gap: 6px; font-size: .875rem; font-weight: 650; }
+.intel-mode { max-width: 420px; }
+.intel-form { display: grid; gap: 12px; max-width: 560px; }
+.intel-form input, .intel-form select { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.data-badge { justify-self: start; background: var(--soft); border-radius: 999px; padding: 5px 12px; color: var(--blue); font-size: .8rem; font-weight: 700; }
+.intel-chart, .intel-answer, .intel-results article { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.intel-chart figcaption, .chart-dates { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.intel-chart figcaption span, .chart-dates, .intel-chart p { color: var(--slate); font-size: .85rem; }
+.chart-plot { width: 100%; min-width: 0; margin: 12px 0 4px; }
+.intel-chart p, .intel-chart details { margin-top: 8px; }
+.intel-chart summary { cursor: pointer; }
+.intel-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.intel-results strong { display: block; font-size: 1.6rem; color: var(--blue); margin: 6px 0; overflow-wrap: anywhere; }
+.intel-results p, .intel-answer p { font-size: .875rem; color: var(--slate); }
+.explain-guide { display: grid; gap: 8px; margin: 12px 0; font-size: .875rem; }
+.explain-guide dt { font-weight: 700; }
+.explain-guide dd { color: var(--slate); }
 .app-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; border-top: 1px solid var(--line); padding: 4px 20px; color: var(--slate); font-size: .75rem; }
 .app-footer a { display: inline-flex; gap: 4px; min-height: 44px; align-items: center; font-weight: 650; color: var(--blue); text-decoration: none; }
 .app-footer svg { width: 15px; height: 15px; }

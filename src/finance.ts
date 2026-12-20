@@ -17,6 +17,9 @@ export function rupees(paise: number) {
 }
 
 export function snapshot(scenario: Scenario, position: number) {
+  if (!Object.hasOwn(SCENARIOS, scenario) || !Number.isFinite(position)) {
+    throw new RangeError('A known scenario and finite position are required.');
+  }
   const prices = SCENARIOS[scenario];
   const step = Math.min(LAST_STEP, Math.max(0, position));
   const left = Math.floor(step);

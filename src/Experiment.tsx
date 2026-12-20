@@ -38,7 +38,7 @@ export function Experiment({ language, state, update, completed, onNext, fresh, 
       {(Object.keys(SCENARIOS) as Scenario[]).map((key) => <button type="button" key={key} aria-pressed={key === scenario} onClick={() => {
         if (scenario === key) return;
         timeline.move(0);
-        update({ scenario: key, position: 0, settled: 0 });
+        update({ scenario: key, position: 0, settled: 0, seen: false });
       }}>{t.scenarioNames[key]}</button>)}
     </div></fieldset>
     <Ticket language={language} price={unitPrice}>

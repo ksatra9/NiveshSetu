@@ -3,6 +3,7 @@ import test from 'node:test';
 import { classify, trainingSize } from '../src/intents.ts';
 import { receipts, rupees, snapshot, UNIT_COUNT } from '../src/finance.ts';
 import { emptyAnswers, recordAnswer } from '../src/quiz.ts';
+import { assessReadiness, emptyReadiness } from '../src/readiness.ts';
 
 test('held-out requirements route to all five intents', () => {
   const questions = {
@@ -40,7 +41,42 @@ test('the second receipt values all 22.5 units at the new price', () => {
   ]);
 });
 
+test('positions clamp to the timeline and invalid inputs are rejected', () => {
+  assert.deepEqual(snapshot('fall', -1), snapshot('fall', 0));
+  assert.deepEqual(snapshot('fall', 99), snapshot('fall', 3));
+  assert.equal(snapshot('fall', 3).percent, -10);
+  assert.equal(snapshot('rise', 3).percent, 10);
+  assert.equal(snapshot('uneven', 3).percent, -4);
+  for (const position of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => snapshot('fall', position), RangeError);
+  }
+  assert.throws(() => snapshot('missing', 0), RangeError);
+});
+
 test('retry preserves the first answer', () => {
   const first = recordAnswer(emptyAnswers(), 0, 1);
   assert.deepEqual(recordAnswer(first, 0, 0), [{ first: 1, current: 0 }, { first: null, current: null }]);
+});
+
+test('readiness calculates cash flow, allocated savings and goal gap', () => {
+  const result = assessReadiness({ income: 40000, essentials: 22000, debtPayment: 4000,
+    liquidSavings: 80000, goalAmount: 120000, goalSavings: 20000, goalMonths: 36, riskAnswer: 'can-fall' });
+  assert.equal(result.surplus, 14000);
+  assert.equal(result.bufferMonths, 60000 / 26000);
+  assert.equal(result.debtRatio, 0.1);
+  assert.equal(result.requiredMonthly, 100000 / 36);
+  assert.equal(result.goalGap, 0);
+  assert.equal(result.score, 73);
+  assert.equal(result.score, result.components.reduce((sum, part) => sum + part.points, 0));
+});
+
+test('readiness handles zero income and rejects incomplete or inconsistent inputs', () => {
+  const result = assessReadiness({ ...emptyReadiness, goalAmount: 12000 });
+  assert.equal(result.bufferMonths, null);
+  assert.equal(result.debtRatio, null);
+  assert.equal(result.goalGap, 1000);
+  assert.throws(() => assessReadiness(emptyReadiness), RangeError);
+  for (const change of [{ income: NaN }, { essentials: -1 }, { goalMonths: 0 }, { goalMonths: 1.5 }, { goalSavings: 1 }]) {
+    assert.throws(() => assessReadiness({ ...emptyReadiness, goalAmount: 100, ...change }), RangeError);
+  }
 });

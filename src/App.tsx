@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { comparisons, copy, defaultGlossary, exampleTypes, fill, glossaryTerms, languages, type Comparison, type Familiar, type Language } from './content.ts';
 import { classify, topics, trainingSize, type Topic } from './intents.ts';
 import { receipts, rupees, SCENARIOS, START_PRICE, type Scenario } from './finance.ts';
 import { correctAnswers, emptyAnswers, recordAnswer, type QuestionIndex } from './quiz.ts';
 import { Experiment, initialExperiment, type ExperimentState } from './Experiment.tsx';
+import { Readiness } from './Readiness.tsx';
+import type { ReadinessInput } from './readiness.ts';
+const Intelligence = lazy(() => import('./Intelligence.tsx').then((module) => ({ default: module.Intelligence })));
 import { Brand, Icon, Sheet, Ticket, Units } from './ui.tsx';
 
-type Stage = 'invite' | 'ask' | 'lesson' | 'experiment' | 'quiz' | 'decision' | 'preview' | 'exit';
+type Stage = 'invite' | 'ask' | 'lesson' | 'experiment' | 'quiz' | 'decision' | 'preview' | 'exit' | 'readiness' | 'intelligence';
 type Source = 'model' | 'direct' | 'fixed';
 type Notice = 'advice' | 'unclear' | 'empty' | null;
 type Bookmark = { language: Language; lesson: Topic };
@@ -24,6 +27,7 @@ function loadBookmark(): Bookmark | null {
 
 export function App({ presenter }: { presenter: boolean }) {
   const [stage, setStage] = useState<Stage>('invite');
+  const [readinessSeed, setReadinessSeed] = useState<Partial<ReadinessInput> | null>(null);
   const [language, setLanguage] = useState<Language>('en');
   const [bookmark, setBookmark] = useState(loadBookmark);
   const [topic, setTopic] = useState<Topic | null>(null);
@@ -204,9 +208,17 @@ export function App({ presenter }: { presenter: boolean }) {
         <Ticket language={language} price={START_PRICE} invite />
         <p className="invite-note"><Icon name="shield" />{t.practiceNote}</p>
         {next(t.try, () => go('ask'))}
+        <button className="button secondary readiness-entry" lang="en" onClick={() => { setReadinessSeed(null); go('readiness'); }}>Check investment readiness</button>
+        <button className="button secondary readiness-entry" lang="en" onClick={() => go('intelligence')}>Explore financial intelligence</button>
         <button className="quiet how" onClick={() => setSheet('how')}><Icon name="info" />{t.how}</button>
         {bookmark && <button className="button secondary" onClick={() => { setLanguage(bookmark.language); choose(bookmark.lesson, 'direct'); }}>{t.resume}</button>}
       </div>;
+      break;
+    case 'readiness':
+      body = <Readiness initial={readinessSeed} onBack={() => go('invite')} />;
+      break;
+    case 'intelligence':
+      body = <Suspense fallback={<p role="status">Loading financial intelligence…</p>}><Intelligence onBack={() => go('invite')} onReadiness={(seed) => { setReadinessSeed(seed); go('readiness'); }} /></Suspense>;
       break;
     case 'ask':
       body = <>
@@ -305,10 +317,10 @@ export function App({ presenter }: { presenter: boolean }) {
       break;
   }
 
-  return <div className={`workspace${presenter ? ' presenter-workspace' : ''}`}>
+  return <div className={`workspace${presenter ? ' presenter-workspace' : ''}${stage === 'intelligence' ? ' intelligence-workspace' : ''}`}>
     <div className="app-shell">
       <header className="app-header"><Brand /><label className="language-select"><Icon name="globe" /><select aria-label={t.language} value={language} onChange={(event) => { setLanguage(event.target.value as Language); setStatus(''); }}>{Object.entries(languages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select><Icon name="chevron" /></label></header>
-      {stage !== 'invite' && stage !== 'exit' && <nav className="app-nav" aria-label={t.progress.replace(' {step}', '')}>
+      {stage !== 'invite' && stage !== 'exit' && stage !== 'readiness' && stage !== 'intelligence' && <nav className="app-nav" aria-label={t.progress.replace(' {step}', '')}>
         <button className="quiet" onClick={back}><Icon name="back" />{t.back}</button>
         {stages[stage] && <span>{fill(t.progress, { step: stages[stage] })}</span>}
         {stage !== 'decision' && stage !== 'preview' && <button className="quiet" onClick={finish}>{t.finish}</button>}

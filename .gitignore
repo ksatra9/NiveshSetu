@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+tmp/
+backend/*.sqlite3
+__pycache__/
+*.pyc

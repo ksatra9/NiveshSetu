@@ -1,11 +1,46 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const name = 'Pehla Kadam';
+const name = 'Pehla Kadam · Investment practice';
 
 async function ask(page: Page, question: string) {
   await page.getByLabel('Your question', { exact: true }).fill(question);
   await page.getByRole('button', { name: 'Find my lesson' }).click();
 }
+
+test('readiness assessment supports sample data, editing and reset', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Check investment readiness' }).click();
+  await page.getByRole('button', { name: 'Use sample data' }).click();
+  await page.getByRole('button', { name: 'Calculate readiness' }).click();
+  await expect(page.getByText('73 / 100')).toBeVisible();
+  await page.getByText('How the score is calculated').click();
+  await expect(page.getByText('Emergency buffer earns up to', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit inputs' }).click();
+  await expect(page.getByLabel('Monthly take-home income (₹)')).toHaveValue('40000');
+  await page.getByRole('button', { name: 'Calculate readiness' }).click();
+  await page.getByRole('button', { name: 'Start a new assessment' }).click();
+  await expect(page.getByLabel('Monthly take-home income (₹)')).toHaveValue('');
+  await page.getByRole('button', { name: 'Back to practice' }).click();
+  await expect(page.getByRole('button', { name: 'Try with ₹100' })).toBeVisible();
+});
+
+test('financial intelligence connects crisis, digital twin, planner and explanations', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore financial intelligence' }).click();
+  await expect(page.getByText('Historical · No live market feed')).toBeVisible();
+  await page.getByRole('button', { name: 'Crisis simulator' }).click();
+  await expect(page.getByRole('heading', { name: 'Sell on 2020-03-31' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Crisis', exact: true }).selectOption('gfc2008');
+  await expect(page.getByRole('heading', { name: 'Hold to 2009-03-31' })).toBeVisible();
+  await page.getByRole('button', { name: 'Digital twin' }).click();
+  await expect(page.getByText('₹80,000', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'SIP planner' }).click();
+  await expect(page.getByText('Monthly amount needed')).toBeVisible();
+  await page.getByRole('button', { name: 'Ask your money' }).click();
+  await page.getByLabel('Your question').fill('What happened during COVID-19?');
+  await page.getByRole('button', { name: 'Explain', exact: true }).click();
+  await expect(page.getByText('NSE reported a Nifty 50 high', { exact: false })).toBeVisible();
+});
 
 test('typed questions route, language changes preserve input, and a topic can be corrected', async ({ page }) => {
   await page.goto('/');
@@ -100,6 +135,7 @@ test('animations, drag, keyboard, scenario endpoints and quiz retries stay in sy
   for (const [scenario, result] of [['Rise', '₹110'], ['Uneven', '₹96']]) {
     await page.getByRole('button', { name: scenario, exact: true }).click();
     await expect(page.getByTestId('equation')).toHaveText('10 units × ₹10 each = ₹100');
+    await expect(page.getByRole('button', { name: 'Check my understanding' })).toHaveCount(0);
     await timeline.focus();
     await page.keyboard.press('End');
     await expect(page.getByTestId('equation')).toContainText(result);
@@ -202,14 +238,8 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
-test('pitch has eight headings and prints edited team fields without controls', async ({ page }) => {
+test('the public route opens the learner demo without pitch controls', async ({ page }) => {
   await page.goto('/pitch');
-  await expect(page.locator('.pitch-sections h2')).toHaveCount(8);
-  await expect(page.locator('.pitch-sources a')).toHaveCount(4);
-  await page.getByPlaceholder('Team name').fill('Team Test');
-  await page.getByPlaceholder('Member names').fill('Ananya and Rohan');
-  await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('button', { name: 'Print / Save PDF' })).toBeHidden();
-  await expect(page.getByText('Team Test')).toBeVisible();
-  await expect(page.getByText('Ananya and Rohan')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try with ₹100' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print / Save PDF' })).toHaveCount(0);
 });

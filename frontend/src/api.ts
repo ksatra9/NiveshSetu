@@ -69,6 +69,7 @@ export async function api<T = any>(
     throw Error(
       typeof data?.detail === "string"
         ? data.detail
+        : data?.error_code === "INVALID_INPUT" ? data.message
         : response.status === 422
           ? "Check the submitted values."
           : response.status === 401
@@ -85,6 +86,7 @@ type RecordTx = {
   transaction_type: string;
   virtual_roundup_amount: number;
   source: string;
+  payment_method?: string;
 };
 export type Workspace = {
   reading: { current: number; done: number[] };
@@ -112,6 +114,7 @@ export type Workspace = {
     portfolio_total_value: number;
     ledger: { entry_type: string; amount: number; balance_after: number }[];
     holdings: {
+      asset_type?: string;
       asset_name: string;
       invested_amount: number;
       current_value: number;
@@ -182,6 +185,7 @@ export function mapData(data: Workspace, rate: number): Demo {
         date: t.transaction_at.slice(0, 10),
         roundup: Math.round(t.virtual_roundup_amount * 100),
         source: t.source,
+        paymentMethod: t.payment_method,
       })),
   };
 }

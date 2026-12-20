@@ -271,6 +271,71 @@ def _buy_virtual(user_id, req, w_repo, p_repo, wallet, asset_name, unit_price):
     return {"ledger_entry": ledger_entry, **get_shadow_wallet_overview(user_id)}
 
 
+def shadow_redeem(user_id: str, req: VirtualInvestRequest) -> dict[str, Any]:
+    """Decrease the amount invested in an asset and return virtual cash to the wallet."""
+    w_repo = VirtualWalletRepository()
+    p_repo = PortfolioRepository()
+    wallet = w_repo.get_or_create_wallet(user_id)
+    store = None if w_repo.gateway.is_live else w_repo.gateway.memory_store
+
+    def _run():
+        if store is not None:
+            existing = store.select(
+                "virtual_wallet_ledger",
+                filters={"wallet_id": wallet["id"], "idempotency_key": req.idempotency_key},
+                is_service_role=True,
+            )
+            if existing:
+                return {"ledger_entry": existing[0], **get_shadow_wallet_overview(user_id)}
+
+        holdings = [h for h in p_repo.list_holdings(user_id) if h["asset_type"] == req.asset_type]
+        available = sum((Decimal(str(h["current_value"])) for h in holdings), Decimal("0.00")).quantize(Decimal("0.01"))
+        target = Decimal(str(req.amount)).quantize(Decimal("0.01"))
+        if target > available:
+            raise InvalidInputError(
+                f"Insufficient invested amount in {req.asset_type} (available: {available})."
+            )
+
+        remaining = target
+        primary_id = holdings[0]["id"] if holdings else None
+        for h in holdings:
+            if remaining <= Decimal("0.00"):
+                break
+            cur_val = Decimal(str(h["current_value"])).quantize(Decimal("0.01"))
+            if cur_val <= Decimal("0.00"):
+                continue
+            deduct = min(cur_val, remaining)
+            ratio = (cur_val - deduct) / cur_val
+            new_val = float((cur_val - deduct).quantize(Decimal("0.01")))
+            new_inv = float((Decimal(str(h["invested_amount"])) * ratio).quantize(Decimal("0.01")))
+            new_units = float((Decimal(str(h["virtual_units"])) * ratio).quantize(Decimal("0.00000001")))
+            p_repo.update_holding(
+                h["id"],
+                user_id,
+                {
+                    "current_value": new_val,
+                    "invested_amount": new_inv,
+                    "virtual_units": new_units,
+                },
+            )
+            remaining -= deduct
+
+        ledger_entry = w_repo.record_entry(
+            user_id=user_id,
+            entry_type="virtual_redemption",
+            amount=float(target),
+            idempotency_key=req.idempotency_key,
+            investment_id=primary_id,
+            metadata={"asset_type": req.asset_type, "price_source": "synthetic_demo"},
+        )
+        return {"ledger_entry": ledger_entry, **get_shadow_wallet_overview(user_id)}
+
+    if store is not None:
+        with store._lock:
+            return _run()
+    return _run()
+
+
 # 4. Adaptive SIP Engine
 def save_adaptive_sip_plan(user_id: str, req: AdaptiveSIPPlanRequest) -> dict[str, Any]:
     if req.minimum_amount > req.maximum_amount or not (req.minimum_amount <= req.target_monthly_amount <= req.maximum_amount):
@@ -351,36 +416,90 @@ def get_adaptive_sip_overview(user_id: str) -> dict[str, Any]:
 
 
 # 5. Financial Analytics Dashboard
+VIRTUAL_REWARD_PCT = Decimal("10")
+
+
+def _wallet_purchase(user_id, payload, tx_repo, w_repo) -> bool:
+    """Reserve the full expense before crediting the simulated spare change."""
+    wallet = w_repo.get_or_create_wallet(user_id)
+    insufficient = "Insufficient virtual wallet balance. Add virtual funds first."
+    if w_repo.gateway.is_live:
+        result = w_repo.gateway.raw_client.rpc("virtual_purchase_atomic", {
+            "p_user_id": user_id, "p_wallet_id": wallet["id"], "p_tx": payload,
+        }).execute().data
+        if result == "insufficient":
+            raise InvalidInputError(insufficient)
+        return result == "created"
+
+    store = w_repo.gateway.memory_store
+    with store._lock:
+        if store.select("transactions", filters={
+            "user_id": user_id, "source": payload["source"],
+            "external_event_id": payload["external_event_id"],
+        }, is_service_role=True):
+            return False
+        current = w_repo.get_or_create_wallet(user_id)
+        if current["virtual_cash_balance"] < payload["amount"]:
+            raise InvalidInputError(insufficient)
+        row, created = tx_repo.add_transaction(user_id, payload)
+        if not created:
+            return False
+        ledger = store.tables["virtual_wallet_ledger"]
+        start = len(ledger)
+        try:
+            w_repo.record_entry(
+                user_id=user_id, entry_type="virtual_adjustment", amount=-row["amount"],
+                idempotency_key=f"expense_{row['id']}", transaction_id=row["id"],
+                metadata={"reason": "expense"},
+            )
+            if row["virtual_roundup_amount"]:
+                w_repo.record_entry(
+                    user_id=user_id, entry_type="roundup_credit", amount=row["virtual_roundup_amount"],
+                    idempotency_key=f"roundup_{row['id']}", transaction_id=row["id"],
+                    metadata={"source": row["source"]},
+                )
+        except Exception:
+            del ledger[start:]
+            store.tables["transactions"].remove(row)
+            next(w for w in store.tables["virtual_wallets"] if w["id"] == current["id"]).update(current)
+            raise
+        return True
+
+
 def ingest_and_analyse_transactions(user_id: str, req: TransactionIngestRequest) -> dict[str, Any]:
     tx_repo = TransactionRepository()
     w_repo = VirtualWalletRepository()
     inserted_count = 0
     deduped_count = 0
+    virtual_reward_added = Decimal("0.00")
+
+    for item in req.transactions:
+        if item.payment_method == "virtual_wallet" and (
+            len(req.transactions) != 1 or item.transaction_type != "debit"
+            or item.source not in ("manual_entry", "synthetic") or not item.credit_virtual_roundup
+            or not (item.external_event_id or "").strip()
+        ):
+            raise InvalidInputError("Submit one virtual purchase with a unique event ID.")
 
     for item in req.transactions:
         roundup = 0.0
-        if item.transaction_type == "debit":
-            paise = int(Decimal(str(item.amount)) * 100)
-            roundup = (-paise % (item.round_up_unit * 100)) / 100
-        row, created = tx_repo.add_transaction(
-            user_id,
-            {
-                "external_event_id": item.external_event_id,
-                "amount": item.amount,
-                "transaction_type": item.transaction_type,
-                "category": item.category,
-                "merchant_name": item.merchant_name,
-                "payment_method": item.payment_method,
-                "source": item.source,
-                "virtual_roundup_amount": roundup,
-                "is_verified": False if item.source == "paytm_notification" else False,
-                "is_synthetic": item.source == "synthetic",
-                "transaction_at": item.transaction_at,
-            },
-        )
+        if item.transaction_type == "debit" and item.credit_virtual_roundup:
+            roundup = float(
+                (Decimal(str(item.amount)) * VIRTUAL_REWARD_PCT / Decimal("100"))
+                .quantize(Decimal("0.01"))
+            )
+        payload = item.model_dump(exclude={"round_up_unit", "credit_virtual_roundup"})
+        payload.update(virtual_roundup_amount=roundup, is_verified=False, is_synthetic=item.source == "synthetic")
+        wallet_paid = item.payment_method == "virtual_wallet"
+        if wallet_paid:
+            created = _wallet_purchase(user_id, payload, tx_repo, w_repo)
+        else:
+            row, created = tx_repo.add_transaction(user_id, payload)
         if created:
             inserted_count += 1
-            if item.credit_virtual_roundup and roundup > 0:
+            if roundup > 0:
+                virtual_reward_added += Decimal(str(roundup))
+            if not wallet_paid and item.credit_virtual_roundup and roundup > 0:
                 w_repo.record_entry(
                     user_id=user_id,
                     entry_type="roundup_credit",
@@ -396,6 +515,7 @@ def ingest_and_analyse_transactions(user_id: str, req: TransactionIngestRequest)
     return {
         "inserted_count": inserted_count,
         "deduplicated_count": deduped_count,
+        "virtual_reward_added": float(virtual_reward_added.quantize(Decimal("0.01"))),
         **snapshot,
     }
 

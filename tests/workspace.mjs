@@ -51,9 +51,9 @@ try {
   assert.equal(scenario.simulation_results.months.length, 3);
   await navigate("shadow-investment");
   const shop = "Virtual test " + Date.now();
-  async function add() {
+  async function add(amount = "47") {
     await page.locator('[name="merchant"]').fill(shop);
-    await page.getByLabel("Amount (₹)", { exact: true }).first().fill("47");
+    await page.getByLabel("Amount (₹)", { exact: true }).first().fill(amount);
     return waitFor("dashboards/analytics/transactions", () =>
       button("Add transaction").click(),
     );
@@ -66,11 +66,29 @@ try {
     3,
   );
   await page.getByText("Transaction recorded", { exact: true }).waitFor();
-  assert.equal((await add()).deduplicated_count, 1);
-  await page
-    .getByText(/Duplicate purchase/)
-    .first()
-    .waitFor();
+  const initial = data.wallet.wallet.virtual_cash_balance;
+  const checkCash = async (value) => {
+    const formatted = value.toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    await page.getByText("Balance ₹" + formatted, {exact:true}).waitFor();
+  };
+  await checkCash(initial - 44);
+  assert.equal((await add()).inserted_count, 1);
+  await checkCash(initial - 88);
+  await page.getByLabel("Operation").selectOption("deposit");
+  await page.getByLabel("Virtual amount").fill("12000");
+  await waitFor("dashboards/shadow-wallet/deposit", () => button("Confirm virtual entry").click());
+  await checkCash(initial - 88 + 12000);
+  await add("5000");
+  await checkCash(initial - 88 + 7000);
+  await add("6000");
+  await checkCash(initial - 88 + 1000);
+  await page.reload();
+  await checkCash(initial - 88 + 1000);
+  await page.getByLabel("Amount (₹)", {exact:true}).first().fill("99999999");
+  assert.ok(await button("Add transaction").isDisabled());
+  await page.getByLabel("Payment source").selectOption("external");
+  await add();
+  await checkCash(initial - 88 + 1003);
   await navigate("adaptive-sip");
   const plan = await waitFor("dashboards/adaptive-sip/compute", () =>
     button("Update profile & compare").click(),

@@ -277,6 +277,43 @@ export function Shadow() {
   const wallet = data.wallet;
   const { tx, rate, update } = useDemo(),
     [amount, set] = useState(NaN);
+  const [payFromWallet, setPayFromWallet] = useState(true);
+  const [rewardNotice, setRewardNotice] = useState<{
+    added: number;
+    amount: number;
+    merchant: string;
+    fromWallet: boolean;
+  } | null>(null);
+  const [walletOp, setWalletOp] = useState<"invest" | "redeem" | "deposit">("invest");
+  const [walletAsset, setWalletAsset] = useState("index_basket");
+  const [walletAmount, setWalletAmount] = useState(NaN);
+  const pending = useRef<{signature: string; id: string} | null>(null);
+  const balance = Math.round(wallet.wallet.virtual_cash_balance * 100);
+  const investedTotal = wallet.holdings.reduce((n, h) => n + h.invested_amount, 0);
+  const investedPaise = Math.round(investedTotal * 100);
+  const selectedAssetValue = Math.round(
+    wallet.holdings
+      .filter((h) => h.asset_type === walletAsset)
+      .reduce((n, h) => n + h.current_value, 0) * 100,
+  );
+  const walletAmtPaise = Math.round(walletAmount * 100);
+  const investInsufficient =
+    walletOp === "invest" && walletAmtPaise > 0 && walletAmtPaise > balance;
+  const redeemInsufficient =
+    walletOp === "redeem" && walletAmtPaise > 0 && walletAmtPaise > selectedAssetValue;
+  const walletBlocked = investInsufficient || redeemInsufficient;
+  const walletProjected =
+    walletOp === "invest"
+      ? balance - (walletAmtPaise > 0 ? walletAmtPaise : 0)
+      : balance + (walletAmtPaise > 0 ? walletAmtPaise : 0);
+  const investedProjected =
+    walletOp === "invest" && walletAmtPaise > 0
+      ? investedPaise + walletAmtPaise
+      : walletOp === "redeem" && walletAmtPaise > 0
+        ? Math.max(0, investedPaise - walletAmtPaise)
+        : investedPaise;
+  const cost = Math.round(amount * 100);
+  const insufficient = payFromWallet && cost > balance;
   const last = {
     Virtual: wallet.portfolio_total_value,
     Contributed: tx.reduce((sum, t) => sum + (t.roundup ?? 0), 0) / 100,
@@ -290,9 +327,7 @@ export function Shadow() {
           row.paise === t.paise,
       ),
   );
-  const delta =
-    wallet.portfolio_total_value -
-    wallet.holdings.reduce((n, h) => n + h.invested_amount, 0);
+  const delta = wallet.portfolio_total_value - investedTotal;
   const merchants: Record<string, typeof Store> = {
     Groceries: ShoppingBasket,
     Dining: Coffee,
@@ -315,52 +350,91 @@ export function Shadow() {
           <p>Virtual portfolio</p>
           <strong>{money(last?.Virtual ?? 0, 2)}</strong>
           <span>
-            {delta > 0 ? "+" : ""}
+            {money(investedTotal, 2)} invested · {delta > 0 ? "+" : ""}
             {money(delta, 2)} virtual gain/loss
           </span>
         </div>
         <div>
-          <p>Total virtual round-ups</p>
+          <p>Total virtual rewards</p>
           <strong>{money(last?.Contributed ?? 0, 2)}</strong>
           <span>Across {tx.length} virtual transactions</span>
         </div>
         <div className="roundExample">
-          <p>How round-ups work</p>
-          <b>₹123 purchase → ₹7 virtual</b>
+          <p>Available virtual cash</p>
+          <strong>{money(balance / 100, 2)}</strong>
+
           <span>
-            The difference to the next ₹10 is added. Exact multiples add ₹0.
+            Bonus virtual money is added to your profile automatically with each transaction.
           </span>
         </div>
       </div>
       <Card title="Virtual wallet">
+        <div className="row" style={{ flexWrap: "wrap", gap: 16, marginBottom: 14 }}>
+          <div>
+            <small>Virtual cash left</small>
+            <div><b>{money(balance / 100, 2)}</b></div>
+          </div>
+          <div>
+            <small>Total invested</small>
+            <div><b>{money(investedTotal, 2)}</b></div>
+          </div>
+          <div>
+            <small>Portfolio value</small>
+            <div><b>{money(wallet.portfolio_total_value, 2)}</b></div>
+          </div>
+          <div>
+            <small>Available to invest more</small>
+            <div><b>{money(balance / 100, 2)}</b></div>
+          </div>
+        </div>
         <form
           className="actions"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            const form = new FormData(e.currentTarget);
-            const kind = form.get("operation");
-            void run(
+            if (busy || walletBlocked || !(walletAmtPaise > 0)) return;
+            const saved = await run(
               () =>
-                api("dashboards/shadow-wallet/" + kind, {
-                  amount: Number(form.get("amount")),
-                  asset_type: form.get("asset"),
+                api("dashboards/shadow-wallet/" + walletOp, {
+                  amount: walletAmtPaise / 100,
+                  ...(walletOp !== "deposit" ? { asset_type: walletAsset } : {}),
                   idempotency_key: crypto.randomUUID(),
                 }),
-              "Virtual wallet updated",
+              walletOp === "invest"
+                ? "Virtual investment increased"
+                : walletOp === "redeem"
+                  ? "Virtual investment reduced"
+                  : "Virtual funds added",
             );
+            if (saved) setWalletAmount(NaN);
           }}
         >
-          <b>Balance {money(wallet.wallet.virtual_cash_balance, 2)}</b>
-          <select aria-label="Operation" name="operation">
-            <option value="invest">Invest virtually</option>
+          <select
+            aria-label="Operation"
+            name="operation"
+            value={walletOp}
+            disabled={busy}
+            onChange={(e) =>
+              setWalletOp(e.target.value as "invest" | "redeem" | "deposit")
+            }
+          >
+            <option value="invest">Invest virtually (increase)</option>
+            <option value="redeem">Reduce investment (withdraw)</option>
             <option value="deposit">Add virtual funds</option>
           </select>
-          <select aria-label="Virtual asset" name="asset">
-            <option value="index_basket">Index</option>
-            <option value="gold_synthetic">Gold</option>
-            <option value="debt_basket">Debt</option>
-            <option value="fd_synthetic">FD</option>
-          </select>
+          {walletOp !== "deposit" && (
+            <select
+              aria-label="Virtual asset"
+              name="asset"
+              value={walletAsset}
+              disabled={busy}
+              onChange={(e) => setWalletAsset(e.target.value)}
+            >
+              <option value="index_basket">Index</option>
+              <option value="gold_synthetic">Gold</option>
+              <option value="debt_basket">Debt</option>
+              <option value="fd_synthetic">FD</option>
+            </select>
+          )}
           <input
             name="amount"
             aria-label="Virtual amount"
@@ -368,10 +442,55 @@ export function Shadow() {
             min=".01"
             step=".01"
             max="1000000"
+            value={Number.isFinite(walletAmount) ? walletAmount : ""}
+            onChange={(e) =>
+              setWalletAmount(e.target.value === "" ? NaN : Number(e.target.value))
+            }
+            placeholder={
+              walletOp === "invest"
+                ? `Up to ${money(balance / 100, 2)}`
+                : walletOp === "redeem"
+                  ? `Up to ${money(selectedAssetValue / 100, 2)}`
+                  : "Amount to add (₹)"
+            }
+            disabled={busy}
             required
           />
-          <button disabled={busy}>Confirm virtual entry</button>
+          <button disabled={busy || walletBlocked}>
+            {walletOp === "invest"
+              ? "Increase investment"
+              : walletOp === "redeem"
+                ? "Reduce investment"
+                : "Add virtual funds"}
+          </button>
         </form>
+        <div aria-live="polite" style={{ marginTop: 10 }}>
+          {investInsufficient ? (
+            <span role="alert">
+              Insufficient virtual cash to invest. You have {money(balance / 100, 2)} left — add virtual funds or lower the amount.
+            </span>
+          ) : redeemInsufficient ? (
+            <span role="alert">
+              Only {money(selectedAssetValue / 100, 2)} is invested in this asset. Lower the amount to reduce your investment.
+            </span>
+          ) : walletAmtPaise > 0 ? (
+            <small>
+              {walletOp === "invest"
+                ? `After investing: ${money(walletProjected / 100, 2)} cash left · ${money(investedProjected / 100, 2)} invested`
+                : walletOp === "redeem"
+                  ? `After reducing: ${money(walletProjected / 100, 2)} cash left · ${money(investedProjected / 100, 2)} invested`
+                  : `After adding funds: ${money(walletProjected / 100, 2)} cash left`}
+            </small>
+          ) : (
+            <small>
+              {walletOp === "redeem"
+                ? `You can reduce up to ${money(selectedAssetValue / 100, 2)} from this asset.`
+                : balance > 0
+                  ? `You can invest up to ${money(balance / 100, 2)} more right now.`
+                  : "No virtual cash left to invest. Make a transaction or add virtual funds to continue."}
+            </small>
+          )}
+        </div>
         <details>
           <summary>Holdings and ledger</summary>
           {wallet.holdings.map((h, i) => (
@@ -381,7 +500,7 @@ export function Shadow() {
           ))}
           {wallet.ledger.map((l, i) => (
             <p key={i}>
-              {l.entry_type} · {money(l.amount, 2)} →{" "}
+              {l.entry_type === "virtual_adjustment" && l.amount < 0 ? "Expense" : l.entry_type.replaceAll("_", " ")} · {money(l.amount, 2)} →{" "}
               {money(l.balance_after, 2)}
             </p>
           ))}
@@ -408,29 +527,90 @@ export function Shadow() {
         >
           <form
             className="stack"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const form = e.currentTarget,
-                data = new FormData(form);
-              update(
-                {
-                  tx: [
-                    ...tx,
+              if (busy || insufficient) return;
+              const form = e.currentTarget;
+              const fields = new FormData(form);
+              const entry = {
+                merchant_name: String(fields.get("merchant")).trim(),
+                category: fields.get("category"),
+                transaction_at: fields.get("date") + "T12:00:00Z",
+                amount: cost / 100,
+                transaction_type: "debit",
+                source: demo ? "synthetic" : "manual_entry",
+                payment_method: payFromWallet ? "virtual_wallet" : "upi",
+              };
+              const signature = JSON.stringify(entry);
+              if (pending.current?.signature !== signature)
+                pending.current = { signature, id: crypto.randomUUID() };
+              const external_event_id = pending.current.id;
+              let added = 0;
+              const saved = await run(
+                async () => {
+                  const res = await api<{ virtual_reward_added?: number }>(
+                    "dashboards/analytics/transactions",
                     {
-                      merchant: String(data.get("merchant")).trim(),
-                      category: String(data.get("category")),
-                      date: String(data.get("date")),
-                      paise: Math.round(amount * 100),
+                      transactions: [{ ...entry, external_event_id }],
                     },
-                  ],
+                  );
+                  added = Number(res?.virtual_reward_added ?? 0);
                 },
-                "Transaction recorded",
+                "Transaction recorded · Virtual money added",
               );
+              if (!saved) return;
+              setRewardNotice({
+                added,
+                amount: entry.amount,
+                merchant: entry.merchant_name,
+                fromWallet: payFromWallet,
+              });
+              pending.current = null;
               show("All");
               form.reset();
               set(NaN);
             }}
           >
+            {rewardNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="row"
+                style={{
+                  background: "#eefbf3",
+                  border: "1px solid #9be2b8",
+                  borderRadius: 12,
+                  padding: "10px 14px",
+                  gap: 12,
+                  color: "#0f5132",
+                }}
+              >
+                <span>
+                  <b>Virtual money added: {money(rewardNotice.added, 2)}</b>
+                  <br />
+                  <small>
+                    {rewardNotice.merchant} ({money(rewardNotice.amount, 2)}) recorded
+                    {rewardNotice.fromWallet ? " from your virtual wallet" : ""}. Your virtual cash and profile are updated.
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Dismiss message"
+                  onClick={() => setRewardNotice(null)}
+                >
+                  OK
+                </button>
+              </div>
+            )}
+            <label>
+              Payment source
+              <select value={payFromWallet ? "wallet" : "external"}
+                disabled={busy}
+                onChange={e => setPayFromWallet(e.target.value === "wallet")}>
+                <option value="wallet">Virtual wallet</option>
+                <option value="external">Paid elsewhere</option>
+              </select>
+            </label>
             <label>
               Merchant
               <input
@@ -469,15 +649,17 @@ export function Shadow() {
               min={0.01}
               step={0.01}
             />
-            <div className="row roundPreview">
-              <span>Virtual round-up</span>
-              <b>
-                {amount > 0 && amount <= 99999999
-                  ? money(roundUp(Math.round(amount * 100)) / 100, 2)
-                  : "—"}
-              </b>
+            <div aria-live="polite">
+              {insufficient ? (
+                <span role="alert">Insufficient virtual cash. Add virtual funds above or choose Paid elsewhere.</span>
+              ) : (
+                <div className="row">
+                  <span>Available virtual cash</span>
+                  <b>{money(balance / 100, 2)}</b>
+                </div>
+              )}
             </div>
-            <button className="primary">
+            <button className="primary" disabled={busy || insufficient}>
               <Plus size={16} />
               Add transaction
             </button>
@@ -511,7 +693,7 @@ export function Shadow() {
           <table>
             <thead>
               <tr>
-                {["Date", "Merchant", "Category", "Amount", "Round-up"].map(
+                {["Date", "Merchant", "Category", "Payment", "Amount", "Virtual added"].map(
                   (k) => (
                     <th key={k}>{k}</th>
                   ),
@@ -533,6 +715,11 @@ export function Shadow() {
                       </span>
                     </td>
                     <td>{t.category}</td>
+                    <td>
+                      {t.paymentMethod === "virtual_wallet"
+                        ? "Virtual wallet"
+                        : "External"}
+                    </td>
                     <td>{money(t.paise / 100, 2)}</td>
                     <td className="positive">
                       {money((t.roundup ?? roundUp(t.paise)) / 100, 2)}
@@ -789,7 +976,13 @@ export function Analytics() {
           [
             "Virtual portfolio",
             money(data.wallet.portfolio_total_value, 2),
-            "From " + tx.length + " recorded purchases",
+            money(data.wallet.wallet.virtual_cash_balance, 2) +
+              " left · " +
+              money(
+                data.wallet.holdings.reduce((n, h) => n + h.invested_amount, 0),
+                2,
+              ) +
+              " invested",
             Coins,
           ],
         ]}

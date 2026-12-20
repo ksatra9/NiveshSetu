@@ -1,4 +1,4 @@
-"""Structural validation tests for Supabase migrations (001–019), schema.sql, and seed.sql."""
+"""Structural validation tests for Supabase migrations (001–020), schema.sql, and seed.sql."""
 
 import re
 from pathlib import Path
@@ -53,9 +53,9 @@ EXPECTED_FUNCTIONS = [
 ]
 
 
-def test_all_19_migrations_exist_in_order():
+def test_all_20_migrations_exist_in_order():
     files = sorted(p.name for p in MIGRATIONS_DIR.glob("*.sql"))
-    assert len(files) == 19
+    assert len(files) == 20
     for idx, name in enumerate(files, start=1):
         assert name.startswith(f"{idx:03d}_"), f"Out-of-order migration: {name}"
 

@@ -21,6 +21,7 @@ from app.services.dashboards.service import (
     save_adaptive_sip_plan,
     shadow_deposit,
     shadow_invest,
+    shadow_redeem,
 )
 
 router = APIRouter(prefix="/api/dashboards", tags=["Standalone Dashboards"])
@@ -49,6 +50,11 @@ def shadow_deposit_endpoint(payload: VirtualDepositRequest, user: AuthenticatedU
 @router.post("/shadow-wallet/invest", summary="Execute a virtual investment using synthetic prices")
 def shadow_invest_endpoint(payload: VirtualInvestRequest, user: AuthenticatedUser = Depends(get_current_user)) -> dict:
     return shadow_invest(user.user_id, payload)
+
+
+@router.post("/shadow-wallet/redeem", summary="Reduce a virtual investment and return virtual cash to wallet")
+def shadow_redeem_endpoint(payload: VirtualInvestRequest, user: AuthenticatedUser = Depends(get_current_user)) -> dict:
+    return shadow_redeem(user.user_id, payload)
 
 
 @router.get("/adaptive-sip", summary="Dashboard 4: Adaptive SIP Engine overview (no AI required)")

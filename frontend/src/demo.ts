@@ -18,7 +18,8 @@ export type Transaction = {
   date: string;
   paise: number;
   roundup?: number;
-  source?:string;
+  source?: string;
+  paymentMethod?: string;
 };
 export type Scenario = {
   loss: number;

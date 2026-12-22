@@ -151,6 +151,15 @@ class GetFinancialFaqArgs(BaseModel):
     topic: Optional[str] = None
 
 
+class GetLiveMarketTrendsArgs(BaseModel):
+    range: str = Field(default="1mo", description="Lookback range: 5d, 1mo, 3mo, or 6mo.")
+
+
+class GetCommoditiesAndFdArgs(BaseModel):
+    city: Optional[str] = Field(default=None, max_length=60, description="Optional Indian city name (e.g. Mumbai, Delhi, Bengaluru).")
+    asset: str = Field(default="all", description="Requested category: all, gold, silver, metals, or fd.")
+
+
 def _clean_json_schema(model_cls: type[BaseModel]) -> dict[str, Any]:
     """Produce a Gemini-safe JSON schema without unsupported nested $defs."""
     raw = model_cls.model_json_schema()
@@ -234,6 +243,10 @@ class AgentToolRegistry:
             "get_financial_insights": self.get_financial_insights,
             # Reviewed FAQ lookup (deterministic JSON search, NO RAG/vectors)
             "get_financial_faq": self.get_financial_faq,
+            # Live NSE/BSE market index snapshot (informational only)
+            "get_live_market_trends": self.get_live_market_trends,
+            # Live gold, silver, metals (INR) & indicative Indian FD rates
+            "get_live_commodities_and_fd_rates": self.get_live_commodities_and_fd_rates,
             # Feature 1: Fear Detection
             "detect_investment_fear": self.detect_investment_fear,
             # Feature 2: Personalised Financial Education
@@ -326,6 +339,16 @@ class AgentToolRegistry:
                 name="get_financial_faq",
                 description="Look up reviewed NiveshSetu AI financial FAQ facts by keyword or topic (no vector DB/RAG).",
                 parameters_json_schema=_clean_json_schema(GetFinancialFaqArgs),
+            ),
+            types.FunctionDeclaration(
+                name="get_live_market_trends",
+                description="Fetch live/latest Indian stock market index data (NIFTY 50, BSE SENSEX, NIFTY Bank) including price, 1-day/1-week/1-month ups and downs, and trend direction. Use whenever the user asks about current market trends, ups and downs, or how the market is doing.",
+                parameters_json_schema=_clean_json_schema(GetLiveMarketTrendsArgs),
+            ),
+            types.FunctionDeclaration(
+                name="get_live_commodities_and_fd_rates",
+                description="Fetch live indicative Indian prices for Gold (24K & 22K per 10g plus NSE GOLDBEES ETF), Silver (per 1kg plus NSE SILVERBEES ETF), Platinum (per 10g), Copper (per 1kg) using live international futures + live USD/INR, and indicative Indian bank Fixed Deposit (FD) interest rate ranges. Use whenever the user asks for current gold, silver, platinum, copper/metal prices (including in Indian cities like Mumbai or Delhi) or current FD interest rates.",
+                parameters_json_schema=_clean_json_schema(GetCommoditiesAndFdArgs),
             ),
             types.FunctionDeclaration(
                 name="simulate_job_loss",
@@ -533,6 +556,286 @@ class AgentToolRegistry:
             "status": "success",
             "calculated_results": {"faqs": selected, "match_count": len(selected)},
             "educational_explanation": selected[0]["answer"] if selected else "No matching FAQ found.",
+        }
+
+    # --- Live NSE/BSE Market Snapshot Tool (informational only, no advice) ---
+    def get_live_market_trends(self, **kwargs: Any) -> dict[str, Any]:
+        import urllib.request
+        import urllib.parse
+        import json as _json
+        from datetime import datetime, timezone
+
+        validated = GetLiveMarketTrendsArgs.model_validate(kwargs)
+        lookback = validated.range if validated.range in ("5d", "1mo", "3mo", "6mo") else "1mo"
+        benchmarks = [
+            ("NIFTY 50 (NSE)", "^NSEI"),
+            ("SENSEX (BSE)", "^BSESN"),
+            ("NIFTY Bank (NSE)", "^NSEBANK"),
+        ]
+        indices: list[dict[str, Any]] = []
+        errors: list[str] = []
+
+        for label, symbol in benchmarks:
+            try:
+                encoded = urllib.parse.quote(symbol, safe="")
+                url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?interval=1d&range={lookback}"
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    payload = _json.loads(resp.read().decode("utf-8"))
+                result = payload["chart"]["result"][0]
+                meta = result["meta"]
+                closes = [c for c in result["indicators"]["quote"][0]["close"] if c is not None]
+                price = round(float(meta.get("regularMarketPrice") or closes[-1]), 2)
+                prev_day = round(float(closes[-2] if len(closes) >= 2 else meta.get("chartPreviousClose", price)), 2)
+                prev_week = round(float(closes[-6] if len(closes) >= 6 else closes[0]), 2)
+                start_val = round(float(closes[0] if closes else meta.get("chartPreviousClose", price)), 2)
+
+                day_chg = round(price - prev_day, 2)
+                day_pct = round((day_chg / prev_day) * 100, 2) if prev_day else 0.0
+                week_chg = round(price - prev_week, 2)
+                week_pct = round((week_chg / prev_week) * 100, 2) if prev_week else 0.0
+                period_chg = round(price - start_val, 2)
+                period_pct = round((period_chg / start_val) * 100, 2) if start_val else 0.0
+
+                high = round(float(max(closes)), 2) if closes else price
+                low = round(float(min(closes)), 2) if closes else price
+                trend = "Upward" if period_pct > 1.0 else "Downward" if period_pct < -1.0 else "Sideways / Mixed"
+                mkt_ts = meta.get("regularMarketTime")
+                as_of = (
+                    datetime.fromtimestamp(mkt_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                    if mkt_ts else datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                )
+                indices.append({
+                    "name": label,
+                    "symbol": symbol,
+                    "latest_price": price,
+                    "day_change": day_chg,
+                    "day_change_pct": day_pct,
+                    "week_change": week_chg,
+                    "week_change_pct": week_pct,
+                    "period_range": lookback,
+                    "period_change": period_chg,
+                    "period_change_pct": period_pct,
+                    "period_high": high,
+                    "period_low": low,
+                    "trend": trend,
+                    "as_of": as_of,
+                })
+            except Exception as exc:
+                errors.append(f"{label}: {type(exc).__name__}")
+
+        if not indices:
+            return {
+                "feature": "live_market_trends",
+                "status": "unavailable",
+                "calculated_results": {"indices": [], "errors": errors},
+                "educational_explanation": "Live NSE/BSE market data is temporarily unreachable. Please retry shortly or check NSE/BSE official sites.",
+            }
+
+        summary_lines = [
+            f"{item['name']}: {item['latest_price']} ({item['day_change_pct']:+.2f}% 1D, {item['period_change_pct']:+.2f}% over {lookback}, trend: {item['trend']})"
+            for item in indices
+        ]
+        return {
+            "feature": "live_market_trends",
+            "status": "success",
+            "source": "Yahoo Finance (delayed NSE/BSE index feed)",
+            "calculated_results": {
+                "indices": indices,
+                "range": lookback,
+                "as_of": indices[0]["as_of"],
+                "disclaimer": "Informational market snapshot only — not investment advice or a prediction of future returns.",
+            },
+            "educational_explanation": " | ".join(summary_lines),
+        }
+
+    # --- Live Gold, Silver, Metals & Indicative Indian FD Rates Tool ---
+    def get_live_commodities_and_fd_rates(self, **kwargs: Any) -> dict[str, Any]:
+        import concurrent.futures
+        import json as _json
+        import urllib.parse
+        import urllib.request
+        from datetime import datetime, timezone
+
+        validated = GetCommoditiesAndFdArgs.model_validate(kwargs)
+        city = validated.city.strip() if validated.city else None
+        asset = (validated.asset or "all").strip().lower()
+
+        symbols = [
+            "INR=X",
+            "GC=F",
+            "SI=F",
+            "PL=F",
+            "HG=F",
+            "GOLDBEES.NS",
+            "SILVERBEES.NS",
+        ]
+
+        def _fetch(sym: str) -> tuple[str, dict[str, Any] | None, str | None]:
+            try:
+                encoded = urllib.parse.quote(sym, safe="")
+                url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?interval=1d&range=5d"
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    payload = _json.loads(resp.read().decode("utf-8"))
+                result = payload["chart"]["result"][0]
+                meta = result["meta"]
+                closes = [c for c in result["indicators"]["quote"][0]["close"] if c is not None]
+                price = float(meta.get("regularMarketPrice") or closes[-1])
+                prev_day = float(closes[-2] if len(closes) >= 2 else meta.get("chartPreviousClose", price))
+                day_chg_pct = round(((price - prev_day) / prev_day) * 100, 2) if prev_day else 0.0
+                mkt_ts = meta.get("regularMarketTime")
+                as_of = (
+                    datetime.fromtimestamp(mkt_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                    if mkt_ts else datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+                )
+                return sym, {"price": price, "day_change_pct": day_chg_pct, "as_of": as_of}, None
+            except Exception as exc:
+                return sym, None, type(exc).__name__
+
+        quotes: dict[str, dict[str, Any]] = {}
+        errors: dict[str, str] = {}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
+            for sym, data, err in pool.map(_fetch, symbols):
+                if data is not None:
+                    quotes[sym] = data
+                elif err:
+                    errors[sym] = err
+
+        usd_inr = round(quotes["INR=X"]["price"], 4) if "INR=X" in quotes else 86.0
+        usd_inr_is_live = "INR=X" in quotes
+        troy_oz_grams = 31.1034768
+        lb_kg = 0.45359237
+        duty_gst_multiplier = 1.06 * 1.03
+
+        as_of_ts = (
+            next((quotes[s]["as_of"] for s in ("GC=F", "SI=F", "INR=X", "GOLDBEES.NS") if s in quotes), None)
+            or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        )
+
+        metals: dict[str, Any] = {}
+        if "GC=F" in quotes:
+            gc_usd = quotes["GC=F"]["price"]
+            spot_10g = round(gc_usd * usd_inr / troy_oz_grams * 10, 2)
+            retail_24k = round(spot_10g * duty_gst_multiplier, 2)
+            retail_22k = round(retail_24k * (22 / 24), 2)
+            metals["gold"] = {
+                "name": "Gold",
+                "international_usd_per_oz": round(gc_usd, 2),
+                "spot_inr_per_10g": spot_10g,
+                "estimated_india_retail_24k_per_10g": retail_24k,
+                "estimated_india_retail_22k_per_10g": retail_22k,
+                "day_change_pct": quotes["GC=F"]["day_change_pct"],
+                "etf_nse_symbol": "GOLDBEES.NS",
+                "etf_price_inr": round(quotes["GOLDBEES.NS"]["price"], 2) if "GOLDBEES.NS" in quotes else None,
+                "etf_day_change_pct": quotes["GOLDBEES.NS"]["day_change_pct"] if "GOLDBEES.NS" in quotes else None,
+            }
+        elif "GOLDBEES.NS" in quotes:
+            metals["gold"] = {
+                "name": "Gold",
+                "etf_nse_symbol": "GOLDBEES.NS",
+                "etf_price_inr": round(quotes["GOLDBEES.NS"]["price"], 2),
+                "etf_day_change_pct": quotes["GOLDBEES.NS"]["day_change_pct"],
+            }
+
+        if "SI=F" in quotes:
+            si_usd = quotes["SI=F"]["price"]
+            spot_kg = round(si_usd * usd_inr / troy_oz_grams * 1000, 2)
+            retail_kg = round(spot_kg * duty_gst_multiplier, 2)
+            metals["silver"] = {
+                "name": "Silver",
+                "international_usd_per_oz": round(si_usd, 2),
+                "spot_inr_per_kg": spot_kg,
+                "estimated_india_retail_per_kg": retail_kg,
+                "day_change_pct": quotes["SI=F"]["day_change_pct"],
+                "etf_nse_symbol": "SILVERBEES.NS",
+                "etf_price_inr": round(quotes["SILVERBEES.NS"]["price"], 2) if "SILVERBEES.NS" in quotes else None,
+                "etf_day_change_pct": quotes["SILVERBEES.NS"]["day_change_pct"] if "SILVERBEES.NS" in quotes else None,
+            }
+        elif "SILVERBEES.NS" in quotes:
+            metals["silver"] = {
+                "name": "Silver",
+                "etf_nse_symbol": "SILVERBEES.NS",
+                "etf_price_inr": round(quotes["SILVERBEES.NS"]["price"], 2),
+                "etf_day_change_pct": quotes["SILVERBEES.NS"]["day_change_pct"],
+            }
+
+        if "PL=F" in quotes:
+            pl_usd = quotes["PL=F"]["price"]
+            metals["platinum"] = {
+                "name": "Platinum",
+                "international_usd_per_oz": round(pl_usd, 2),
+                "spot_inr_per_10g": round(pl_usd * usd_inr / troy_oz_grams * 10, 2),
+                "day_change_pct": quotes["PL=F"]["day_change_pct"],
+            }
+
+        if "HG=F" in quotes:
+            hg_usd = quotes["HG=F"]["price"]
+            metals["copper"] = {
+                "name": "Copper",
+                "international_usd_per_lb": round(hg_usd, 4),
+                "spot_inr_per_kg": round(hg_usd * usd_inr / lb_kg, 2),
+                "day_change_pct": quotes["HG=F"]["day_change_pct"],
+            }
+
+        reference_fd_rates_india = {
+            "label": "Indicative public reference ranges (not guaranteed live bank quotes)",
+            "major_banks": {
+                "examples": "SBI, HDFC Bank, ICICI Bank, Axis Bank",
+                "1_year": "6.25% – 7.00% p.a. (Senior citizens: ~6.75% – 7.50% p.a.)",
+                "2_to_3_years": "6.50% – 7.25% p.a. (Senior citizens: ~7.00% – 7.75% p.a.)",
+                "5_year_tax_saving": "6.25% – 7.00% p.a. (Senior citizens: ~6.75% – 7.50% p.a.)",
+            },
+            "small_finance_banks": "7.50% – 8.50% p.a. (Senior citizens: up to ~9.00% p.a.; higher risk/return profile)",
+            "post_office_time_deposit_5yr": "7.50% p.a. (Government-backed, revised quarterly)",
+            "dicgc_insurance_note": "Bank FDs are insured by DICGC up to ₹5 lakh per depositor per bank (principal + interest).",
+            "verify_note": "Verify exact current rates and premature withdrawal rules on the bank's official website.",
+        }
+
+        summary_parts: list[str] = []
+        if "gold" in metals and "estimated_india_retail_24k_per_10g" in metals["gold"]:
+            g = metals["gold"]
+            summary_parts.append(
+                f"Gold (est. India retail): 24K ₹{g['estimated_india_retail_24k_per_10g']:,.2f}/10g, "
+                f"22K ₹{g['estimated_india_retail_22k_per_10g']:,.2f}/10g ({g['day_change_pct']:+.2f}% 1D)"
+            )
+        if "silver" in metals and "estimated_india_retail_per_kg" in metals["silver"]:
+            s = metals["silver"]
+            summary_parts.append(
+                f"Silver (est. India retail): ₹{s['estimated_india_retail_per_kg']:,.2f}/kg ({s['day_change_pct']:+.2f}% 1D)"
+            )
+        if "platinum" in metals:
+            p = metals["platinum"]
+            summary_parts.append(f"Platinum (spot): ₹{p['spot_inr_per_10g']:,.2f}/10g ({p['day_change_pct']:+.2f}% 1D)")
+        if "copper" in metals:
+            c = metals["copper"]
+            summary_parts.append(f"Copper (spot): ₹{c['spot_inr_per_kg']:,.2f}/kg ({c['day_change_pct']:+.2f}% 1D)")
+        summary_parts.append("Major bank 1Y FD reference range: ~6.25% – 7.00% p.a.")
+
+        city_note = (
+            f"Local city retail jewellery rates in {city} (e.g. IBJA / local bullion market) may vary slightly due to city bullion premiums, taxes, and making charges."
+            if city else
+            "Local city retail jewellery rates (e.g. IBJA / Mumbai / Delhi) may vary slightly due to local bullion premiums, taxes, and making charges."
+        )
+
+        return {
+            "feature": "live_commodities_and_fd_rates",
+            "status": "success" if metals else "partial",
+            "source": "Yahoo Finance live international bullion/metal futures + live USD/INR + NSE ETFs; indicative Indian FD reference ranges",
+            "calculated_results": {
+                "city_requested": city,
+                "asset_requested": asset,
+                "usd_inr_rate": usd_inr,
+                "usd_inr_is_live": usd_inr_is_live,
+                "duty_gst_assumption": "Approx. 6% customs duty + 3% GST applied to spot gold/silver for estimated India retail prices",
+                "metals": metals,
+                "reference_fd_rates_india": reference_fd_rates_india,
+                "as_of": as_of_ts,
+                "city_rate_note": city_note,
+                "errors": errors or None,
+                "disclaimer": "Indicative informational snapshot only — not investment advice, a binding retail quote, or a prediction of future returns.",
+            },
+            "educational_explanation": " | ".join(summary_parts),
         }
 
     # --- Feature 1–12 Callable Tools ---

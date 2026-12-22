@@ -1003,10 +1003,9 @@ class NiveshSetuAgent:
             for ev_name, payload in emitted:
                 yield _sse_event(ev_name, payload)
 
-            words = resp.message.split()
-            for i in range(0, max(len(words), 1), 8):
-                chunk = " ".join(words[i : i + 8])
-                yield _sse_event("text_delta", {"text": chunk + (" " if i + 8 < len(words) else "")})
+            tokens = re.findall(r"\S+\s*", resp.message) or [resp.message]
+            for i in range(0, len(tokens), 8):
+                yield _sse_event("text_delta", {"text": "".join(tokens[i : i + 8])})
 
             for comp in resp.components:
                 yield _sse_event("component", comp)

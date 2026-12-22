@@ -20,6 +20,7 @@ import { prompts, groups } from "./companion";
 import { api, useWorkspace } from "./api";
 import { Results, type Action } from "./Results";
 import { Voice, Playback } from "./Voice";
+import { FormattedText } from "./FormattedText";
 const questions = [
   "I am afraid of losing money",
   "Explain SIP and mutual funds",
@@ -65,7 +66,10 @@ function Answer({
         <div className="statLabel">
           NiveshSetu AI <small>{m.language}</small>
         </div>
-        <p className={m.unsupported ? "warning" : ""}>{m.text}</p>
+        <FormattedText
+          text={m.text}
+          className={m.unsupported ? "warning" : ""}
+        />
         {m.result && <div className="calcResult">{m.result}</div>}
         <Results cards={m.components || []} act={act} locked={locked} />
         {m.warnings?.map((w) => (

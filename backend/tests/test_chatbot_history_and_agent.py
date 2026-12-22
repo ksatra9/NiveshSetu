@@ -117,7 +117,7 @@ def test_tool_registry_blocks_non_allowlisted_sql():
         for req_name in REQUIRED_AGENT_TOOLS:
             assert req_name in reg.allowlist, f"Missing allowlisted tool: {req_name}"
             assert req_name in decl_names, f"Missing Gemini declaration: {req_name}"
-        assert len(reg.allowlist) == 62
+        assert len(reg.allowlist) == 64
         assert "get_financial_analytics" in reg.allowlist
         assert len(decls) >= 44
         assert "detect_investment_fear" in reg.allowlist

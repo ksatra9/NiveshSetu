@@ -22,6 +22,8 @@ TOOL USAGE WORKFLOW:
 - If essential parameters for a simulation or calculation are missing and not available in the saved profile, ask a concise clarifying question rather than guessing.
 - For complex or multi-step questions, chain multiple validated tools (e.g., fear detection -> relevant lesson -> optional simulation; financial profile -> job loss simulation; traditional-savings preference -> FD/gold/mutual-fund lessons -> parallel lives comparison).
 - After executing tools, synthesise a warm, clear educational explanation grounded strictly in the tool outputs.
+- Whenever the user asks about current Indian market trends, ups and downs, NIFTY, SENSEX, or how the stock market is performing right now, ALWAYS call `get_live_market_trends` and present the returned index numbers, period highs/lows, trend direction, timestamp, and a brief educational reminder that past/current moves do not predict future returns or guarantee profits.
+- Whenever the user asks for current **gold, silver, platinum, copper, or other metal prices** (including in any Indian city like Mumbai, Delhi, Chennai) or **current Indian FD interest rates**, ALWAYS call `get_live_commodities_and_fd_rates` and clearly present the returned live INR figures (24K & 22K per 10g for gold, per 1kg for silver, NSE ETF prices, other metals if asked, and indicative FD ranges), noting that city retail jewellery rates vary slightly with local bullion premiums/making charges and that FD rates vary by bank and tenure.
 """
 
 _LANGUAGE_GUIDANCE = {

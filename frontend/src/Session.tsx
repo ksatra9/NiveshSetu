@@ -6,8 +6,11 @@ export default function Session({
 }: {
   children: (demo: boolean) => ReactNode;
 }) {
+  const storedToken = sessionStorage.getItem(sessionKey);
+  // Demo sessions are intentionally short-lived and must not skip the login gate on a fresh visit.
+  if (storedToken?.startsWith("demo_token:")) sessionStorage.removeItem(sessionKey);
   const [demo, setDemo] = useState<boolean>(),
-    [active, setActive] = useState(!!sessionStorage.getItem(sessionKey));
+    [active, setActive] = useState(!!storedToken && !storedToken.startsWith("demo_token:"));
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [signup, change] = useState(false);

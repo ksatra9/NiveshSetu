@@ -537,3 +537,90 @@ tbody tr:hover {
 .crisis .cs-stat:last-child {
   background: #f5f1ff;
 }
+
+/* Dark theme overrides must come after the light design tokens above. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf3fc;
+  --muted: #b6c5d9;
+  --line: #2b3b52;
+  --lift: 0 4px 18px #0005;
+  color: var(--ink);
+  background: #0b1220;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] main,
+:root[data-theme="dark"] .wrap {
+  color: var(--ink);
+  background: #0b1220;
+}
+:root[data-theme="dark"] aside,
+:root[data-theme="dark"] .mobileNav,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .chatShell,
+:root[data-theme="dark"] .chatLog,
+:root[data-theme="dark"] .chatBase,
+:root[data-theme="dark"] .chatHead,
+:root[data-theme="dark"] .answer > div,
+:root[data-theme="dark"] .authShell,
+:root[data-theme="dark"] dialog {
+  background: #111d2e;
+  color: #edf3fc;
+  border-color: #2b3b52;
+}
+:root[data-theme="dark"] .brand,
+:root[data-theme="dark"] .profile,
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] strong,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] nav a,
+:root[data-theme="dark"] .caption {
+  color: #edf3fc;
+}
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .demo,
+:root[data-theme="dark"] .profile small,
+:root[data-theme="dark"] .sideGoal span {
+  color: #b6c5d9;
+}
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] .languagePicker {
+  background-color: #17263a;
+  color: #f0f5fd;
+  border-color: #354a64;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: #9dafc6;
+}
+:root[data-theme="dark"] nav a.active,
+:root[data-theme="dark"] .primary {
+  background: linear-gradient(112deg, #1556e9, #087ff4);
+  color: #fff;
+}
+:root[data-theme="dark"] .sideGoal,
+:root[data-theme="dark"] .note,
+:root[data-theme="dark"] .sample,
+:root[data-theme="dark"] th,
+:root[data-theme="dark"] .userLine,
+:root[data-theme="dark"] .suggestions button {
+  background-color: #1a2b42;
+  color: #dceaff;
+  border-color: #344a66;
+}
+:root[data-theme="dark"] .scorePanel,
+:root[data-theme="dark"] .portfolioBanner {
+  color: #f4f8ff;
+}
+:root[data-theme="dark"] a,
+:root[data-theme="dark"] .deepLink,
+:root[data-theme="dark"] summary {
+  color: #83b5ff;
+}

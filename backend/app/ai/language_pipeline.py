@@ -137,7 +137,9 @@ class LanguagePipeline:
             )
 
         from app.ai.offline_translations import SIP_REPLY, SIP_TRANSLATIONS
-        if target_language in SIP_TRANSLATIONS and " ".join(text.split()) == " ".join(SIP_REPLY.split()):
+        normalized = " ".join(text.split())
+        sip_body = SIP_REPLY.split("\n", 1)[0]
+        if target_language in SIP_TRANSLATIONS and normalized in (" ".join(SIP_REPLY.split()), sip_body):
             translated = SIP_TRANSLATIONS[target_language]
             return LocalisedOutput(
                 text=translated, language=target_language, translated_text=translated,

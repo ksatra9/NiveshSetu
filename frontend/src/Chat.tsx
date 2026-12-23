@@ -230,19 +230,11 @@ export default function Chat() {
     follow.current = true;
     add([...messages, { user: true, text: q }]);
     const id =
-      retry.current?.text === q ? retry.current.id : crypto.randomUUID();
+      retry.current?.text === q ? retry.current.id :
+        (globalThis.crypto?.randomUUID?.() ?? `msg-${Date.now()}-${Math.random().toString(36).slice(2)}`);
     retry.current = { text: q, id };
     try {
-      let conversation_id = thread;
-      if (!conversation_id) {
-        const created = await api("conversations", {
-          title: q.slice(0, 48),
-          language,
-        });
-        conversation_id = created.conversation.id;
-        choose(conversation_id);
-        sessionStorage.setItem("active-chat", conversation_id);
-      }
+      const conversation_id = thread || undefined;
       const args = { conversation_id, client_message_id: id };
       const d = await api(
         action_type ? "chat/action" : "chat/stream",
@@ -254,6 +246,10 @@ export default function Chat() {
         (text) =>
           add([...messages, { user: true, text: q }, { user: false, text }]),
       );
+      if (d.conversation_id) {
+        choose(d.conversation_id);
+        sessionStorage.setItem("active-chat", d.conversation_id);
+      }
       retry.current = null;
       add([
         ...messages,
@@ -350,7 +346,7 @@ export default function Chat() {
           <div className="actions">
             <button
               disabled={busy || (!messages.length && !input)}
-              onClick={() => request(true)}
+              onClick={clear}
             >
               <Plus size={16} /><Localized>{"New chat "}</Localized></button>
           </div>
@@ -415,7 +411,7 @@ export default function Chat() {
               {messages.map((m, i) =>
                 m.user ? (
                   <div key={i} className="userLine">
-                    <Localized>{m.text}</Localized>
+                    {m.text}
                   </div>
                 ) : (
                   <Answer

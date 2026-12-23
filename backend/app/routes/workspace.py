@@ -92,6 +92,8 @@ def listen(file: UploadFile, language: Language = Form(...), user: Authenticated
     try:
         result = client.speech_to_text(audio, "speech."+mime.split("/")[1], mime,
                                        language_code="auto" if language=="hinglish" else codes[language])
+        if result.get("mode") != "live" or not result.get("transcript", "").strip():
+            raise ValueError("Transcription unavailable")
         return {"text": result["transcript"]}
     except Exception:
         raise HTTPException(502, "Transcription failed. Type your question instead.") from None
@@ -104,6 +106,8 @@ def speak(body: Speech, user: AuthenticatedUser = User):
         raise HTTPException(503, "Speech is disabled. Use text or enable LIVE_AI.")
     try:
         result = client.text_to_speech(body.text, target_language_code=codes[body.language])
+        if result.get("mode") != "live":
+            raise ValueError("Speech unavailable")
         return {"audio": result["audios"][0]}
     except Exception:
         raise HTTPException(502, "Speech unavailable. The text is still available.") from None

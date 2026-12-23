@@ -127,7 +127,7 @@ class LanguagePipeline:
     ) -> LocalisedOutput:
         """Translate only when needed (hi/mr from English), preserving all financial values and terms."""
         warnings: list[str] = []
-        if target_language in ("en", "hinglish") or _DEVANAGARI_RE.search(text):
+        if target_language == "en":
             return LocalisedOutput(
                 text=text,
                 language=target_language,
@@ -139,12 +139,14 @@ class LanguagePipeline:
         if target_language in _LANG_TO_BCP47 and target_language != "en":
             try:
                 raw = self.sarvam.translate(
-                    text[:1900],
+                    text,
                     source_language_code=_LANG_TO_BCP47.get(source_language, "en-IN"),
                     target_language_code=_LANG_TO_BCP47[target_language],
+                    mode="code-mixed" if target_language == "hinglish" else "modern-colloquial",
+                    output_script="roman" if target_language == "hinglish" else None,
                 )
                 candidate = (raw.get("translated_text") or "").strip()
-                if not candidate:
+                if not candidate or raw.get("mode") != "live":
                     raise ValueError("Empty translation returned.")
                 report = preserve_financial_values(text, candidate)
                 if not report.get("values_preserved", True):

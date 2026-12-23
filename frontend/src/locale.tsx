@@ -11,7 +11,7 @@ export const languages = [
   ["ml", "മലയാളം"], ["pa", "ਪੰਜਾਬੀ"], ["od", "ଓଡ଼ିଆ"],
 ] as const;
 export type Locale = typeof languages[number][0];
-const known = new Set<string>(catalog);
+const known = new Set<string>(catalog.map(text => text.trim().replace(/\s+/g, " ")));
 const cache = new Map<string, string>();
 const cacheKey = "niveshsetu-translations-v1";
 try {
@@ -32,10 +32,9 @@ const clean = (s: string) => s.trim().replace(/\s+/g, " ");
 
 function schedule(lang: Locale, text: string) {
   const id = key(lang, text);
-  if (failed.has(id) || cache.has(id)) return;
+  if (failed.has(id) || cache.has(id) || pending.has(id)) return;
   pending.add(id);
-  clearTimeout(timer);
-  timer = setTimeout(() => void flush(), 120);
+  if (!timer) timer = setTimeout(() => { timer = undefined; void flush(); }, 120);
 }
 async function flush() {
   if (running || !pending.size) return;
@@ -95,6 +94,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   function setLanguage(l: Locale) {
     active = l;
     pending.clear();
+    failed.clear();
     set(l);
     try { localStorage.setItem(storageKey, l); } catch {}
   }

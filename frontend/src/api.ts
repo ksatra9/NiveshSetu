@@ -43,7 +43,7 @@ export async function api<T = any>(
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        pending += value;
+        pending += value.replace(/\r\n/g, "\n");
         const frames = pending.split("\n\n");
         pending = frames.pop() || "";
         for (const frame of frames) {

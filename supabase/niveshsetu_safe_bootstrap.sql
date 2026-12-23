@@ -1350,6 +1350,44 @@ GRANT SELECT ON public.virtual_wallet_ledger TO authenticated;
 GRANT SELECT ON public.adaptive_sip_history TO authenticated;
 GRANT SELECT ON public.financial_analytics_snapshots TO authenticated;
 
+-- The FastAPI backend uses the server-only service_role key and performs
+-- authenticated-user ownership checks before repository operations. RLS stays
+-- enabled for client roles; these grants only let the trusted backend access
+-- the tables it uses.
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+    public.profiles,
+    public.financial_profiles,
+    public.conversations,
+    public.chat_messages,
+    public.investment_fears,
+    public.learning_paths,
+    public.learning_progress,
+    public.simulations,
+    public.life_simulation_sessions,
+    public.life_simulation_decisions,
+    public.scam_attempts,
+    public.financial_goals,
+    public.financial_insights,
+    public.assessment_sessions,
+    public.assessment_answers,
+    public.transactions,
+    public.agent_tool_calls,
+    public.financial_readiness_history,
+    public.virtual_wallets,
+    public.virtual_investments,
+    public.virtual_wallet_ledger,
+    public.adaptive_sip_plans,
+    public.adaptive_sip_history,
+    public.financial_analytics_snapshots
+TO service_role;
+GRANT SELECT ON TABLE
+    public.financial_lessons,
+    public.scam_scenarios,
+    public.assessment_questions,
+    public.scam_scenarios_public,
+    public.assessment_questions_public
+TO service_role;
+
 
 -- 1. profiles
 CREATE POLICY profiles_select_own ON public.profiles FOR SELECT USING (auth.uid() = id);

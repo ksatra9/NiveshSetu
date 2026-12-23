@@ -43,6 +43,19 @@ type Reply = Message & {
   id?: string;
 };
 type Thread = { id: string; title: string };
+function messageLanguage(text: string, selected: string) {
+  if (/[\u0A80-\u0AFF]/.test(text)) return "gu";
+  if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+  if (/[\u0C00-\u0C7F]/.test(text)) return "te";
+  if (/[\u0C80-\u0CFF]/.test(text)) return "kn";
+  if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
+  if (/[\u0B00-\u0B7F]/.test(text)) return "od";
+  if (/[\u0980-\u09FF]/.test(text)) return "bn";
+  if (/[\u0A00-\u0A7F]/.test(text)) return "pa";
+  if (/[\u0900-\u097F]/.test(text)) return selected === "mr" ? "mr" : "hi";
+  if (/\b(kya|kaise|mujhe|mera|meri|hai|hain|nahi|paise|paisa|batao|samjhao|karu|chahiye|mein|karo)\b/i.test(text)) return "hinglish";
+  return "en";
+}
 import type { Message } from "./demo";
 import Simulator from "./crisis/Simulator";
 import robot from "./companion.svg";
@@ -234,13 +247,14 @@ export default function Chat() {
         (globalThis.crypto?.randomUUID?.() ?? `msg-${Date.now()}-${Math.random().toString(36).slice(2)}`);
     retry.current = { text: q, id };
     try {
+      const replyLanguage = messageLanguage(q, language);
       const conversation_id = thread || undefined;
       const args = { conversation_id, client_message_id: id };
       const d = await api(
         action_type ? "chat/action" : "chat/stream",
         action_type
           ? { ...args, action_type, action_payload }
-          : { ...args, message: q, language },
+          : { ...args, message: q, language: replyLanguage },
         "POST",
         abort.signal,
         (text) =>
@@ -476,7 +490,7 @@ export default function Chat() {
             {busy ? (
               <button onClick={() => controller.current?.abort()}><Localized>{"Stop"}</Localized></button>
             ) : (
-              <Voice language={language} preview={set} fail={fail} />
+              <Voice language={language} preview={(text) => { set(text); void ask(text); }} fail={fail} />
             )}
             {error && input && (
               <button onClick={() => ask(input)}><Localized>{"Retry"}</Localized></button>

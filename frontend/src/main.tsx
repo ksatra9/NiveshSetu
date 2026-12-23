@@ -22,6 +22,8 @@ import {
   PencilLine,
   ChevronsUpDown,
   FlaskConical,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { initial, type Demo } from "./demo";
 import Session from "./Session";
@@ -115,6 +117,17 @@ const pages = [
     "Learn at your own pace with guided examples.",
   ],
 ] as const;
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => localStorage.getItem("niveshsetu-theme") === "dark");
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("niveshsetu-theme", dark ? "dark" : "light");
+  }, [dark]);
+  return <button aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+    title={dark ? "Light mode" : "Dark mode"} onClick={() => setDark(v => !v)}>
+    {dark ? <Sun size={17} /> : <Moon size={17} />}
+  </button>;
+}
 function App({ sample }: { sample: boolean }) {
   useLocale();
   const [data, assign] = useState<Workspace>(),
@@ -332,6 +345,7 @@ function App({ sample }: { sample: boolean }) {
               </div>
               <div className="headerActions">
               <LanguagePicker />
+              <ThemeToggle />
               <button
                 className="edit"
                 onClick={editor}

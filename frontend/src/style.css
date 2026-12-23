@@ -32,6 +32,32 @@
   --blue: #0961e8;
   --side: 255px;
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e6edf7;
+  background: #0b1220;
+  --line: #26364b;
+  --blue: #3182f6;
+}
+:root[data-theme="dark"] body { background: #0b1220; color: #e6edf7; }
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .languagePicker,
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] details,
+:root[data-theme="dark"] .answer > div {
+  background-color: #121e30;
+  color: #e6edf7;
+  border-color: #2a3c54;
+}
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .languagePicker select { color: #b9c8dc; }
+:root[data-theme="dark"] nav a { color: #d7e3f3; }
+:root[data-theme="dark"] .primary { background: #0961e8; color: white; }
 body {
   margin: 0;
 }

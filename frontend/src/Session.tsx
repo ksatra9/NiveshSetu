@@ -1,7 +1,6 @@
-import { Localized, translate } from "./locale";
+import { Localized, translate, useLocale, languages } from "./locale";
 import { useState, useEffect, type ReactNode } from "react";
 import { api, sessionKey } from "./api";
-import { LanguagePicker } from "./locale";
 export default function Session({
   children,
 }: {
@@ -12,6 +11,12 @@ export default function Session({
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [signup, change] = useState(false);
+  const { language, setLanguage } = useLocale();
+  const [dark, setDark] = useState(() => localStorage.getItem("niveshsetu-theme") === "dark");
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("niveshsetu-theme", dark ? "dark" : "light");
+  }, [dark]);
   useEffect(() => {
     api("health/ready")
       .then((d) => setDemo(d.demo))
@@ -26,8 +31,15 @@ export default function Session({
   }, []);
   if (active && demo !== undefined) return children(demo);
   return (
-    <div className="card stack" style={{ maxWidth: 460, margin: "12vh auto" }}>
-      <LanguagePicker />
+    <div className="card stack authShell" style={{ maxWidth: 460, margin: "12vh auto" }}>
+      <div className="row authToolbar">
+        <label className="languagePicker"><span aria-hidden>文</span>
+          <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value as typeof language)}>
+            {languages.map(([id,label]) => <option value={id} key={id}>{label}</option>)}
+          </select>
+        </label>
+        <button type="button" onClick={() => setDark(v => !v)}><Localized>{dark ? "Light mode" : "Dark mode"}</Localized></button>
+      </div>
       <h2><Localized>{"NiveshSetu AI"}</Localized></h2>
       {demo === undefined ? (
         !error && <p><Localized>{"Connecting…"}</Localized></p>

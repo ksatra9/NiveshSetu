@@ -105,7 +105,12 @@ class LanguagePipeline:
                 warnings.append("Language auto-detection fell back to local detection.")
             effective = detected
         elif req in _LANG_TO_BCP47:
-            effective = req
+            # Honor the explicit UI locale for scripts that cannot be inferred locally.
+            # For English/Hindi/Hinglish, the user's actual message language wins.
+            if req in ("en", "hi", "hinglish") and detected in ("en", "hi", "hinglish"):
+                effective = detected
+            else:
+                effective = req
         else:
             effective = detected
             warnings.append(f"Unsupported language '{requested_language}'; defaulted to '{effective}'.")

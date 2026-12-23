@@ -1,0 +1,942 @@
+MASTER DEVELOPMENT PROMPT
+
+NIVESHSETU AI – Complete Authentication, Premium Dashboard & Full-Stack UI Upgrade
+
+OFFICIAL PRODUCT IDENTITY – STRICT REQUIREMENT
+
+The ONLY official product name is:
+
+NIVESHSETU AI
+
+Official deployed website:
+https://niveshsetu-ai.vercel.app/
+
+IMPORTANT BRANDING RULES:
+
+Use "NiveshSetu AI" throughout the entire application.
+
+Use "NiveshSetu" wherever a shorter brand name is required.
+
+Completely remove the name "Pehla Kadam" from the project.
+
+Do not use Pehla Kadam in headings, logos, login screens, signup screens, dashboard content, footer, metadata, page titles, documentation or UI text.
+
+Do not create a second brand or sub-brand.
+
+Preserve the existing deployed identity and product positioning.
+
+Official tagline:
+
+"Learn First. Practise Safely. Invest Confidently."
+
+1. PROJECT OVERVIEW
+
+I have an existing full-stack application called NiveshSetu AI, developed for the Paytm Build for India AI Hackathon under Theme 5: Investments & Wealth.
+
+Existing deployed application:
+https://niveshsetu-ai.vercel.app/
+
+I want to transform the existing project into a premium, modern, production-quality fintech and AI-powered financial learning platform.
+
+Your role:
+Act as a Senior Full-Stack Developer, UI/UX Designer, Software Architect and Product Engineer.
+
+CRITICAL:
+
+This is an EXISTING PROJECT ENHANCEMENT TASK, NOT A NEW PROJECT DEVELOPMENT TASK.
+
+Do not rebuild the project from scratch.
+
+Do not delete, overwrite, simplify or break existing features.
+
+First inspect the entire repository and understand the existing application before implementing changes.
+
+2. EXISTING TECHNOLOGY STACK
+
+Preserve the existing architecture:
+
+Frontend:
+
+React 19
+
+TypeScript
+
+Vite
+
+Tailwind CSS
+
+Recharts
+
+Backend:
+
+Python
+
+FastAPI
+
+Existing financial calculation services
+
+Existing Gemini AI integration
+
+Existing Sarvam AI integration
+
+Database:
+
+Existing database architecture and repository layer.
+
+Existing PostgreSQL/Supabase schema and migrations should not be disturbed.
+
+Existing demo-mode functionality must continue working.
+
+New authentication architecture:
+
+Node.js
+
+Express
+
+SQLite
+
+bcrypt
+
+JWT
+
+Secure cookie handling
+
+STRICTLY DO NOT INTRODUCE:
+
+Firebase Authentication.
+
+Supabase Authentication.
+
+Auth0.
+
+Third-party authentication providers.
+
+Implement authentication independently using Node.js, Express and SQLite without migrating or disrupting the existing financial database.
+
+3. COMPLETE CODEBASE AUDIT
+
+Before implementation, inspect:
+
+Complete frontend architecture.
+
+All existing routes and pages.
+
+All existing backend endpoints.
+
+Existing dashboards and modules.
+
+Existing Gemini tool-calling architecture.
+
+Existing Sarvam AI voice integration.
+
+Existing authentication and demo-entry flows.
+
+Existing virtual wallet and investment logic.
+
+Existing database models and migrations.
+
+Existing tests and deployment configuration.
+
+Create an implementation plan based on the actual codebase.
+
+Never assume that a feature does not exist simply because it is not visible on the homepage.
+
+Do not create duplicate modules or APIs.
+
+4. NEW AUTHENTICATION SYSTEM
+
+Create a complete, independent authentication system.
+
+Use Node.js + Express + SQLite.
+
+Implement:
+
+Registration
+
+Full name.
+
+Email.
+
+Password.
+
+Confirm password.
+
+Password strength indicator.
+
+Password visibility toggle.
+
+Input validation.
+
+Duplicate email prevention.
+
+Secure password hashing.
+
+Login
+
+Email and password.
+
+Remember me.
+
+Show/hide password.
+
+Proper validation.
+
+Loading indicators.
+
+Clear error messages.
+
+Successful login redirection.
+
+Forgot Password
+
+Secure password reset tokens.
+
+Expiration.
+
+Password update.
+
+Clear confirmation messages.
+
+Session Management
+
+Secure authentication cookies.
+
+JWT validation.
+
+Logout.
+
+Token/session invalidation.
+
+Protected routes.
+
+Proper authentication middleware.
+
+User Profile
+
+Full name.
+
+Email.
+
+Profile settings.
+
+Change password.
+
+Logout.
+
+Do not use fake authentication or store plain-text passwords.
+
+Do not pretend email verification or password recovery is functional without a configured delivery mechanism.
+
+5. PREMIUM LOGIN AND SIGNUP EXPERIENCE
+
+Create a stunning fintech-style authentication experience.
+
+Official brand:
+
+NiveshSetu AI
+
+Suggested headline:
+
+"Your Financial Journey Starts Here."
+
+Supporting text:
+
+"Understand money, practise investments and build financial confidence with your personal AI-powered financial companion."
+
+Desktop:
+
+Two-column layout.
+
+Left branding and financial illustrations.
+
+Right authentication card.
+
+Smooth transitions.
+
+Elegant form controls.
+
+Beautiful typography.
+
+Premium fintech appearance.
+
+Left panel should communicate:
+
+Practise investing without real financial risk.
+
+Understand your financial readiness.
+
+Simulate market crashes and emergencies.
+
+Learn through AI-powered financial education.
+
+Right panel:
+
+Login.
+
+Create Account.
+
+Forgot Password.
+
+Form validation.
+
+Secure authentication.
+
+Mobile:
+
+Responsive single-column experience.
+
+Touch-friendly controls.
+
+No horizontal scrolling.
+
+Branding must consistently say NiveshSetu AI.
+
+6. MAIN DASHBOARD – CENTRAL COMMAND CENTRE
+
+After login, redirect the user to the redesigned NiveshSetu AI dashboard.
+
+The dashboard should feel like a premium fintech product.
+
+Left Sidebar
+
+Include:
+
+NiveshSetu AI logo.
+
+Home Dashboard.
+
+Financial Readiness.
+
+Financial Digital Twin.
+
+Shadow Investment.
+
+Adaptive SIP Planner.
+
+Financial Analytics.
+
+AI Financial Companion.
+
+Learning & Simulations.
+
+User Profile.
+
+Settings.
+
+Logout.
+
+Every navigation item must connect to its actual existing route or feature.
+
+Top Navigation
+
+Include:
+
+Personalised welcome message.
+
+Search.
+
+Notifications.
+
+AI companion shortcut.
+
+User avatar.
+
+Global dark/light theme toggle.
+
+The dark/light toggle must be fully functional and globally applied.
+
+7. DASHBOARD HOMEPAGE
+
+Welcome Section
+
+Display:
+
+"Welcome back, [User Name]!"
+
+"Take control of your financial future, one smart decision at a time."
+
+Supporting text:
+
+"Learn, simulate, analyse and practise investing with NiveshSetu AI."
+
+CTA buttons:
+
+Explore My Finances.
+
+Ask NiveshSetu AI.
+
+Financial Overview Cards
+
+Display:
+
+Financial Readiness Score.
+
+Monthly Income.
+
+Monthly Expenses.
+
+Available Monthly Surplus.
+
+Virtual Wallet Balance.
+
+Total Virtual Investment.
+
+Use existing backend APIs wherever available.
+
+Clearly distinguish virtual money from real money.
+
+Never invent user-specific financial values.
+
+Financial Progress Section
+
+Show:
+
+Financial readiness progress.
+
+Learning progress.
+
+Virtual investment activity.
+
+Emergency preparedness.
+
+Financial awareness.
+
+Use actual user data when available.
+
+Provide meaningful empty states when data is unavailable.
+
+8. ALL EXISTING FINANCIAL FEATURES
+
+Create a beautiful feature directory with working navigation.
+
+1. Financial Readiness
+
+"Understand where you stand financially."
+
+Readiness score.
+
+Income and expenses.
+
+Savings.
+
+Debt.
+
+Monthly cash flow.
+
+Surplus/shortfall.
+
+Financial strengths and improvement areas.
+
+2. Financial Digital Twin
+
+"Explore how your financial life could change."
+
+Income.
+
+Expenses.
+
+Savings.
+
+Financial commitments.
+
+Scenario simulations.
+
+Financial health comparisons.
+
+3. Shadow Investment – Virtual Wallet
+
+"Practise investing without risking real money."
+
+Virtual balance.
+
+Total investment.
+
+Portfolio value.
+
+Asset allocation.
+
+Virtual purchases.
+
+Investment history.
+
+Virtual withdrawal.
+
+Virtual reward transactions.
+
+Preserve the existing fixed server-side 10% virtual reward system, atomic transactions and ledger integrity.
+
+4. Adaptive SIP Planner
+
+"Plan investments around your financial capacity."
+
+Fixed versus adaptive investment.
+
+Monthly contribution planning.
+
+Monthly surplus.
+
+Emergency savings.
+
+Pause/resume simulations.
+
+Investment impact charts.
+
+5. Financial Analytics
+
+"Understand your financial behaviour through meaningful insights."
+
+Financial trends.
+
+Expense analysis.
+
+Investment analytics.
+
+Cash-flow charts.
+
+Financial summaries.
+
+CSV export.
+
+9. AI FINANCIAL COMPANION – ALL 12 MODULES
+
+Preserve and expose all existing AI modules:
+
+Fear Detection.
+
+Financial Education.
+
+Adaptive Learning Path.
+
+Emergency Simulator.
+
+Panic Simulator.
+
+Parallel Financial Lives.
+
+Life Decision Simulator.
+
+Scam Awareness.
+
+Financial Goal Planning.
+
+Financial Insights.
+
+Financial Assessment.
+
+Multilingual Voice Companion.
+
+Create premium individual module cards.
+
+Each card should contain:
+
+Icon.
+
+Module name.
+
+Simple explanation.
+
+Explore button.
+
+Actual backend connection.
+
+Do not replace working Gemini tool-calling functionality with static responses.
+
+Preserve all 62 existing validated backend tools.
+
+Preserve Sarvam AI speech-to-text and text-to-speech functionality.
+
+10. WHY NIVESHSETU AI?
+
+Create a visually attractive section titled:
+
+"Why Choose NiveshSetu AI?"
+
+Explain our unique value proposition:
+
+Zero-real-money investment practice.
+
+Financial readiness assessment.
+
+Adaptive SIP simulations.
+
+Financial crisis simulations.
+
+Emergency preparedness.
+
+AI-powered financial education.
+
+Multilingual voice interaction.
+
+Scam awareness.
+
+Deterministic financial calculations.
+
+Offline learning fallback.
+
+Position NiveshSetu AI as a pre-investment financial literacy, readiness and simulation platform.
+
+Do not position it as a broker or claim to execute actual investments.
+
+Create a tasteful comparison with traditional investment execution platforms without unsupported competitor claims.
+
+11. REAL-LIFE FINANCIAL SCENARIOS
+
+Preserve existing scenarios and add a dedicated scenario exploration interface.
+
+Include:
+
+COVID-19 market crash.
+
+2008 global financial crisis.
+
+Market decline.
+
+Market recovery.
+
+Job loss.
+
+Medical emergency.
+
+Income reduction.
+
+Increased monthly expenses.
+
+Custom financial conditions.
+
+Clearly distinguish:
+
+Actual historical market data.
+
+Current market data.
+
+Hypothetical future simulations.
+
+Never present hypothetical future market scenarios as guaranteed predictions.
+
+12. GLOBAL DARK/LIGHT THEME
+
+Add a visible theme toggle in the top-right navigation.
+
+Light theme:
+
+Clean white surfaces.
+
+Deep navy text.
+
+Professional financial appearance.
+
+Dark theme:
+
+Deep navy/charcoal backgrounds.
+
+Elegant dark cards.
+
+High-contrast text.
+
+Subtle borders.
+
+Readable charts.
+
+Requirements:
+
+Global theme provider.
+
+Persistent preference.
+
+Smooth transitions.
+
+Fully themed charts.
+
+Themed forms and modals.
+
+Themed sidebar.
+
+Themed dropdowns.
+
+No unreadable text.
+
+The toggle must work throughout the complete application.
+
+13. DESIGN SYSTEM
+
+Design a distinctive premium fintech visual identity.
+
+Suggested colours:
+
+Primary: #14213D
+
+Secondary: #10B981
+
+Accent: #3B82F6
+
+Light background: #F7F9FC
+
+Dark background: #0B1220
+
+Use:
+
+Lucide icons.
+
+Premium typography.
+
+Consistent spacing.
+
+Elegant shadows.
+
+Rounded cards.
+
+Smooth animations.
+
+Responsive layouts.
+
+Modern data visualisations.
+
+Attractive loading skeletons.
+
+Toast notifications.
+
+Proper empty and error states.
+
+Avoid excessive gradients, unnecessary animations and overcrowded screens.
+
+The final product should look like a professionally designed fintech SaaS application.
+
+14. TECHNICAL ARCHITECTURE
+
+Maintain the existing architecture.
+
+React frontend:
+|
+|-- Node.js Authentication API
+|      |
+|      |-- Express
+|      |-- SQLite
+|      |-- bcrypt
+|      |-- JWT
+|
+|-- Existing FastAPI financial backend
+|
+|-- Financial services
+|-- Gemini AI
+|-- 62 backend tools
+|-- Sarvam AI
+|-- Virtual wallet
+|-- Financial simulations
+
+Keep the authentication database independent from the existing financial database.
+
+Implement appropriate user identity mapping without breaking existing profile functionality.
+
+15. SECURITY
+
+Implement:
+
+Password hashing.
+
+Secure session management.
+
+HTTP-only cookies.
+
+CSRF protection where required.
+
+Rate limiting.
+
+Input validation.
+
+Protected routes.
+
+Secure logout.
+
+Environment-based secrets.
+
+Correct CORS settings.
+
+Proper error handling.
+
+Do not expose sensitive credentials.
+
+Do not trust frontend-provided virtual wallet balances or reward amounts.
+
+16. RESPONSIVENESS
+
+The entire application must work on:
+
+Desktop.
+
+Laptop.
+
+Tablet.
+
+Mobile.
+
+Implement responsive sidebar, navigation drawer, cards, forms, charts and touch-friendly controls.
+
+17. IMPLEMENTATION PHASES
+
+PHASE 1: Complete existing codebase audit.
+
+PHASE 2: Independent authentication backend.
+
+PHASE 3: Premium login and registration UI.
+
+PHASE 4: Protected route integration.
+
+PHASE 5: Complete dashboard redesign.
+
+PHASE 6: Integrate all existing financial dashboards.
+
+PHASE 7: Integrate all 12 AI modules.
+
+PHASE 8: Global dark/light theme.
+
+PHASE 9: Responsive optimisation.
+
+PHASE 10: Security, integration and regression testing.
+
+18. STRICT PRESERVATION REQUIREMENTS
+
+This is extremely important:
+
+Preserve every existing financial feature.
+
+Preserve all existing backend endpoints.
+
+Preserve all existing AI tools.
+
+Preserve Gemini integration.
+
+Preserve Sarvam integration.
+
+Preserve virtual wallet operations.
+
+Preserve the 10% virtual reward logic.
+
+Preserve financial calculation accuracy.
+
+Preserve existing tests.
+
+Preserve demo mode.
+
+Preserve existing database migrations.
+
+Preserve the existing deployment configuration wherever possible.
+
+Do not delete existing functionality to make the redesign easier.
+
+Do not create duplicate routes unnecessarily.
+
+Do not change API contracts without a strong reason.
+
+Do not silently remove anything.
+
+19. FINAL ACCEPTANCE CRITERIA
+
+The implementation is complete only when:
+
+NiveshSetu AI branding is consistent everywhere.
+
+No Pehla Kadam branding remains.
+
+Registration works.
+
+Login works.
+
+Passwords are securely stored.
+
+Protected routes work.
+
+Logout works.
+
+Dashboard loads after authentication.
+
+All five existing dashboards remain functional.
+
+All 12 AI modules remain accessible.
+
+All 62 backend tools remain functional.
+
+Gemini integration works.
+
+Sarvam voice integration works.
+
+Virtual wallet remains functional.
+
+Existing financial simulations work.
+
+Dark mode works globally.
+
+Light mode works globally.
+
+User preferences persist.
+
+Mobile responsiveness is complete.
+
+Existing and new tests pass.
+
+20. FINAL DELIVERY
+
+At the end, provide:
+
+Complete implementation summary.
+
+Files created and modified.
+
+Authentication setup.
+
+Environment variable requirements.
+
+Local development commands.
+
+Deployment instructions for Vercel and the required backend hosting.
+
+Test results.
+
+Remaining production requirements.
+
+IMPORTANT DEPLOYMENT CONSIDERATION:
+
+The frontend is deployed on Vercel. Do not assume a persistent SQLite database or Express server can run reliably as a traditional long-running process inside Vercel's frontend deployment.
+
+Design the authentication service as a separately deployable backend service, or identify and implement a compatible hosting architecture without introducing Firebase or Supabase.
+
+Keep the deployed NiveshSetu AI website operational during development.
+
+FINAL DIRECTIVE:
+
+Build NiveshSetu AI into a complete, premium, secure and responsive fintech experience.
+
+The final result should be visually exceptional, technically reliable and fully integrated with the existing codebase.
+
+Do not stop at UI mockups. Implement actual working authentication, dashboard navigation, theme switching and all existing feature integrations.
+
+One product. One identity. NiveshSetu AI.
+
+21. REQUIRED CHAT, VOICE, LANGUAGE, THEME AND LIVE DATA WORK
+
+Resolve the authentication contradiction in this prompt by preserving and improving the authentication system that actually exists in the repository. Do not create a second Express/SQLite authentication service. The current codebase uses React/Vite and FastAPI with existing Supabase integration. Keep those contracts unless the audit finds a concrete defect and an explicit migration plan is provided.
+
+Chat language:
+
+Detect the language of each message and reply in the same language. English questions receive English answers, Hindi questions Hindi answers, and Hinglish questions Roman-script Hinglish answers. Support the existing locale list. Where detection is ambiguous, respect the selected locale. Preserve the input writing script and code-mixing style. Translate the interface separately from user and assistant message history.
+
+Fix new conversation creation, follow-up, retry, stop, and history flows. Handle server-sent event parsing, cancellation, duplicate sends, and visible errors. Do not claim Gemini is active when its credentials or service are unavailable. Local fallback answers must be clearly identified and follow the requested language.
+
+Voice:
+
+Voice input should show a transcript in the composer for review and provide a clear send action. Handle unsupported browsers, microphone permissions, unavailable devices, empty recordings, upload errors, and unavailable Sarvam service. Use browser speech recognition when supported. Stop microphone tracks on completion, cancellation, and unmount. Use browser speech synthesis when Sarvam TTS is unavailable. Never report placeholder or silent audio as successful speech. Map Hinglish to the supported Hindi speech locale.
+
+Global interface language:
+
+The language selector must work before sign-in and throughout the app. Persist it across routes and reloads. Localize authentication, headings, navigation, forms, errors, dialogs, controls, accessibility labels, chart labels, and empty states. Bundle reviewed translations for core flows so these remain translated when Sarvam is unavailable. Call Sarvam only when configured and only treat successful responses as translations. Preserve amounts, dates, product names, and financial disclaimers.
+
+Global light and dark theme:
+
+Provide a visible theme toggle on the sign-in screen and authenticated shell. Persist the setting across routes and reloads. Theme cards, forms, navigation, dialogs, charts, tooltips, empty states, and focus indicators. Check readable contrast in both themes.
+
+Live financial reference data:
+
+Use documented, authorized providers for NSE/BSE equities and indices, gold and silver prices, and bank fixed-deposit rates. Do not scrape where access is restricted or label delayed, historical, indicative, or simulated figures as live. For every quote show its provider, observation time and timezone, refresh cadence, and whether it is real-time, delayed, or indicative. For deposit rates show bank, tenure, customer category, effective date, source link, and applicable conditions. Check exchange data licensing and provider terms before publishing. Keep API keys on the server. When data is stale or unavailable, show that status clearly and never silently substitute simulated or historical data. Keep market reference data separate from virtual portfolios and historical scenarios.
+
+Final verification:
+
+Exercise English, Hindi, Hinglish, and each supported locale path. Verify chat creation, follow-up, history, retry, stream failure, voice transcript review, speech fallback, and language/theme persistence before and after sign-in. Confirm market-data labels disclose provenance and timestamps and show a stale or unavailable state when appropriate. Report tests actually run and any service or provider dependency that prevents verification.

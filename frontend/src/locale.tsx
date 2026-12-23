@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { Languages } from "lucide-react";
 import catalog from "./locale-catalog.json";
 import { bundled } from "./locale-bundled";
+import generated from "./locale-generated.json";
 
 export const languages = [
   ["en", "English"], ["hi", "हिन्दी"], ["hinglish", "Hinglish"],
@@ -68,7 +69,8 @@ export function translate(value: string, lang: Locale = active): string {
   if (lang === "en") return value;
   const text = clean(value);
   if (!known.has(text)) return value;
-  const translated = bundled[lang]?.[text] || cache.get(key(lang, text));
+  const generatedPack = generated as Record<string, Record<string, string>>;
+  const translated = bundled[lang]?.[text] || generatedPack[lang]?.[text] || cache.get(key(lang, text));
   if (!translated) { schedule(lang, text); return value; }
   return value.replace(value.trim(), translated);
 }

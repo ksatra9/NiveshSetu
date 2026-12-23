@@ -50,13 +50,13 @@ export function Results({
           });
         return (
           <section className="resultBlock" key={i}>
-            <b>{text(d.title) || text(d.question) || "Result"}</b>
+            <b><Localized>{text(d.title) || text(d.question) || "Result"}</Localized></b>
             {["value", "description", "subtitle", "progress"].map(
               (k) => text(d[k]) && <p key={k}>{text(d[k])}</p>,
             )}
             {items(d.metrics).map((m, j) => (
               <div key={j}>
-                {text(m.label)} · {text(m.value) || "Unavailable"}
+                {text(m.label)} · <Localized>{text(m.value) || "Unavailable"}</Localized>
               </div>
             ))}
             {items(d.messages ?? d.highlights).map((v, j) => (
@@ -82,7 +82,7 @@ export function Results({
                     {items(d.rows).map((row, j) => (
                       <tr key={j}>
                         {columns.map((k) => (
-                          <td key={k}>{text(row[k]) || "—"}</td>
+                          <td key={k}><Localized>{text(row[k]) || "—"}</Localized></td>
                         ))}
                       </tr>
                     ))}

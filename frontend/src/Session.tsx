@@ -69,12 +69,12 @@ export default function Session({
               <label><Localized>{"Password "}</Localized><input required type="password" minLength={6} name="password" />
               </label>
               <button type="button" onClick={() => change(!signup)}>
-                {signup ? "Already registered? Sign in" : "Create account"}
+                <Localized>{signup ? "Already registered? Sign in" : "Create account"}</Localized>
               </button>
             </>
           )}
           <button className="primary" disabled={busy}>
-            {demo ? "Enter demo" : signup ? "Sign up" : "Sign in"}
+            <Localized>{demo ? "Enter demo" : signup ? "Sign up" : "Sign in"}</Localized>
           </button>
         </form>
       )}

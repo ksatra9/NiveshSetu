@@ -12,6 +12,13 @@ export const languages = [
 export type Locale = typeof languages[number][0];
 const known = new Set<string>(catalog);
 const cache = new Map<string, string>();
+const cacheKey = "niveshsetu-translations-v1";
+try {
+  const saved = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+  for (const [id, value] of Object.entries(saved)) {
+    if (typeof value === "string") cache.set(id, value);
+  }
+} catch {}
 const pending = new Set<string>();
 const failed = new Set<string>();
 let active: Locale = "en";
@@ -49,6 +56,7 @@ async function flush() {
       if (typeof data.texts[i] === "string" && data.texts[i].trim()) cache.set(id, data.texts[i]);
       else failed.add(id);
     });
+    try { localStorage.setItem(cacheKey, JSON.stringify(Object.fromEntries(cache))); } catch {}
   } catch { ids.forEach(id => failed.add(id)); }
   finally {
     running = false;

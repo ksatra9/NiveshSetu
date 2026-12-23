@@ -2,6 +2,8 @@
 
 from typing import Optional
 from typing import Literal
+import re
+from concurrent.futures import ThreadPoolExecutor
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from app.database.auth import AuthenticatedUser, get_optional_user
@@ -57,9 +59,22 @@ def translate_ui(payload: UITranslation):
                 mode="code-mixed" if payload.language == "hinglish" else "modern-colloquial",
                 output_script="roman" if payload.language == "hinglish" else None,
             )
-            parts = result.get("translated_text", "").split(separator)
-            if result.get("mode") != "live" or len(parts) != len(group):
+            parts = re.split(r"\s*\|\|\|NVS\|\|\|\s*", result.get("translated_text", ""))
+            if result.get("mode") != "live":
                 return {"available": False, "texts": []}
+            if len(parts) != len(group):
+                def single(text):
+                    return client.translate(
+                        text, source_language_code="en-IN",
+                        target_language_code=target + "-IN",
+                        mode="code-mixed" if payload.language == "hinglish" else "modern-colloquial",
+                        output_script="roman" if payload.language == "hinglish" else None,
+                    )
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    singles = list(pool.map(single, group))
+                if any(item.get("mode") != "live" for item in singles):
+                    return {"available": False, "texts": []}
+                parts = [item.get("translated_text", "") for item in singles]
             out.extend(p.strip() for p in parts)
     except Exception:
         return {"available": False, "texts": []}

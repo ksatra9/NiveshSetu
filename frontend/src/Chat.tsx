@@ -89,14 +89,14 @@ function Answer({
         <div className="actions">
           {m.link && (
             <Link className="deepLink" to={"/" + m.link}>
-              {{
+              <Localized>{{
                 "adaptive-sip": "Monthly Investment Planner",
                 "digital-twin": "Try a Scenario",
                 "financial-readiness": "My Money Overview",
                 "compare-options": "Compare Options",
                 "learn-investing": "Learn Investing",
                 "learn-investing#quiz": "Take the learning quiz",
-              }[m.link] ?? "Explore"}<Localized>{" "}</Localized>
+              }[m.link] ?? "Explore"}</Localized><Localized>{" "}</Localized>
               <ArrowUpRight size={15} />
             </Link>
           )}
@@ -363,7 +363,7 @@ export default function Chat() {
               <Sparkles />
             </div>
             <h2><Localized>{"Your money questions deserve simple answers."}</Localized></h2>
-            <p><Localized>{"Hi "}</Localized>{p.name.trim().split(" ")[0]}<Localized>{"! Choose a topic to explore a guided example. "}</Localized></p>
+            <p><Localized>{"Hi "}</Localized><Localized>{p.name.trim().split(" ")[0]}</Localized><Localized>{"! Choose a topic to explore a guided example. "}</Localized></p>
             <div className="promptGrid">
               {[7, 8, 11, 3].map((n, i) => {
                 const Icon = [BookOpen, ShieldQuestion, Layers, ShieldAlert][i];
@@ -382,16 +382,16 @@ export default function Chat() {
                     </span>
                     <ArrowUpRight size={17} />
                     <b>
-                      {
+                      <Localized>{
                         [
                           "Compare options",
                           "Understand risk",
                           "Explore a scenario",
                           "Spot a scam",
                         ][i]
-                      }
+                      }</Localized>
                     </b>
-                    <span>{prompts[n]}</span>
+                    <span><Localized>{prompts[n]}</Localized></span>
                   </button>
                 );
               })}
@@ -452,7 +452,7 @@ export default function Chat() {
               <Grid2X2 size={15} /><Localized>{"Capabilities "}</Localized></button>
             {(messages.length ? [0, 7, 8, 6] : [0, 12, 6]).map((i) => (
               <button key={i} disabled={busy} onClick={() => ask(prompts[i])}>
-                {prompts[i]}
+                <Localized>{prompts[i]}</Localized>
               </button>
             ))}
           </div>
@@ -471,7 +471,7 @@ export default function Chat() {
                     ask(prompts[i]);
                   }}
                 >
-                  {prompts[i]}
+                  <Localized>{prompts[i]}</Localized>
                 </button>
               ))}
             </div>

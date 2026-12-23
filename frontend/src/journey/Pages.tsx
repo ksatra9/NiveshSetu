@@ -51,9 +51,9 @@ function Quiz() {
         <h2 className="statLabel">
           <GraduationCap /><Localized>{"Check your understanding "}</Localized></h2>
         <span className="sample">
-          {complete
+          <Localized>{complete
             ? "Quiz complete"
-            : "Question " + (step + 1) + " of " + quiz.length}<Localized>{" "}</Localized><Localized>{"· Score "}</Localized><Localized>{score}</Localized>/<Localized>{quiz.length}</Localized>
+            : "Question " + (step + 1) + " of " + quiz.length}</Localized><Localized>{" "}</Localized><Localized>{"· Score "}</Localized><Localized>{score}</Localized>/<Localized>{quiz.length}</Localized>
         </span>
       </div>
       <p><Localized>{"A short learning quiz. Your answers do not assess your suitability for an investment. "}</Localized></p>
@@ -74,12 +74,12 @@ function Quiz() {
         <div role="status">
           {answer !== undefined && (
             <Note>
-              {answer === item.correct
+              <Localized>{answer === item.correct
                 ? "Correct. "
-                : "The answer is “" + item.answers[item.correct] + "”. "}
+                : "The answer is “" + item.answers[item.correct] + "”. "}</Localized>
               <Localized>{item.why}</Localized><Localized>{" "}</Localized>
-              {complete &&
-                "Final score " + score + " out of " + quiz.length + "."}
+              <Localized>{complete &&
+                "Final score " + score + " out of " + quiz.length + "."}</Localized>
             </Note>
           )}
         </div>
@@ -94,7 +94,7 @@ function Quiz() {
             } else move(step + 1);
           }}
         >
-          {complete ? "Retry quiz" : "Next question"}
+          <Localized>{complete ? "Retry quiz" : "Next question"}</Localized>
           <ArrowRight size={16} />
         </button>
       )}
@@ -155,7 +155,7 @@ export function Learn() {
                 )
               }
             >
-              {done.length ? "Resume learning" : "Start learning"}
+              <Localized>{done.length ? "Resume learning" : "Start learning"}</Localized>
               <ArrowRight size={16} />
             </button>
           )}
@@ -184,7 +184,7 @@ export function Learn() {
         </div>
         {concern !== null && (
           <p role="status">
-            {concerns[concern][2]}<Localized>{" "}</Localized>
+            <Localized>{concerns[concern][2]}</Localized><Localized>{" "}</Localized>
             <button
               className="deepLink"
               onClick={() => read(concerns[concern][1])}
@@ -236,7 +236,7 @@ export function Learn() {
         >
           <div className="row">
             <span className="sample">
-              <BookOpen size={15} /><Localized>{"Lesson "}</Localized>{current + 1}<Localized>{" of "}</Localized><Localized>{lessons.length}</Localized>
+              <BookOpen size={15} /><Localized>{"Lesson "}</Localized><Localized>{current + 1}</Localized><Localized>{" of "}</Localized><Localized>{lessons.length}</Localized>
             </span>
             <a className="deepLink" href="#quiz"><Localized>{"Go to quiz "}</Localized><ArrowRight size={15} />
             </a>
@@ -345,8 +345,8 @@ export function Compare() {
               </div>
               {modes[filter][1].map((n) => (
                 <section key={n}>
-                  <h3>{topics[n]}</h3>
-                  <p>{facts[n]}</p>
+                  <h3><Localized>{topics[n]}</Localized></h3>
+                  <p><Localized>{facts[n]}</Localized></p>
                 </section>
               ))}
               <div className="refs">

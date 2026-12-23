@@ -116,22 +116,22 @@ export function Twin() {
               </span>
               <span>
                 <b>
-                  {
+                  <Localized>{
                     [
                       "What if my income stops?",
                       "What if I need money urgently?",
                       "What if the market falls?",
                     ][i]
-                  }
+                  }</Localized>
                 </b>
                 <small>
-                  {
+                  <Localized>{
                     [
                       "No income for 2 months",
                       "₹20,000 one-time bill",
                       "20% fall on ₹1,00,000",
                     ][i]
-                  }
+                  }</Localized>
                 </small>
               </span>
               <ArrowRight size={16} />
@@ -187,9 +187,9 @@ export function Twin() {
             <button className="primary full mt-5">
               <Play size={16} /><Localized>{"Run simulation "}</Localized></button>
             <p className="fine mt-3">
-              {draft !== run || amount !== starting
+              <Localized>{draft !== run || amount !== starting
                 ? "Settings changed. Run to update the results."
-                : "Choose a preset to run it instantly, or enter your own assumptions."}
+                : "Choose a preset to run it instantly, or enter your own assumptions."}</Localized>
             </p>
           </form>
         </Card>
@@ -325,7 +325,7 @@ export function Shadow() {
           <p><Localized>{"Virtual portfolio"}</Localized></p>
           <strong>{money(last?.Virtual ?? 0, 2)}</strong>
           <span>
-            {money(investedTotal, 2)}<Localized>{" invested · "}</Localized>{delta > 0 ? "+" : ""}
+            {money(investedTotal, 2)}<Localized>{" invested · "}</Localized><Localized>{delta > 0 ? "+" : ""}</Localized>
             {money(delta, 2)}<Localized>{" virtual gain/loss "}</Localized></span>
         </div>
         <div>
@@ -429,11 +429,11 @@ export function Shadow() {
             required
           />
           <button disabled={busy || walletBlocked}>
-            {walletOp === "invest"
+            <Localized>{walletOp === "invest"
               ? "Increase investment"
               : walletOp === "redeem"
                 ? "Reduce investment"
-                : "Add virtual funds"}
+                : "Add virtual funds"}</Localized>
           </button>
         </form>
         <div aria-live="polite" style={{ marginTop: 10 }}>
@@ -443,19 +443,19 @@ export function Shadow() {
             <span role="alert"><Localized>{"Only "}</Localized>{money(selectedAssetValue / 100, 2)}<Localized>{" is invested in this asset. Lower the amount to reduce your investment. "}</Localized></span>
           ) : walletAmtPaise > 0 ? (
             <small>
-              {walletOp === "invest"
+              <Localized>{walletOp === "invest"
                 ? `After investing: ${money(walletProjected / 100, 2)} cash left · ${money(investedProjected / 100, 2)} invested`
                 : walletOp === "redeem"
                   ? `After reducing: ${money(walletProjected / 100, 2)} cash left · ${money(investedProjected / 100, 2)} invested`
-                  : `After adding funds: ${money(walletProjected / 100, 2)} cash left`}
+                  : `After adding funds: ${money(walletProjected / 100, 2)} cash left`}</Localized>
             </small>
           ) : (
             <small>
-              {walletOp === "redeem"
+              <Localized>{walletOp === "redeem"
                 ? `You can reduce up to ${money(selectedAssetValue / 100, 2)} from this asset.`
                 : balance > 0
                   ? `You can invest up to ${money(balance / 100, 2)} more right now.`
-                  : "No virtual cash left to invest. Make a transaction or add virtual funds to continue."}
+                  : "No virtual cash left to invest. Make a transaction or add virtual funds to continue."}</Localized>
             </small>
           )}
         </div>
@@ -468,7 +468,7 @@ export function Shadow() {
           ))}
           {wallet.ledger.map((l, i) => (
             <p key={i}>
-              {l.entry_type === "virtual_adjustment" && l.amount < 0 ? "Expense" : l.entry_type.replaceAll("_", " ")} · {money(l.amount, 2)} →<Localized>{" "}</Localized>
+              <Localized>{l.entry_type === "virtual_adjustment" && l.amount < 0 ? "Expense" : l.entry_type.replaceAll("_", " ")}</Localized> · {money(l.amount, 2)} →<Localized>{" "}</Localized>
               {money(l.balance_after, 2)}
             </p>
           ))}
@@ -555,7 +555,7 @@ export function Shadow() {
                   <b><Localized>{"Virtual money added: "}</Localized>{money(rewardNotice.added, 2)}</b>
                   <br />
                   <small>
-                    <Localized>{rewardNotice.merchant}</Localized> ({money(rewardNotice.amount, 2)}<Localized>{") recorded "}</Localized>{rewardNotice.fromWallet ? " from your virtual wallet" : ""}<Localized>{". Your virtual cash and profile are updated. "}</Localized></small>
+                    <Localized>{rewardNotice.merchant}</Localized> ({money(rewardNotice.amount, 2)}<Localized>{") recorded "}</Localized><Localized>{rewardNotice.fromWallet ? " from your virtual wallet" : ""}</Localized><Localized>{". Your virtual cash and profile are updated. "}</Localized></small>
                 </span>
                 <button
                   type="button"
@@ -665,9 +665,9 @@ export function Shadow() {
                     </td>
                     <td><Localized>{t.category}</Localized></td>
                     <td>
-                      {t.paymentMethod === "virtual_wallet"
+                      <Localized>{t.paymentMethod === "virtual_wallet"
                         ? "Virtual wallet"
-                        : "External"}
+                        : "External"}</Localized>
                     </td>
                     <td>{money(t.paise / 100, 2)}</td>
                     <td className="positive">
@@ -818,11 +818,11 @@ export function Sip() {
                   <td>{money(r.Fixed)}</td>
                   <td>{money(r.Adaptive)}</td>
                   <td>
-                    {event && r.label === "M3"
+                    <Localized>{event && r.label === "M3"
                       ? "Emergency pause"
                       : r.Fixed === r.Adaptive
                         ? "Matches fixed"
-                        : "Limited by surplus"}
+                        : "Limited by surplus"}</Localized>
                   </td>
                 </tr>
               ))}
@@ -870,7 +870,7 @@ export function Analytics() {
       <div className="row">
         <div className="actions">
           <span className="sample">
-            {demo ? "Synthetic demo" : "Saved data"}
+            <Localized>{demo ? "Synthetic demo" : "Saved data"}</Localized>
           </span>
           {[3, 6].map((v) => (
             <button
@@ -997,7 +997,7 @@ export function Analytics() {
         <Portfolio />
         <Card
           title={translate("Spending alerts")}
-          extra={<span className="sample">{alerts.length+data.anomalies.length}<Localized>{" flagged"}</Localized></span>}
+          extra={<span className="sample"><Localized>{alerts.length+data.anomalies.length}</Localized><Localized>{" flagged"}</Localized></span>}
         >
           <p><Localized>{"We flag months when expenses including debt exceed 80% of income. "}</Localized></p>
           {data.anomalies.map((item,i)=><p key={i}><Localized>{item.date}</Localized> · <Localized>{item.category}</Localized> · {money(item.amount,2)}<Localized>{" was unusually high for the recorded purchases."}</Localized></p>)}
@@ -1005,9 +1005,9 @@ export function Analytics() {
             alerts.map((d) => (
               <div className="row py-4 border-b border-slate-100" key={d.label}>
                 <Localized>{d.label}</Localized> ·<Localized>{" "}</Localized>
-                {d.Income
+                <Localized>{d.Income
                   ? ((d.Expenses / d.Income) * 100).toFixed(1) + "%"
-                  : "No income"}
+                  : "No income"}</Localized>
                 <b>
                   {money(d.Expenses)}<Localized>{" spent of "}</Localized>{money(d.Income)}
                 </b>

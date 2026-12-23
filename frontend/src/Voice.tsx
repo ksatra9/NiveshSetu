@@ -72,7 +72,7 @@ export function Voice({
   }
   return (
     <button disabled={waiting} onClick={record}>
-      {recording ? "Stop recording" : waiting ? "Please wait…" : "Record voice"}
+      <Localized>{recording ? "Stop recording" : waiting ? "Please wait…" : "Record voice"}</Localized>
     </button>
   );
 }

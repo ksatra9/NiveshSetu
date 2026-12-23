@@ -1,5 +1,7 @@
 # NiveshSetu AI
 
+**Live demo** — [Open NiveshSetu AI](https://niveshsetu-ai.vercel.app)
+
 NiveshSetu is a financial education workspace for first-time investors. Learners can compare savings options, explore hypothetical emergencies, practise with virtual money, and plan contributions around their cash flow.
 
 ## Explore

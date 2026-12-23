@@ -169,7 +169,7 @@ function App({ sample }: { sample: boolean }) {
   if (!data)
     return (
       <div className="card" role="status">
-        {error || "Loading your workspace…"}
+        <Localized>{error || "Loading your workspace…"}</Localized>
         {error && <button onClick={() => location.reload()}><Localized>{"Retry"}</Localized></button>}
       </div>
     );
@@ -277,7 +277,7 @@ function App({ sample }: { sample: boolean }) {
         </button>
         <div className="demo">
           <FlaskConical size={17} /><Localized>{" "}</Localized>
-          {sample ? "Synthetic demo · Virtual only" : "Virtual only"}
+          <Localized>{sample ? "Synthetic demo · Virtual only" : "Virtual only"}</Localized>
         </div>
         <button className="profile" onClick={editor}>
           <span className="avatar">
@@ -324,9 +324,9 @@ function App({ sample }: { sample: boolean }) {
                   <h1><Localized>{page[1]}</Localized></h1>
                   <p>
                     <Localized>{page[4]}</Localized>
-                    {page === pages[0]
+                    <Localized>{page === pages[0]
                       ? ", " + demo.p.name.trim().split(" ")[0] + "."
-                      : ""}
+                      : ""}</Localized>
                   </p>
                 </div>
               </div>

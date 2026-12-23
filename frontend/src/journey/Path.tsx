@@ -43,7 +43,7 @@ export function Welcome() {
                 <Icon size={19} />
               </span>
               <span>
-                <small><Localized>{"Step "}</Localized>{i + 1}</small>
+                <small><Localized>{"Step "}</Localized><Localized>{i + 1}</Localized></small>
                 <Localized>{label}</Localized>
               </span>
             </Link>

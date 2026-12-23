@@ -162,7 +162,7 @@ export function Editor({
     [draft, set] = useState(p);
   return (
     <Modal title={translate("Edit profile")} close={close}>
-      <p>{demo ? "Use sample details only." : ""}<Localized>{" Expenses are monthly."}</Localized></p>
+      <p><Localized>{demo ? "Use sample details only." : ""}</Localized><Localized>{" Expenses are monthly."}</Localized></p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -174,7 +174,7 @@ export function Editor({
         <div className="fields my-5">
           {(["name", "goal"] as const).map((k) => (
             <label key={k}>
-              {k === "name" ? "Demo name" : "Financial goal"}
+              <Localized>{k === "name" ? "Demo name" : "Financial goal"}</Localized>
               <input
                 required
                 maxLength={40}

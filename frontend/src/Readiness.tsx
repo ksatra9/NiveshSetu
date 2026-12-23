@@ -34,7 +34,7 @@ export default function Readiness() {
       <div className="row snapshot">
         <h2><Localized>{"Your financial snapshot"}</Localized></h2>
         <span className="sample">
-          {demo ? "Synthetic demo" : "Saved profile"}
+          <Localized>{demo ? "Synthetic demo" : "Saved profile"}</Localized>
         </span>
       </div>
       <div className="overview">
@@ -42,11 +42,11 @@ export default function Readiness() {
           <div className="row">
             <h2><Localized>{"Readiness score"}</Localized></h2>
             <span className="statusPill">
-              {score >= 70
+              <Localized>{score >= 70
                 ? "On track"
                 : score >= 40
                   ? "Building momentum"
-                  : "Getting started"}
+                  : "Getting started"}</Localized>
             </span>
           </div>
           <div className="gauge">
@@ -98,16 +98,16 @@ export default function Readiness() {
           </div>
 
           <p>
-            {coverage === null
+            <Localized>{coverage === null
               ? "Enter essential expenses to see your savings cover."
               : "Savings cover " +
                 coverage.toFixed(1) +
-                " months of essentials and EMI."}<Localized>{" "}</Localized>
-            {surplus < 0
+                " months of essentials and EMI."}</Localized><Localized>{" "}</Localized>
+            <Localized>{surplus < 0
               ? "Spending exceeds income by " + money(-surplus) + "."
               : surplus
                 ? "You have " + money(surplus) + " left each month."
-                : "Income matches monthly spending."}
+                : "Income matches monthly spending."}</Localized>
           </p>
         </section>
         <section className="card cashPanel">
@@ -122,7 +122,7 @@ export default function Readiness() {
               <strong>{money(p.income)}</strong>
             </div>
             <div>
-              <p>{surplus < 0 ? "Shortfall" : "Surplus"}</p>
+              <p><Localized>{surplus < 0 ? "Shortfall" : "Surplus"}</Localized></p>
               <strong className={surplus < 0 ? "negative" : "positive"}>
                 {money(surplus)}
               </strong>
@@ -195,9 +195,9 @@ export default function Readiness() {
             </span><Localized>{"Emergency savings "}</Localized></div>
           <strong>{money(p.savings)}</strong>
           <p>
-            {coverage === null
+            <Localized>{coverage === null
               ? "No monthly essentials entered."
-              : coverage.toFixed(1) + " months of emergency coverage"}
+              : coverage.toFixed(1) + " months of emergency coverage"}</Localized>
           </p>
           <Link className="deepLink" to="/digital-twin"><Localized>{"Test a cash emergency "}</Localized><ArrowRight size={16} />
           </Link>
@@ -207,9 +207,9 @@ export default function Readiness() {
             <span className="icon violet">
               <Percent size={20} />
             </span><Localized>{"Debt ratio "}</Localized></div>
-          <strong>{ratio === null ? "N/A" : ratio.toFixed(1) + "%"}</strong>
+          <strong><Localized>{ratio === null ? "N/A" : ratio.toFixed(1) + "%"}</Localized></strong>
           <p>
-            {money(p.debt)}<Localized>{" in monthly repayments "}</Localized>{ratio === null ? " with no income." : "."}
+            {money(p.debt)}<Localized>{" in monthly repayments "}</Localized><Localized>{ratio === null ? " with no income." : "."}</Localized>
           </p>
           <div className="miniTrack" title={translate("Share of income used for debt")}>
             <span style={{ width: Math.min(100, ratio ?? 0) + "%" }} />

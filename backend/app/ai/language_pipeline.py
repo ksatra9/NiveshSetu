@@ -23,7 +23,8 @@ _HINGLISH_WORDS = {
     "hai", "nahi", "kya", "kaise", "bachat", "nivesh", "samajh", "karna", "chahiye", "mein", "se",
 }
 
-_LANG_TO_BCP47 = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN", "hinglish": "hi-IN"}
+_LANG_TO_BCP47 = {lang: lang + "-IN" for lang in ("en", "hi", "mr", "gu", "ta", "bn", "te", "kn", "ml", "pa", "od")}
+_LANG_TO_BCP47["hinglish"] = "hi-IN"
 
 
 @dataclass
@@ -135,7 +136,7 @@ class LanguagePipeline:
                 warnings=warnings,
             )
 
-        if target_language in ("hi", "mr"):
+        if target_language in _LANG_TO_BCP47 and target_language != "en":
             try:
                 raw = self.sarvam.translate(
                     text[:1900],

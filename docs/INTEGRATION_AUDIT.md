@@ -1,6 +1,6 @@
-﻿# Integration audit at 4e10e70
+# Integration audit at 4e10e70
 
-13 commits, 515 tracked files. ksatra9 contributed the Pehla Kadam practice experience, intelligence datasets, readiness rubric and wealth workflows. AWMM-22 contributed the FastAPI service, Gemini orchestrator, Sarvam and Supabase. Deepak Vishwakarma contributed the React workspace, companion, journey and crisis screens and copies of the services. Nine pre-existing local changes cover setup, scoring, auth and the Sarvam script.
+13 commits, 515 tracked files. ksatra9 contributed the NiveshSetu practice experience, intelligence datasets, readiness rubric and wealth workflows. AWMM-22 contributed the FastAPI service, Gemini orchestrator, Sarvam and Supabase. Deepak Vishwakarma contributed the React workspace, companion, journey and crisis screens and copies of the services. Nine pre-existing local changes cover setup, scoring, auth and the Sarvam script.
 
 ## Entry points and conflicts
 

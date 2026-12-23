@@ -1,11 +1,12 @@
 """Local financial data engine. Historical period labels are not trading dates."""
 import json
 import math
+import os
 import sqlite3
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "data" / "intelligence.json").read_text(encoding="utf-8"))
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS market_instruments (id TEXT PRIMARY KEY, name TEXT, unit TEXT);
@@ -29,7 +30,7 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 def connect(path=None):
-    path = path or ROOT / "backend" / "intelligence.sqlite3"
+    path = path or ("/tmp/intelligence.sqlite3" if os.getenv("VERCEL") else ROOT / "intelligence.sqlite3")
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)

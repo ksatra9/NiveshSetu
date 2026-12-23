@@ -36,7 +36,13 @@ _LANGUAGE_GUIDANCE = {
 
 def build_system_instruction(language: str = "en", context_summary: str = "") -> str:
     """Assemble the full Gemini system instruction with language and non-sensitive context framing."""
-    lang_note = _LANGUAGE_GUIDANCE.get(language, _LANGUAGE_GUIDANCE["en"])
+    regional = {"gu": "Gujarati", "ta": "Tamil", "bn": "Bengali", "te": "Telugu",
+                "kn": "Kannada", "ml": "Malayalam", "pa": "Punjabi", "od": "Odia"}
+    lang_note = _LANGUAGE_GUIDANCE.get(language)
+    if lang_note is None and language in regional:
+        lang_note = (f"Respond in clear, respectful {regional[language]}. Preserve financial "
+                     "terms, numbers, currency amounts and percentages exactly.")
+    lang_note = lang_note or _LANGUAGE_GUIDANCE["en"]
     parts = [NIVESHSETU_SYSTEM_PROMPT, f"\nLANGUAGE GUIDANCE:\n{lang_note}"]
     if context_summary.strip():
         parts.append(

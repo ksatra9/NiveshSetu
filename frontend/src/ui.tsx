@@ -1,3 +1,4 @@
+import { Localized, translate } from "./locale";
 import {
   createContext,
   useContext,
@@ -31,11 +32,11 @@ export function Card({
     <section className="card">
       {title && (
         <div className="row mb-4">
-          <h2>{title}</h2>
-          {extra}
+          <h2><Localized>{title}</Localized></h2>
+          <Localized>{extra}</Localized>
         </div>
       )}
-      {children}
+      <Localized>{children}</Localized>
     </section>
   );
 }
@@ -43,7 +44,7 @@ export function Note({ children }: { children: ReactNode }) {
   return (
     <div className="note">
       <Info size={17} />
-      <span>{children}</span>
+      <span><Localized>{children}</Localized></span>
     </div>
   );
 }
@@ -74,12 +75,12 @@ export function Modal({
     >
       <div className="p-5 sm:p-7">
         <div className="row mb-5">
-          <h2>{title}</h2>
-          <button aria-label="Close" onClick={close}>
+          <h2><Localized>{title}</Localized></h2>
+          <button aria-label={translate("Close")} onClick={close}>
             <X size={19} />
           </button>
         </div>
-        {children}
+        <Localized>{children}</Localized>
       </div>
     </dialog>
   );
@@ -101,7 +102,7 @@ export function Field({
 }) {
   return (
     <label>
-      {label}
+      <Localized>{label}</Localized>
       <input
         type="number"
         required
@@ -160,8 +161,8 @@ export function Editor({
   const { p, update } = useDemo(),
     [draft, set] = useState(p);
   return (
-    <Modal title="Edit profile" close={close}>
-      <p>{demo ? "Use sample details only." : ""} Expenses are monthly.</p>
+    <Modal title={translate("Edit profile")} close={close}>
+      <p>{demo ? "Use sample details only." : ""}<Localized>{" Expenses are monthly."}</Localized></p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -190,13 +191,9 @@ export function Editor({
                 type="checkbox"
                 checked={draft.consent}
                 onChange={(e) => set({ ...draft, consent: e.target.checked })}
-              />
-              Allow transaction analysis in chat
-            </label>
+              /><Localized>{"Allow transaction analysis in chat "}</Localized></label>
           )}
-          <label>
-            Income stability
-            <select
+          <label><Localized>{"Income stability "}</Localized><select
               value={draft.stability}
               onChange={(e) => set({ ...draft, stability: e.target.value })}
             >
@@ -207,12 +204,8 @@ export function Editor({
           </label>
         </div>
         <div className="row">
-          <button hidden={!demo} type="button" className="link" onClick={reset}>
-            Reset demo profile
-          </button>
-          <button disabled={busy} className="primary">
-            Save changes
-          </button>
+          <button hidden={!demo} type="button" className="link" onClick={reset}><Localized>{"Reset demo profile "}</Localized></button>
+          <button disabled={busy} className="primary"><Localized>{"Save changes "}</Localized></button>
         </div>
       </form>
     </Modal>
@@ -235,10 +228,10 @@ export function Stats({
                 <Icon size={18} />
               </span>
             )}
-            {k}
+            <Localized>{k}</Localized>
           </div>
-          <strong>{v}</strong>
-          {h && <p>{h}</p>}
+          <strong><Localized>{v}</Localized></strong>
+          {h && <p><Localized>{h}</Localized></p>}
         </Card>
       ))}
     </div>

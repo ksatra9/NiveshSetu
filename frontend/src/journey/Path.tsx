@@ -1,3 +1,4 @@
+import { Localized, translate } from "../locale";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -23,25 +24,18 @@ export function Welcome() {
   return (
     <section className="startPanel">
       <div className="pathHero">
-        <h2>Your first step towards understanding investing.</h2>
-        <p>
-          Learn how different ways of saving and investing work, explore risks,
-          and practise with virtual money.
-        </p>
+        <h2><Localized>{"Your first step towards understanding investing."}</Localized></h2>
+        <p><Localized>{"Learn how different ways of saving and investing work, explore risks, and practise with virtual money. "}</Localized></p>
         <div className="actions">
-          <Link className="pathPrimary" to="/learn-investing">
-            Start learning <ArrowRight size={17} />
+          <Link className="pathPrimary" to="/learn-investing"><Localized>{"Start learning "}</Localized><ArrowRight size={17} />
           </Link>
-          <Link className="pathSecondary" to="/compare-options">
-            Compare FD, gold and mutual funds
-          </Link>
+          <Link className="pathSecondary" to="/compare-options"><Localized>{"Compare FD, gold and mutual funds "}</Localized></Link>
         </div>
         <Link className="deepLink" to="/shadow-investment">
-          <Coins size={17} />
-          Try with virtual money <ArrowUpRight size={15} />
+          <Coins size={17} /><Localized>{"Try with virtual money "}</Localized><ArrowUpRight size={15} />
         </Link>
       </div>
-      <ol aria-label="Your learning journey">
+      <ol aria-label={translate("Your learning journey")}>
         {steps.map(([Icon, label, to], i) => (
           <li key={label}>
             <Link to={to}>
@@ -49,8 +43,8 @@ export function Welcome() {
                 <Icon size={19} />
               </span>
               <span>
-                <small>Step {i + 1}</small>
-                {label}
+                <small><Localized>{"Step "}</Localized>{i + 1}</small>
+                <Localized>{label}</Localized>
               </span>
             </Link>
           </li>
@@ -63,10 +57,8 @@ export function NextSteps() {
   return (
     <section id="next-steps" className="stack">
       <div>
-        <h2>Choose your next step</h2>
-        <p>
-          It’s fine to keep saving or take more time. No investment is required.
-        </p>
+        <h2><Localized>{"Choose your next step"}</Localized></h2>
+        <p><Localized>{"It’s fine to keep saving or take more time. No investment is required. "}</Localized></p>
       </div>
       <div className="quickGrid">
         {(
@@ -94,22 +86,19 @@ export function NextSteps() {
           <Link className="card stepLink" to={to} key={label}>
             <Icon size={20} />
             <span>
-              <b>{label}</b>
-              <small>{desc}</small>
+              <b><Localized>{label}</Localized></b>
+              <small><Localized>{desc}</Localized></small>
             </span>
             <ArrowUpRight size={16} />
           </Link>
         ))}
       </div>
-      <p>
-        For guidance about your own investments, you can speak with a{" "}
+      <p><Localized>{"For guidance about your own investments, you can speak with a"}</Localized><Localized>{" "}</Localized>
         <a
           href="https://investor.sebi.gov.in/investment_advisor.html"
           target="_blank"
           rel="noreferrer"
-        >
-          SEBI-registered investment adviser
-        </a>
+        ><Localized>{"SEBI-registered investment adviser "}</Localized></a>
         .
       </p>
     </section>
@@ -119,11 +108,10 @@ export function Continue({ to, label }: { to: string; label: string }) {
   return (
     <div className="actions pathContinue">
       <Link className="pathPrimary" to={to}>
-        {label}
+        <Localized>{label}</Localized>
         <ArrowRight size={16} />
       </Link>
-      <Link className="deepLink" to="/financial-readiness#next-steps">
-        Choose another next step <ArrowUpRight size={16} />
+      <Link className="deepLink" to="/financial-readiness#next-steps"><Localized>{"Choose another next step "}</Localized><ArrowUpRight size={16} />
       </Link>
     </div>
   );

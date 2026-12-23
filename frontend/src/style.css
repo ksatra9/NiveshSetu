@@ -1,4 +1,28 @@
 @import "tailwindcss";
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.languagePicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d4e1ef;
+  border-radius: 12px;
+  padding: 5px 9px;
+  color: #075ada;
+  background: #fff;
+}
+.languagePicker select {
+  border: 0;
+  background: transparent;
+  color: #10284c;
+  font: inherit;
+  cursor: pointer;
+  max-width: 112px;
+}
 :root {
   font-family: "Plus Jakarta Sans Variable", sans-serif;
   color: #10284c;

@@ -19,7 +19,7 @@ export function Icon({ name }: { name: keyof typeof paths }) {
 }
 
 export function Brand() {
-  return <span className="brand"><img src="/mark.svg" alt="" width="36" height="36" /><span>Pehla Kadam</span></span>;
+  return <span className="brand"><img src="/mark.svg" alt="" width="36" height="36" /><span>NiveshSetu</span></span>;
 }
 
 export function Units({ price, compact = false }: { price: number; compact?: boolean }) {

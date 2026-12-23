@@ -1,0 +1,104 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { Languages } from "lucide-react";
+import catalog from "./locale-catalog.json";
+import { bundled } from "./locale-bundled";
+
+export const languages = [
+  ["en", "English"], ["hi", "हिन्दी"], ["hinglish", "Hinglish"],
+  ["mr", "मराठी"], ["gu", "ગુજરાતી"], ["ta", "தமிழ்"],
+  ["bn", "বাংলা"], ["te", "తెలుగు"], ["kn", "ಕನ್ನಡ"],
+  ["ml", "മലയാളം"], ["pa", "ਪੰਜਾਬੀ"], ["od", "ଓଡ଼ିଆ"],
+] as const;
+export type Locale = typeof languages[number][0];
+const known = new Set<string>(catalog);
+const cache = new Map<string, string>();
+const pending = new Set<string>();
+const failed = new Set<string>();
+let active: Locale = "en";
+let notify = () => {};
+let timer: ReturnType<typeof setTimeout> | undefined;
+let running = false;
+const storageKey = "niveshsetu-language";
+const key = (lang: Locale, text: string) => lang + "|" + text;
+const clean = (s: string) => s.trim().replace(/\s+/g, " ");
+
+function schedule(lang: Locale, text: string) {
+  const id = key(lang, text);
+  if (failed.has(id) || cache.has(id)) return;
+  pending.add(id);
+  clearTimeout(timer);
+  timer = setTimeout(() => void flush(), 120);
+}
+async function flush() {
+  if (running || !pending.size) return;
+  running = true;
+  const ids = [...pending].filter(x => x.startsWith(active + "|")).slice(0, 20);
+  ids.forEach(id => pending.delete(id));
+  if (!ids.length) { running = false; return; }
+  const lang = active;
+  const texts = ids.map(x => x.slice(lang.length + 1));
+  try {
+    const res = await fetch("/api/language/ui", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language: lang, texts }),
+      signal: AbortSignal.timeout(45000),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.available || !Array.isArray(data.texts)) throw Error();
+    ids.forEach((id, i) => {
+      if (typeof data.texts[i] === "string" && data.texts[i].trim()) cache.set(id, data.texts[i]);
+      else failed.add(id);
+    });
+  } catch { ids.forEach(id => failed.add(id)); }
+  finally {
+    running = false;
+    notify();
+    if (pending.size) void flush();
+  }
+}
+export function translate(value: string, lang: Locale = active): string {
+  if (lang === "en") return value;
+  const text = clean(value);
+  if (!known.has(text)) return value;
+  const translated = bundled[lang]?.[text] || cache.get(key(lang, text));
+  if (!translated) { schedule(lang, text); return value; }
+  return value.replace(value.trim(), translated);
+}
+const LocaleContext = createContext<{ language: Locale; setLanguage: (l: Locale) => void; revision: number }>({
+  language: "en", setLanguage: () => {}, revision: 0,
+});
+export const useLocale = () => useContext(LocaleContext);
+export function LocaleProvider({ children }: { children: ReactNode }) {
+  const [language, set] = useState<Locale>(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      return languages.find(([id]) => id === saved)?.[0] || "en";
+    } catch { return "en"; }
+  });
+  const [revision, bump] = useState(0);
+  active = language;
+  useEffect(() => {
+    notify = () => bump(x => x + 1);
+    return () => { notify = () => {}; };
+  }, []);
+  useEffect(() => { document.documentElement.lang = language === "hinglish" ? "hi-Latn" : language; }, [language]);
+  function setLanguage(l: Locale) {
+    active = l;
+    pending.clear();
+    set(l);
+    try { localStorage.setItem(storageKey, l); } catch {}
+  }
+  return <LocaleContext.Provider value={{ language, setLanguage, revision }}>{children}</LocaleContext.Provider>;
+}
+export function Localized({ children }: { children: ReactNode }) {
+  const { language } = useLocale();
+  return <>{typeof children === "string" ? translate(children, language) : children}</>;
+}
+export function LanguagePicker() {
+  const { language, setLanguage } = useLocale();
+  return <label className="languagePicker"><Languages size={17} aria-hidden />
+    <select aria-label="Language" value={language} onChange={e => setLanguage(e.target.value as Locale)}>
+      {languages.map(([id, label]) => <option value={id} key={id}>{label}</option>)}
+    </select>
+  </label>;
+}

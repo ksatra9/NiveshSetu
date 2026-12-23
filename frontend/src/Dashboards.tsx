@@ -1,3 +1,4 @@
+import { Localized, translate } from "./locale";
 import { useWorkspace, api, saveProfile, monthly } from "./api";
 import { Continue } from "./journey/Path";
 import { Link } from "react-router-dom";
@@ -63,17 +64,16 @@ export function Twin() {
   return (
     <>
       <div className="row">
-        <span className="sample">Hypothetical scenarios</span>
-        <Link className="deepLink" to="/ai-companion#crisis">
-          Explore the 2020 decline and cash emergencies <ArrowRight size={16} />
+        <span className="sample"><Localized>{"Hypothetical scenarios"}</Localized></span>
+        <Link className="deepLink" to="/ai-companion#crisis"><Localized>{"Explore the 2020 decline and cash emergencies "}</Localized><ArrowRight size={16} />
         </Link>
       </div>
       <details className="card">
-        <summary>Saved simulations ({data.simulations.length})</summary>
+        <summary><Localized>{"Saved simulations ("}</Localized><Localized>{data.simulations.length}</Localized>)</summary>
         {data.simulations.map((item) => (
           <details key={item.created_at}>
             <summary>
-              {item.title} · {item.created_at.slice(0, 10)}
+              <Localized>{item.title}</Localized> · {item.created_at.slice(0, 10)}
             </summary>
             <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
               {JSON.stringify(
@@ -95,14 +95,12 @@ export function Twin() {
               "Saved projection",
             )
           }
-        >
-          Save 5-year projection · 8% growth, 6% inflation
-        </button>
+        ><Localized>{"Save 5-year projection · 8% growth, 6% inflation "}</Localized></button>
       </details>
       <div
         className="scenarioChoices"
         role="group"
-        aria-label="Choose a scenario"
+        aria-label={translate("Choose a scenario")}
       >
         {presets.map(([label, s], i) => {
           const Icon = [BriefcaseBusiness, Stethoscope, TrendingDown][i];
@@ -143,12 +141,10 @@ export function Twin() {
       </div>
       <div className="workbench">
         <Card
-          title="Scenario settings"
+          title={translate("Scenario settings")}
           extra={
             <button className="deepLink" onClick={() => choose(baseline)}>
-              <RotateCcw size={15} />
-              Reset
-            </button>
+              <RotateCcw size={15} /><Localized>{"Reset "}</Localized></button>
           }
         >
           <form
@@ -189,9 +185,7 @@ export function Twin() {
               ))}
             </div>
             <button className="primary full mt-5">
-              <Play size={16} />
-              Run simulation
-            </button>
+              <Play size={16} /><Localized>{"Run simulation "}</Localized></button>
             <p className="fine mt-3">
               {draft !== run || amount !== starting
                 ? "Settings changed. Run to update the results."
@@ -200,13 +194,11 @@ export function Twin() {
           </form>
         </Card>
         <Card
-          title="Before and after"
-          extra={<span className="sample">{run.duration} months</span>}
+          title={translate("Before and after")}
+          extra={<span className="sample"><Localized>{run.duration}</Localized><Localized>{" months"}</Localized></span>}
         >
           <p role="status" ref={results} style={{ scrollMarginTop: 80 }}>
-            {run.loss}% income loss · {money(run.cost)} expense · {run.drop}%
-            market decline
-          </p>
+            <Localized>{run.loss}</Localized><Localized>{"% income loss · "}</Localized>{money(run.cost)}<Localized>{" expense · "}</Localized><Localized>{run.drop}</Localized><Localized>{"% market decline "}</Localized></p>
           <div className="comparisonRows">
             {(
               [
@@ -228,44 +220,29 @@ export function Twin() {
               <div key={label}>
                 <span className="statLabel">
                   <Icon size={18} />
-                  {label}
+                  <Localized>{label}</Localized>
                 </span>
-                <span>{start}</span>
+                <span><Localized>{start}</Localized></span>
                 <ArrowRight size={17} />
-                <b>{end}</b>
+                <b><Localized>{end}</Localized></b>
               </div>
             ))}
           </div>
-          <p className="example marketLine">
-            Hypothetical market loss of{" "}
-            {money(market.loss, Number.isInteger(market.loss) ? 0 : 2)}.
-            Individual mutual funds can move differently. This market change
-            does not reduce bank cash or fixed deposits.
-          </p>
+          <p className="example marketLine"><Localized>{"Hypothetical market loss of"}</Localized><Localized>{" "}</Localized>
+            {money(market.loss, Number.isInteger(market.loss) ? 0 : 2)}<Localized>{". Individual mutual funds can move differently. This market change does not reduce bank cash or fixed deposits. "}</Localized></p>
           {peakGap > 0 ? (
-            <div className="warning">
-              Uncovered expenses reach {money(peakGap)}. At the end of this
-              period, {money(end.Gap)} remains unpaid.
-            </div>
+            <div className="warning"><Localized>{"Uncovered expenses reach "}</Localized>{money(peakGap)}<Localized>{". At the end of this period, "}</Localized>{money(end.Gap)}<Localized>{" remains unpaid. "}</Localized></div>
           ) : (
-            <p className="positive">
-              No unpaid expenses at the end of this period.
-            </p>
+            <p className="positive"><Localized>{"No unpaid expenses at the end of this period. "}</Localized></p>
           )}
         </Card>
       </div>
-      <Card title="Monthly balances">
+      <Card title={translate("Monthly balances")}>
         <Chart data={rows} keys={["Cash", "Virtual", "Gap"]} />
         <details className="mt-4">
-          <summary>
-            Simulation assumptions <ChevronDown size={15} />
+          <summary><Localized>{"Simulation assumptions "}</Localized><ChevronDown size={15} />
           </summary>
-          <p>
-            Each month adds reduced income less normal expenses to cash. The
-            one-time expense and decline occur in month one. This separate
-            {money(starting)} virtual example stays invested. Coverage equals
-            cash divided by monthly essentials and EMI.
-          </p>
+          <p><Localized>{"Each month adds reduced income less normal expenses to cash. The one-time expense and decline occur in month one. This separate "}</Localized>{money(starting)}<Localized>{" virtual example stays invested. Coverage equals cash divided by monthly essentials and EMI. "}</Localized></p>
         </details>
       </Card>
       <Continue to="/shadow-investment" label="Practise with virtual money" />
@@ -344,46 +321,41 @@ export function Shadow() {
       <div className="portfolioBanner">
         <div>
           <span className="statusPill">
-            <Coins size={16} />
-            Virtual only · No real money moves.
-          </span>
-          <p>Virtual portfolio</p>
+            <Coins size={16} /><Localized>{"Virtual only · No real money moves. "}</Localized></span>
+          <p><Localized>{"Virtual portfolio"}</Localized></p>
           <strong>{money(last?.Virtual ?? 0, 2)}</strong>
           <span>
-            {money(investedTotal, 2)} invested · {delta > 0 ? "+" : ""}
-            {money(delta, 2)} virtual gain/loss
-          </span>
+            {money(investedTotal, 2)}<Localized>{" invested · "}</Localized>{delta > 0 ? "+" : ""}
+            {money(delta, 2)}<Localized>{" virtual gain/loss "}</Localized></span>
         </div>
         <div>
-          <p>Total virtual rewards</p>
+          <p><Localized>{"Total virtual rewards"}</Localized></p>
           <strong>{money(last?.Contributed ?? 0, 2)}</strong>
-          <span>Across {tx.length} virtual transactions</span>
+          <span><Localized>{"Across "}</Localized><Localized>{tx.length}</Localized><Localized>{" virtual transactions"}</Localized></span>
         </div>
         <div className="roundExample">
-          <p>Available virtual cash</p>
+          <p><Localized>{"Available virtual cash"}</Localized></p>
           <strong>{money(balance / 100, 2)}</strong>
 
-          <span>
-            Bonus virtual money is added to your profile automatically with each transaction.
-          </span>
+          <span><Localized>{"Bonus virtual money is added to your profile automatically with each transaction. "}</Localized></span>
         </div>
       </div>
-      <Card title="Virtual wallet">
+      <Card title={translate("Virtual wallet")}>
         <div className="row" style={{ flexWrap: "wrap", gap: 16, marginBottom: 14 }}>
           <div>
-            <small>Virtual cash left</small>
+            <small><Localized>{"Virtual cash left"}</Localized></small>
             <div><b>{money(balance / 100, 2)}</b></div>
           </div>
           <div>
-            <small>Total invested</small>
+            <small><Localized>{"Total invested"}</Localized></small>
             <div><b>{money(investedTotal, 2)}</b></div>
           </div>
           <div>
-            <small>Portfolio value</small>
+            <small><Localized>{"Portfolio value"}</Localized></small>
             <div><b>{money(wallet.portfolio_total_value, 2)}</b></div>
           </div>
           <div>
-            <small>Available to invest more</small>
+            <small><Localized>{"Available to invest more"}</Localized></small>
             <div><b>{money(balance / 100, 2)}</b></div>
           </div>
         </div>
@@ -409,7 +381,7 @@ export function Shadow() {
           }}
         >
           <select
-            aria-label="Operation"
+            aria-label={translate("Operation")}
             name="operation"
             value={walletOp}
             disabled={busy}
@@ -423,7 +395,7 @@ export function Shadow() {
           </select>
           {walletOp !== "deposit" && (
             <select
-              aria-label="Virtual asset"
+              aria-label={translate("Virtual asset")}
               name="asset"
               value={walletAsset}
               disabled={busy}
@@ -437,7 +409,7 @@ export function Shadow() {
           )}
           <input
             name="amount"
-            aria-label="Virtual amount"
+            aria-label={translate("Virtual amount")}
             type="number"
             min=".01"
             step=".01"
@@ -466,13 +438,9 @@ export function Shadow() {
         </form>
         <div aria-live="polite" style={{ marginTop: 10 }}>
           {investInsufficient ? (
-            <span role="alert">
-              Insufficient virtual cash to invest. You have {money(balance / 100, 2)} left — add virtual funds or lower the amount.
-            </span>
+            <span role="alert"><Localized>{"Insufficient virtual cash to invest. You have "}</Localized>{money(balance / 100, 2)}<Localized>{" left — add virtual funds or lower the amount. "}</Localized></span>
           ) : redeemInsufficient ? (
-            <span role="alert">
-              Only {money(selectedAssetValue / 100, 2)} is invested in this asset. Lower the amount to reduce your investment.
-            </span>
+            <span role="alert"><Localized>{"Only "}</Localized>{money(selectedAssetValue / 100, 2)}<Localized>{" is invested in this asset. Lower the amount to reduce your investment. "}</Localized></span>
           ) : walletAmtPaise > 0 ? (
             <small>
               {walletOp === "invest"
@@ -492,15 +460,15 @@ export function Shadow() {
           )}
         </div>
         <details>
-          <summary>Holdings and ledger</summary>
+          <summary><Localized>{"Holdings and ledger"}</Localized></summary>
           {wallet.holdings.map((h, i) => (
             <p key={i}>
-              {h.asset_name} · {money(h.current_value, 2)}
+              <Localized>{h.asset_name}</Localized> · {money(h.current_value, 2)}
             </p>
           ))}
           {wallet.ledger.map((l, i) => (
             <p key={i}>
-              {l.entry_type === "virtual_adjustment" && l.amount < 0 ? "Expense" : l.entry_type.replaceAll("_", " ")} · {money(l.amount, 2)} →{" "}
+              {l.entry_type === "virtual_adjustment" && l.amount < 0 ? "Expense" : l.entry_type.replaceAll("_", " ")} · {money(l.amount, 2)} →<Localized>{" "}</Localized>
               {money(l.balance_after, 2)}
             </p>
           ))}
@@ -508,21 +476,19 @@ export function Shadow() {
       </Card>
       {demo && missing.length > 0 && (
         <div className="row">
-          <p>Explore more examples without changing your existing purchases.</p>
+          <p><Localized>{"Explore more examples without changing your existing purchases."}</Localized></p>
           <button
             onClick={() => {
               show("All");
               update({ tx: [...tx, ...missing] }, "Sample purchases added");
             }}
-          >
-            Load recorded purchases
-          </button>
+          ><Localized>{"Load recorded purchases "}</Localized></button>
         </div>
       )}
       <div className="workbench reverse">
         <Portfolio />
         <Card
-          title="Add virtual transaction"
+          title={translate("Add virtual transaction")}
           extra={<ReceiptText color="#1466e8" />}
         >
           <form
@@ -586,45 +552,35 @@ export function Shadow() {
                 }}
               >
                 <span>
-                  <b>Virtual money added: {money(rewardNotice.added, 2)}</b>
+                  <b><Localized>{"Virtual money added: "}</Localized>{money(rewardNotice.added, 2)}</b>
                   <br />
                   <small>
-                    {rewardNotice.merchant} ({money(rewardNotice.amount, 2)}) recorded
-                    {rewardNotice.fromWallet ? " from your virtual wallet" : ""}. Your virtual cash and profile are updated.
-                  </small>
+                    <Localized>{rewardNotice.merchant}</Localized> ({money(rewardNotice.amount, 2)}<Localized>{") recorded "}</Localized>{rewardNotice.fromWallet ? " from your virtual wallet" : ""}<Localized>{". Your virtual cash and profile are updated. "}</Localized></small>
                 </span>
                 <button
                   type="button"
-                  aria-label="Dismiss message"
+                  aria-label={translate("Dismiss message")}
                   onClick={() => setRewardNotice(null)}
-                >
-                  OK
-                </button>
+                ><Localized>{"OK "}</Localized></button>
               </div>
             )}
-            <label>
-              Payment source
-              <select value={payFromWallet ? "wallet" : "external"}
+            <label><Localized>{"Payment source "}</Localized><select value={payFromWallet ? "wallet" : "external"}
                 disabled={busy}
                 onChange={e => setPayFromWallet(e.target.value === "wallet")}>
                 <option value="wallet">Virtual wallet</option>
                 <option value="external">Paid elsewhere</option>
               </select>
             </label>
-            <label>
-              Merchant
-              <input
+            <label><Localized>{"Merchant "}</Localized><input
                 required
                 name="merchant"
                 maxLength={50}
                 pattern=".*\S.*"
-                placeholder="Sample shop"
+                placeholder={translate("Sample shop")}
               />
             </label>
             <div className="fields">
-              <label>
-                Category
-                <select name="category">
+              <label><Localized>{"Category "}</Localized><select name="category">
                   {["Groceries", "Dining", "Health", "Travel", "Other"].map(
                     (c) => (
                       <option key={c}>{c}</option>
@@ -632,9 +588,7 @@ export function Shadow() {
                   )}
                 </select>
               </label>
-              <label>
-                Date
-                <input
+              <label><Localized>{"Date "}</Localized><input
                   required
                   type="date"
                   name="date"
@@ -651,26 +605,24 @@ export function Shadow() {
             />
             <div aria-live="polite">
               {insufficient ? (
-                <span role="alert">Insufficient virtual cash. Add virtual funds above or choose Paid elsewhere.</span>
+                <span role="alert"><Localized>{"Insufficient virtual cash. Add virtual funds above or choose Paid elsewhere."}</Localized></span>
               ) : (
                 <div className="row">
-                  <span>Available virtual cash</span>
+                  <span><Localized>{"Available virtual cash"}</Localized></span>
                   <b>{money(balance / 100, 2)}</b>
                 </div>
               )}
             </div>
             <button className="primary" disabled={busy || insufficient}>
-              <Plus size={16} />
-              Add transaction
-            </button>
+              <Plus size={16} /><Localized>{"Add transaction "}</Localized></button>
           </form>
         </Card>
       </div>
       <Card
-        title="Transactions"
+        title={translate("Transactions")}
         extra={
           <select
-            aria-label="Filter by category"
+            aria-label={translate("Filter by category")}
             className="small"
             value={filter}
             onChange={(e) => show(e.target.value)}
@@ -684,10 +636,7 @@ export function Shadow() {
         }
       >
         {!visible.length && (
-          <p>
-            No matching transactions. Add a sample purchase or change the
-            filter.
-          </p>
+          <p><Localized>{"No matching transactions. Add a sample purchase or change the filter. "}</Localized></p>
         )}
         <div className="scroll">
           <table>
@@ -695,7 +644,7 @@ export function Shadow() {
               <tr>
                 {["Date", "Merchant", "Category", "Payment", "Amount", "Virtual added"].map(
                   (k) => (
-                    <th key={k}>{k}</th>
+                    <th key={k}><Localized>{k}</Localized></th>
                   ),
                 )}
               </tr>
@@ -705,16 +654,16 @@ export function Shadow() {
                 const Icon = merchants[t.category] ?? Store;
                 return (
                   <tr key={i}>
-                    <td>{t.date}</td>
+                    <td><Localized>{t.date}</Localized></td>
                     <td>
                       <span className="statLabel">
                         <span className="icon blue">
                           <Icon size={16} />
                         </span>
-                        {t.merchant} · {t.source}
+                        <Localized>{t.merchant}</Localized> · <Localized>{t.source}</Localized>
                       </span>
                     </td>
-                    <td>{t.category}</td>
+                    <td><Localized>{t.category}</Localized></td>
                     <td>
                       {t.paymentMethod === "virtual_wallet"
                         ? "Virtual wallet"
@@ -730,10 +679,7 @@ export function Shadow() {
             </tbody>
           </table>
         </div>
-        <p className="mt-4">
-          These purchases are simulated. No account is connected. Virtual
-          outcomes do not predict real returns.
-        </p>
+        <p className="mt-4"><Localized>{"These purchases are simulated. No account is connected. Virtual outcomes do not predict real returns. "}</Localized></p>
       </Card>
       <Continue to="/adaptive-sip" label="Explore monthly contributions" />
     </>
@@ -758,12 +704,7 @@ export function Sip() {
   const rows = sip(p, fixed, months, event);
   return (
     <>
-      <Note>
-        A SIP lets you invest a chosen amount regularly in a mutual fund. Its
-        value can rise or fall. “Adaptive” means the example adjusts to what’s
-        left after bills. These totals show contributions only. Returns are not
-        guaranteed and no real SIP changes.
-      </Note>
+      <Note><Localized>{"A SIP lets you invest a chosen amount regularly in a mutual fund. Its value can rise or fall. “Adaptive” means the example adjusts to what’s left after bills. These totals show contributions only. Returns are not guaranteed and no real SIP changes. "}</Localized></Note>
       <Stats
         items={[
           [
@@ -787,7 +728,7 @@ export function Sip() {
         ]}
       />
       <div className="workbench">
-        <Card title="Contribution settings">
+        <Card title={translate("Contribution settings")}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -825,8 +766,7 @@ export function Sip() {
               />
             </div>
             <details className="budgetSettings">
-              <summary>
-                Edit monthly budget & savings <ChevronDown size={15} />
+              <summary><Localized>{"Edit monthly budget & savings "}</Localized><ChevronDown size={15} />
               </summary>
               <div className="fields mt-4">
                 <ProfileFields compact p={draft} set={set} />
@@ -838,52 +778,43 @@ export function Sip() {
                   type="checkbox"
                   checked={event}
                   onChange={(e) => toggle(e.target.checked)}
-                />
-                Simulate an emergency in month 3
-              </label>
-              <button disabled={busy} className="primary">
-                Update profile & compare
-              </button>
+                /><Localized>{"Simulate an emergency in month 3 "}</Localized></label>
+              <button disabled={busy} className="primary"><Localized>{"Update profile & compare "}</Localized></button>
               <details>
-                <summary>Virtual contribution history</summary>
+                <summary><Localized>{"Virtual contribution history"}</Localized></summary>
                 {data.sip.history.map((h, i) => (
                   <p key={i}>
-                    {h.contribution_month} · {money(h.adaptive_sip_amount, 2)}{" "}
-                    {h.pause_reason}
+                    <Localized>{h.contribution_month}</Localized> · {money(h.adaptive_sip_amount, 2)}<Localized>{" "}</Localized>
+                    <Localized>{h.pause_reason}</Localized>
                   </p>
                 ))}
               </details>
             </div>
           </form>
         </Card>
-        <Card title="Monthly contributions">
+        <Card title={translate("Monthly contributions")}>
           <Chart bars data={rows} keys={["Fixed", "Adaptive"]} />
-          <p>
-            Fixed contributions stay unchanged. Adaptive contributions are
-            capped at positive surplus after all expenses and debt. An emergency
-            pauses month 3. Emergency savings stay separate. No returns are
-            included.
-          </p>
+          <p><Localized>{"Fixed contributions stay unchanged. Adaptive contributions are capped at positive surplus after all expenses and debt. An emergency pauses month 3. Emergency savings stay separate. No returns are included. "}</Localized></p>
         </Card>
       </div>
       <Card
-        title="Month by month"
-        extra={<span className="sample">Contributions only</span>}
+        title={translate("Month by month")}
+        extra={<span className="sample"><Localized>{"Contributions only"}</Localized></span>}
       >
         <div className="scroll">
           <table>
             <thead>
               <tr>
-                <th>Month</th>
-                <th>Fixed</th>
-                <th>Adaptive</th>
-                <th>Reason</th>
+                <th><Localized>{"Month"}</Localized></th>
+                <th><Localized>{"Fixed"}</Localized></th>
+                <th><Localized>{"Adaptive"}</Localized></th>
+                <th><Localized>{"Reason"}</Localized></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.label}>
-                  <td>{r.label}</td>
+                  <td><Localized>{r.label}</Localized></td>
                   <td>{money(r.Fixed)}</td>
                   <td>{money(r.Adaptive)}</td>
                   <td>
@@ -947,14 +878,11 @@ export function Analytics() {
               key={v}
               onClick={() => periodSet(v)}
             >
-              {v} months
-            </button>
+              <Localized>{v}</Localized><Localized>{" months "}</Localized></button>
           ))}
         </div>
         <button onClick={download}>
-          <Download size={17} />
-          Download CSV
-        </button>
+          <Download size={17} /><Localized>{"Download CSV "}</Localized></button>
       </div>
       <Stats
         items={[
@@ -988,13 +916,13 @@ export function Analytics() {
         ]}
       />
       <div className="workbench">
-        <Card title="Monthly spending">
+        <Card title={translate("Monthly spending")}>
           {metrics(p).expenses ? (
             <>
               <div className="donut" style={{ height: 190 }}>
                 <div>
                   <b>{money(expenses)}</b>
-                  <small>Budget</small>
+                  <small><Localized>{"Budget"}</Localized></small>
                 </div>
                 <ResponsiveContainer>
                   <PieChart>
@@ -1018,7 +946,7 @@ export function Analytics() {
                 <div key={c.name} className="row py-1">
                   <span>
                     <i style={{ background: colors[i] }} />
-                    {c.name}
+                    <Localized>{c.name}</Localized>
                   </span>
                   <b>
                     {money(c.value)} · {((100 * c.value) / expenses).toFixed(0)}
@@ -1028,30 +956,26 @@ export function Analytics() {
               ))}
             </>
           ) : (
-            <p>No spending entered.</p>
+            <p><Localized>{"No spending entered."}</Localized></p>
           )}
         </Card>
         <Card
-          title="Cash flow trend"
-          extra={<span className="sample">Recent records</span>}
+          title={translate("Cash flow trend")}
+          extra={<span className="sample"><Localized>{"Recent records"}</Localized></span>}
         >
           {!history.length ? (
-            <p>No transactions recorded.</p>
+            <p><Localized>{"No transactions recorded."}</Localized></p>
           ) : (
             <Chart data={history} keys={["Income", "Expenses", "Savings"]} />
           )}
-          <p>
-            Savings were positive in{" "}
-            {history.filter((d) => d.Savings > 0).length} of {history.length}{" "}
-            recorded months. Based on recorded transactions. Savings are income
-            minus total spending.
-          </p>
+          <p><Localized>{"Savings were positive in"}</Localized><Localized>{" "}</Localized>
+            <Localized>{history.filter((d) => d.Savings > 0).length}</Localized><Localized>{" of "}</Localized><Localized>{history.length}</Localized><Localized>{" "}</Localized><Localized>{"recorded months. Based on recorded transactions. Savings are income minus total spending. "}</Localized></p>
         </Card>
       </div>
-      <Card title="Recorded spending by category">
+      <Card title={translate("Recorded spending by category")}>
         {Array.from(new Set(tx.map((t) => t.category))).map((c) => (
           <p key={c}>
-            {c} ·{" "}
+            <Localized>{c}</Localized> ·<Localized>{" "}</Localized>
             {money(
               tx
                 .filter((t) => t.category === c)
@@ -1061,8 +985,7 @@ export function Analytics() {
           </p>
         ))}
         {history.length > 0 && (
-          <p>
-            Monthly cash flow forecast using the recorded average ·{" "}
+          <p><Localized>{"Monthly cash flow forecast using the recorded average ·"}</Localized><Localized>{" "}</Localized>
             {money(
               history.reduce((n, r) => n + r.Savings, 0) / history.length,
               2,
@@ -1073,27 +996,25 @@ export function Analytics() {
       <div className="split">
         <Portfolio />
         <Card
-          title="Spending alerts"
-          extra={<span className="sample">{alerts.length+data.anomalies.length} flagged</span>}
+          title={translate("Spending alerts")}
+          extra={<span className="sample">{alerts.length+data.anomalies.length}<Localized>{" flagged"}</Localized></span>}
         >
-          <p>
-            We flag months when expenses including debt exceed 80% of income.
-          </p>
-          {data.anomalies.map((item,i)=><p key={i}>{item.date} · {item.category} · {money(item.amount,2)} was unusually high for the recorded purchases.</p>)}
+          <p><Localized>{"We flag months when expenses including debt exceed 80% of income. "}</Localized></p>
+          {data.anomalies.map((item,i)=><p key={i}><Localized>{item.date}</Localized> · <Localized>{item.category}</Localized> · {money(item.amount,2)}<Localized>{" was unusually high for the recorded purchases."}</Localized></p>)}
           {alerts.length ? (
             alerts.map((d) => (
               <div className="row py-4 border-b border-slate-100" key={d.label}>
-                {d.label} ·{" "}
+                <Localized>{d.label}</Localized> ·<Localized>{" "}</Localized>
                 {d.Income
                   ? ((d.Expenses / d.Income) * 100).toFixed(1) + "%"
                   : "No income"}
                 <b>
-                  {money(d.Expenses)} spent of {money(d.Income)}
+                  {money(d.Expenses)}<Localized>{" spent of "}</Localized>{money(d.Income)}
                 </b>
               </div>
             ))
           ) : (
-            <p className="mt-5">No months above the threshold.</p>
+            <p className="mt-5"><Localized>{"No months above the threshold."}</Localized></p>
           )}
         </Card>
       </div>

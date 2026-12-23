@@ -57,7 +57,7 @@ export function WealthWorkflows({ view, twin, onMonthly, onEquity }: { view: Vie
     if (shadow) rows.push('', 'virtual_invested,virtual_value,virtual_change', `${shadow.invested.toFixed(2)},${shadow.value.toFixed(2)},${shadow.change.toFixed(2)}`);
     if (marks.length) rows.push('', 'valuation_date,value,contributed,change', ...marks.map((m) => `${m.date},${m.value.toFixed(2)},${m.invested.toFixed(2)},${(m.value - m.invested).toFixed(2)}`));
     const url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'pehla-kadam-financial-report.csv'; a.click(); URL.revokeObjectURL(url);
+    const a = document.createElement('a'); a.href = url; a.download = 'niveshsetu-financial-report.csv'; a.click(); URL.revokeObjectURL(url);
   }
   if (!view) return null;
   return <section className="intel-section wealth-workflow">

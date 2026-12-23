@@ -1,6 +1,6 @@
 # Financial intelligence prototype
 
-The existing Pehla Kadam learning flow remains at `/`. Select **Explore financial intelligence** for the market, crisis, digital twin, virtual portfolio, SIP planner, analytics and explanation views. The digital twin and analytics also link to the existing readiness assessment.
+The existing NiveshSetu learning flow remains at `/`. Select **Explore financial intelligence** for the market, crisis, digital twin, virtual portfolio, SIP planner, analytics and explanation views. The digital twin and analytics also link to the existing readiness assessment.
 
 The four wealth workflows share the open dashboard session. Digital twin compares baseline and stressed timelines. Virtual portfolio accepts manual Paytm UPI entries or a user-provided CSV, calculates virtual round-ups and records hypothetical purchases. SIP planner compares fixed and cash-buffer-aware contributions. Analytics groups spending by month and category, flags unusually large amounts and exports a CSV report. No Paytm account connection or real investment is made.
 

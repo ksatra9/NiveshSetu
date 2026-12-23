@@ -1,3 +1,4 @@
+import { Localized, translate, useLocale } from "./locale";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -11,7 +12,6 @@ import {
   Layers,
   Copy,
   Check,
-  Languages,
   ArrowDown,
   Sparkles,
 } from "lucide-react";
@@ -63,25 +63,24 @@ function Answer({
     <div className="answer">
       <img src={robot} alt="" />
       <div>
-        <div className="statLabel">
-          NiveshSetu AI <small>{m.language}</small>
+        <div className="statLabel"><Localized>{"NiveshSetu AI "}</Localized><small><Localized>{m.language}</Localized></small>
         </div>
         <FormattedText
           text={m.text}
           className={m.unsupported ? "warning" : ""}
         />
-        {m.result && <div className="calcResult">{m.result}</div>}
+        {m.result && <div className="calcResult"><Localized>{m.result}</Localized></div>}
         <Results cards={m.components || []} act={act} locked={locked} />
         {m.warnings?.map((w) => (
           <small key={w} style={{ display: "block" }}>
-            {w}
+            <Localized>{w}</Localized>
           </small>
         ))}
         {!locked && (
           <div className="actions">
             {m.suggested_questions?.map((q) => (
               <button key={q} onClick={() => ask(q)}>
-                {q}
+                <Localized>{q}</Localized>
               </button>
             ))}
           </div>
@@ -97,7 +96,7 @@ function Answer({
                 "compare-options": "Compare Options",
                 "learn-investing": "Learn Investing",
                 "learn-investing#quiz": "Take the learning quiz",
-              }[m.link] ?? "Explore"}{" "}
+              }[m.link] ?? "Explore"}<Localized>{" "}</Localized>
               <ArrowUpRight size={15} />
             </Link>
           )}
@@ -113,7 +112,7 @@ function Answer({
             }}
           >
             {state === "Copied" ? <Check size={14} /> : <Copy size={14} />}
-            <span aria-live="polite">{state}</span>
+            <span aria-live="polite"><Localized>{state}</Localized></span>
           </button>
         </div>
       </div>
@@ -122,8 +121,8 @@ function Answer({
 }
 export default function Chat() {
   const { p } = useDemo();
-  const [lang, select] = useState("English"),
-    [show, open] = useState(false),
+  const { language } = useLocale();
+  const [show, open] = useState(false),
     [input, set] = useState(""),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
@@ -146,14 +145,6 @@ export default function Chat() {
     [mode, describe] = useState("Connecting…");
   const controller = useRef<AbortController | null>(null);
   const retry = useRef<{ text: string; id: string } | null>(null);
-  const language = (
-    {
-      English: "en",
-      Hindi: "hi",
-      Hinglish: "hinglish",
-      Marathi: "mr",
-    } as Record<string, string>
-  )[lang];
   async function listThreads() {
     const result = await api("conversations?limit=100");
     store(result.conversations);
@@ -313,16 +304,16 @@ export default function Chat() {
   return (
     <>
       <details className="card">
-        <summary>Conversation history</summary>
+        <summary><Localized>{"Conversation history"}</Localized></summary>
         <div className="actions">
           <input
-            aria-label="Search conversations"
-            placeholder="Search conversations"
+            aria-label={translate("Search conversations")}
+            placeholder={translate("Search conversations")}
             value={query}
             onChange={(e) => search(e.target.value)}
           />
           <select
-            aria-label="Saved chats"
+            aria-label={translate("Saved chats")}
             disabled={busy}
             value={thread}
             onChange={(e) =>
@@ -340,50 +331,28 @@ export default function Chat() {
                 </option>
               ))}
           </select>
-          <button disabled={busy || !thread} onClick={() => manage(false)}>
-            Rename
-          </button>
-          <button disabled={busy || !thread} onClick={() => manage(true)}>
-            Delete
-          </button>
+          <button disabled={busy || !thread} onClick={() => manage(false)}><Localized>{"Rename "}</Localized></button>
+          <button disabled={busy || !thread} onClick={() => manage(true)}><Localized>{"Delete "}</Localized></button>
           {cursor && (
-            <button disabled={busy} onClick={() => loadThread(thread, cursor)}>
-              Earlier messages
-            </button>
+            <button disabled={busy} onClick={() => loadThread(thread, cursor)}><Localized>{"Earlier messages "}</Localized></button>
           )}
         </div>
       </details>
-      <section className="chatShell card" aria-label="Companion chat">
+      <section className="chatShell card" aria-label={translate("Companion chat")}>
         <div className="chatHead row">
           <div className="statLabel">
             <img src={robot} alt="" />
             <div>
-              <h2>NiveshSetu AI</h2>
-              <span className="connection">{mode}</span>
+              <h2><Localized>{"NiveshSetu AI"}</Localized></h2>
+              <span className="connection"><Localized>{mode}</Localized></span>
             </div>
           </div>
           <div className="actions">
-            <span className="language">
-              <Languages size={16} />
-              <select
-                aria-label="Language"
-                value={lang}
-                onChange={(e) => select(e.target.value)}
-              >
-                {["English", "Hindi", "Hinglish", "Marathi"].map((l) => (
-                  <option value={l} key={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </span>
             <button
               disabled={busy || (!messages.length && !input)}
               onClick={() => request(true)}
             >
-              <Plus size={16} />
-              New chat
-            </button>
+              <Plus size={16} /><Localized>{"New chat "}</Localized></button>
           </div>
         </div>
         {!messages.length ? (
@@ -393,11 +362,8 @@ export default function Chat() {
               <Sparkles />
               <Sparkles />
             </div>
-            <h2>Your money questions deserve simple answers.</h2>
-            <p>
-              Hi {p.name.trim().split(" ")[0]}! Choose a topic to explore a
-              guided example.
-            </p>
+            <h2><Localized>{"Your money questions deserve simple answers."}</Localized></h2>
+            <p><Localized>{"Hi "}</Localized>{p.name.trim().split(" ")[0]}<Localized>{"! Choose a topic to explore a guided example. "}</Localized></p>
             <div className="promptGrid">
               {[7, 8, 11, 3].map((n, i) => {
                 const Icon = [BookOpen, ShieldQuestion, Layers, ShieldAlert][i];
@@ -436,7 +402,7 @@ export default function Chat() {
             <div
               className="chatLog"
               role="log"
-              aria-label="Conversation"
+              aria-label={translate("Conversation")}
               tabIndex={0}
               ref={list}
               onScroll={(e) => {
@@ -449,7 +415,7 @@ export default function Chat() {
               {messages.map((m, i) =>
                 m.user ? (
                   <div key={i} className="userLine">
-                    {m.text}
+                    <Localized>{m.text}</Localized>
                   </div>
                 ) : (
                   <Answer
@@ -462,8 +428,7 @@ export default function Chat() {
                 ),
               )}
               {busy && (
-                <div role="status" className="typing">
-                  Preparing an example <span />
+                <div role="status" className="typing"><Localized>{"Preparing an example "}</Localized><span />
                   <span />
                   <span />
                 </div>
@@ -477,18 +442,14 @@ export default function Chat() {
                     list.current.scrollTop = list.current.scrollHeight;
                 }}
               >
-                <ArrowDown size={14} />
-                Latest response
-              </button>
+                <ArrowDown size={14} /><Localized>{"Latest response "}</Localized></button>
             )}
           </>
         )}
         <div className="chatBase">
           <div className="actions suggestions">
             <button disabled={busy} onClick={() => open(true)}>
-              <Grid2X2 size={15} />
-              Capabilities
-            </button>
+              <Grid2X2 size={15} /><Localized>{"Capabilities "}</Localized></button>
             {(messages.length ? [0, 7, 8, 6] : [0, 12, 6]).map((i) => (
               <button key={i} disabled={busy} onClick={() => ask(prompts[i])}>
                 {prompts[i]}
@@ -496,7 +457,7 @@ export default function Chat() {
             ))}
           </div>
           <details className="moreQuestions">
-            <summary>More questions</summary>
+            <summary><Localized>{"More questions"}</Localized></summary>
             <div className="actions mt-3">
               {(messages.length
                 ? [1, 2, 3, 4, 5, 9, 10, 11, 12]
@@ -517,12 +478,12 @@ export default function Chat() {
           </details>
           <div className="actions">
             {busy ? (
-              <button onClick={() => controller.current?.abort()}>Stop</button>
+              <button onClick={() => controller.current?.abort()}><Localized>{"Stop"}</Localized></button>
             ) : (
               <Voice language={language} preview={set} fail={fail} />
             )}
             {error && input && (
-              <button onClick={() => ask(input)}>Retry</button>
+              <button onClick={() => ask(input)}><Localized>{"Retry"}</Localized></button>
             )}
           </div>
           <form
@@ -534,9 +495,9 @@ export default function Chat() {
           >
             <textarea
               rows={1}
-              aria-label="Message"
+              aria-label={translate("Message")}
               maxLength={500}
-              placeholder="Ask a money question…"
+              placeholder={translate("Ask a money question…")}
               value={input}
               onChange={(e) => {
                 set(e.target.value);
@@ -555,44 +516,36 @@ export default function Chat() {
             />
             <button
               className="primary"
-              aria-label="Send"
+              aria-label={translate("Send")}
               disabled={busy || !input.trim()}
             >
               <Send size={19} />
             </button>
           </form>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert"><Localized>{error}</Localized></p>}
           <div className="row historyLine">
-            <small>
-              Virtual learning only · Review voice text before sending.
-            </small>
-            <a className="deepLink" href="#crisis">
-              Explore crisis simulator <ArrowDown size={15} />
+            <small><Localized>{"Virtual learning only · Review voice text before sending. "}</Localized></small>
+            <a className="deepLink" href="#crisis"><Localized>{"Explore crisis simulator "}</Localized><ArrowDown size={15} />
             </a>
           </div>
         </div>
       </section>
       {confirm && (
-        <Modal title="Start a new chat?" close={() => request(false)}>
-          <p>
-            Previous chats remain in history. Your profile and transactions stay
-            as they are.
-          </p>
+        <Modal title={translate("Start a new chat?")} close={() => request(false)}>
+          <p><Localized>{"Previous chats remain in history. Your profile and transactions stay as they are. "}</Localized></p>
           <div className="actions mt-5">
-            <button onClick={() => request(false)}>Cancel</button>
-            <button className="primary" onClick={clear}>
-              Start new chat
-            </button>
+            <button onClick={() => request(false)}><Localized>{"Cancel"}</Localized></button>
+            <button className="primary" onClick={clear}><Localized>{"Start new chat "}</Localized></button>
           </div>
         </Modal>
       )}
       <Simulator ask={ask} />
       {show && (
-        <Modal title="12 capabilities" close={() => open(false)}>
-          <p>Choose a topic to start a guided exercise.</p>
+        <Modal title={translate("12 capabilities")} close={() => open(false)}>
+          <p><Localized>{"Choose a topic to start a guided exercise."}</Localized></p>
           {groups.map(([title, ...items], g) => (
             <section key={title}>
-              <h3 className="my-3">{title}</h3>
+              <h3 className="my-3"><Localized>{title}</Localized></h3>
               <div className="actions">
                 {items.map((item, i) => (
                   <button
@@ -602,7 +555,7 @@ export default function Chat() {
                       ask(questions[g * 4 + i]);
                     }}
                   >
-                    {item}
+                    <Localized>{item}</Localized>
                   </button>
                 ))}
               </div>
@@ -618,20 +571,16 @@ function Quiz() {
   return (
     <div className="mt-3">
       <div className="actions">
-        <button onClick={() => set("Correct. Market prices can fall.")}>
-          Market-linked portfolio
-        </button>
+        <button onClick={() => set("Correct. Market prices can fall.")}><Localized>{"Market-linked portfolio "}</Localized></button>
         <button
           onClick={() =>
             set(
               "Try again. A price drop does not change separate cash in this example.",
             )
           }
-        >
-          Separate cash
-        </button>
+        ><Localized>{"Separate cash "}</Localized></button>
       </div>
-      <div role="status">{answer}</div>
+      <div role="status"><Localized>{answer}</Localized></div>
     </div>
   );
 }

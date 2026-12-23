@@ -4,19 +4,20 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field
 from app.ai.safety_validator import validate_components_safe
 
-LanguageCode = Literal["en", "hi", "mr", "hinglish", "auto"]
+UILanguageCode = Literal["en", "hi", "mr", "hinglish", "gu", "ta", "bn", "te", "kn", "ml", "pa", "od"]
+LanguageCode = Literal["en", "hi", "mr", "hinglish", "gu", "ta", "bn", "te", "kn", "ml", "pa", "od", "auto"]
 
 
 class ConversationCreateRequest(BaseModel):
     title: str = Field(default="New Conversation", max_length=160)
-    language: Literal["en", "hi", "mr", "hinglish"] = "en"
+    language: UILanguageCode = "en"
     active_feature: Optional[str] = None
     session_context: dict[str, Any] = Field(default_factory=dict)
 
 
 class ConversationUpdateRequest(BaseModel):
     title: Optional[str] = Field(default=None, max_length=160)
-    language: Optional[Literal["en", "hi", "mr", "hinglish"]] = None
+    language: Optional[UILanguageCode] = None
     is_archived: Optional[bool] = None
     active_feature: Optional[str] = None
 

@@ -1,3 +1,4 @@
+import { Localized, translate } from "./locale";
 ﻿import {
   ResponsiveContainer,
   LineChart,
@@ -63,7 +64,7 @@ export function Results({
             ))}
             {type === "progress_card" && (
               <p>
-                {text(d.completion_percentage)}% complete ·{" "}
+                {text(d.completion_percentage)}<Localized>{"% complete ·"}</Localized><Localized>{" "}</Localized>
                 {text(d.next_lesson?.title)}
               </p>
             )}
@@ -142,7 +143,7 @@ export function Results({
                   }}
                 >
                   <input name="answer" required />
-                  <button disabled={locked}>Answer</button>
+                  <button disabled={locked}><Localized>{"Answer"}</Localized></button>
                 </form>
               )}
               {type === "action_buttons" &&
@@ -185,7 +186,7 @@ export function Results({
                     />
                   </label>
                 ))}
-                <button disabled={locked}>Calculate</button>
+                <button disabled={locked}><Localized>{"Calculate"}</Localized></button>
               </form>
             )}
           </section>

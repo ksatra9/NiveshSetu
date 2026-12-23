@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const name = 'Pehla Kadam · Investment practice';
+const name = 'NiveshSetu · Investment practice';
 
 async function ask(page: Page, question: string) {
   await page.getByLabel('Your question', { exact: true }).fill(question);

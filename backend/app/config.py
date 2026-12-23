@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -40,7 +41,7 @@ class Settings(BaseSettings):
     SARVAM_TTS_MODEL: str = "bulbul:v3"
     SARVAM_TRANSLATION_MODEL: str = "mayura:v1"
 
-    DATABASE_URL: str = "sqlite:///./niveshsetu.db"
+    DATABASE_URL: str = "sqlite:////tmp/niveshsetu.db" if os.getenv("VERCEL") else "sqlite:///./niveshsetu.db"
     DEMO_MODE: bool = True
     ALLOWED_ORIGINS: str = "http://localhost:3000"
     CHAT_CONTEXT_MESSAGE_LIMIT: int = 20

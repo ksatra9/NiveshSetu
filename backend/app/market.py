@@ -8,7 +8,7 @@ if __package__ == "backend.app":
 else:
     from engine import DATA, connect, impact, seed, simulate
 
-app = FastAPI(title="Pehla Kadam Financial Intelligence")
+app = FastAPI(title="NiveshSetu Financial Intelligence")
 
 @contextmanager
 def database():

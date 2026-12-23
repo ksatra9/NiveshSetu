@@ -1,3 +1,4 @@
+import { Localized, translate } from "./locale";
 import { useWorkspace } from "./api";
 import {
   ShieldCheck,
@@ -21,9 +22,7 @@ export default function Readiness() {
   const latest = data.readiness?.latest;
   if (!latest)
     return (
-      <button onClick={edit}>
-        Enter positive income to calculate readiness
-      </button>
+      <button onClick={edit}><Localized>{"Enter positive income to calculate readiness "}</Localized></button>
     );
   const score = latest.readiness_score,
     coverage = latest.emergency_coverage_months;
@@ -33,7 +32,7 @@ export default function Readiness() {
     <>
       <Welcome />
       <div className="row snapshot">
-        <h2>Your financial snapshot</h2>
+        <h2><Localized>{"Your financial snapshot"}</Localized></h2>
         <span className="sample">
           {demo ? "Synthetic demo" : "Saved profile"}
         </span>
@@ -41,7 +40,7 @@ export default function Readiness() {
       <div className="overview">
         <section className="scorePanel">
           <div className="row">
-            <h2>Readiness score</h2>
+            <h2><Localized>{"Readiness score"}</Localized></h2>
             <span className="statusPill">
               {score >= 70
                 ? "On track"
@@ -93,8 +92,8 @@ export default function Readiness() {
               </text>
             </svg>
             <div>
-              {score}
-              <small>out of 100</small>
+              <Localized>{score}</Localized>
+              <small><Localized>{"out of 100"}</Localized></small>
             </div>
           </div>
 
@@ -103,7 +102,7 @@ export default function Readiness() {
               ? "Enter essential expenses to see your savings cover."
               : "Savings cover " +
                 coverage.toFixed(1) +
-                " months of essentials and EMI."}{" "}
+                " months of essentials and EMI."}<Localized>{" "}</Localized>
             {surplus < 0
               ? "Spending exceeds income by " + money(-surplus) + "."
               : surplus
@@ -113,14 +112,13 @@ export default function Readiness() {
         </section>
         <section className="card cashPanel">
           <div className="row">
-            <h2>Monthly cash flow</h2>
-            <Link className="deepLink" to="/analytics">
-              Money insights <ArrowUpRight size={16} />
+            <h2><Localized>{"Monthly cash flow"}</Localized></h2>
+            <Link className="deepLink" to="/analytics"><Localized>{"Money insights "}</Localized><ArrowUpRight size={16} />
             </Link>
           </div>
           <div className="cashPair">
             <div>
-              <p>Monthly income</p>
+              <p><Localized>{"Monthly income"}</Localized></p>
               <strong>{money(p.income)}</strong>
             </div>
             <div>
@@ -140,8 +138,7 @@ export default function Readiness() {
               />
             ))}
           </div>
-          <p className="fine">
-            Total monthly expenses including debt · {money(expenses)}
+          <p className="fine"><Localized>{"Total monthly expenses including debt · "}</Localized>{money(expenses)}
           </p>
           <div className="cashKeys">
             {rows.map((r, i) => (
@@ -150,57 +147,42 @@ export default function Readiness() {
                   <i
                     className={r.name === "Shortfall" ? "dangerDot" : "bg" + i}
                   />
-                  {r.name}
+                  <Localized>{r.name}</Localized>
                 </span>
                 <b>{money(r.value)}</b>
               </div>
             ))}
           </div>
           {surplus < 0 && (
-            <small>
-              The bar shows spending only. The shortfall is the amount above
-              income.
-            </small>
+            <small><Localized>{"The bar shows spending only. The shortfall is the amount above income. "}</Localized></small>
           )}
         </section>
       </div>
       <details>
         <summary>
-          <Info size={17} />
-          How is this calculated?
-          <ChevronDown size={16} />
+          <Info size={17} /><Localized>{"How is this calculated? "}</Localized><ChevronDown size={16} />
         </summary>
-        <p>
-          Monthly surplus is income minus essential and discretionary expenses
-          and debt payments. Emergency coverage divides savings by essential
-          expenses plus EMI. Debt ratio divides monthly payments by income.
-        </p>
-        <p>
-          The score weights emergency coverage at 35%, savings rate at 25%, debt
-          load at 20% and income stability at 20%. Six months of coverage and a
-          30% savings rate earn full points in those categories. Debt points
-          fall to zero at 50% of income.
-        </p>
-        <p>
-          Savings rate {(latest.savings_ratio * 100).toFixed(1)}% · Stability{" "}
-          {latest.income_stability_score}/100 · Unallocated surplus{" "}
+        <p><Localized>{"Monthly surplus is income minus essential and discretionary expenses and debt payments. Emergency coverage divides savings by essential expenses plus EMI. Debt ratio divides monthly payments by income. "}</Localized></p>
+        <p><Localized>{"The score weights emergency coverage at 35%, savings rate at 25%, debt load at 20% and income stability at 20%. Six months of coverage and a 30% savings rate earn full points in those categories. Debt points fall to zero at 50% of income. "}</Localized></p>
+        <p><Localized>{"Savings rate "}</Localized>{(latest.savings_ratio * 100).toFixed(1)}<Localized>{"% · Stability"}</Localized><Localized>{" "}</Localized>
+          <Localized>{latest.income_stability_score}</Localized><Localized>{"/100 · Unallocated surplus"}</Localized><Localized>{" "}</Localized>
           {money(Math.max(0, surplus))}
         </p>
-        <h3>Readiness history</h3>
+        <h3><Localized>{"Readiness history"}</Localized></h3>
         {data.readiness?.history.map((h) => (
           <p key={h.created_at}>
-            {new Date(h.created_at).toLocaleString()} · {h.readiness_score}/100
+            {new Date(h.created_at).toLocaleString()} · <Localized>{h.readiness_score}</Localized>/100
           </p>
         ))}
       </details>
 
       {data.goals.length > 0 && (
         <details className="card">
-          <summary>All saved goals</summary>
+          <summary><Localized>{"All saved goals"}</Localized></summary>
           {data.goals.map((g, i) => (
             <p key={i}>
-              {g.goal_name} · {money(g.current_savings || 0)} of{" "}
-              {money(g.target_amount)} by {g.target_date}
+              <Localized>{g.goal_name}</Localized> · {money(g.current_savings || 0)}<Localized>{" of"}</Localized><Localized>{" "}</Localized>
+              {money(g.target_amount)}<Localized>{" by "}</Localized><Localized>{g.target_date}</Localized>
             </p>
           ))}
         </details>
@@ -210,32 +192,26 @@ export default function Readiness() {
           <div className="statLabel">
             <span className="icon cyan">
               <ShieldCheck size={20} />
-            </span>
-            Emergency savings
-          </div>
+            </span><Localized>{"Emergency savings "}</Localized></div>
           <strong>{money(p.savings)}</strong>
           <p>
             {coverage === null
               ? "No monthly essentials entered."
               : coverage.toFixed(1) + " months of emergency coverage"}
           </p>
-          <Link className="deepLink" to="/digital-twin">
-            Test a cash emergency <ArrowRight size={16} />
+          <Link className="deepLink" to="/digital-twin"><Localized>{"Test a cash emergency "}</Localized><ArrowRight size={16} />
           </Link>
         </section>
         <section className="card">
           <div className="statLabel">
             <span className="icon violet">
               <Percent size={20} />
-            </span>
-            Debt ratio
-          </div>
+            </span><Localized>{"Debt ratio "}</Localized></div>
           <strong>{ratio === null ? "N/A" : ratio.toFixed(1) + "%"}</strong>
           <p>
-            {money(p.debt)} in monthly repayments
-            {ratio === null ? " with no income." : "."}
+            {money(p.debt)}<Localized>{" in monthly repayments "}</Localized>{ratio === null ? " with no income." : "."}
           </p>
-          <div className="miniTrack" title="Share of income used for debt">
+          <div className="miniTrack" title={translate("Share of income used for debt")}>
             <span style={{ width: Math.min(100, ratio ?? 0) + "%" }} />
           </div>
         </section>
@@ -243,13 +219,10 @@ export default function Readiness() {
           <div className="statLabel">
             <span className="icon green">
               <BriefcaseBusiness size={20} />
-            </span>
-            Income stability
-          </div>
-          <strong>{p.stability}</strong>
-          <p>How predictable your income feels.</p>
-          <button className="deepLink" onClick={edit}>
-            Update stability <ArrowUpRight size={16} />
+            </span><Localized>{"Income stability "}</Localized></div>
+          <strong><Localized>{p.stability}</Localized></strong>
+          <p><Localized>{"How predictable your income feels."}</Localized></p>
+          <button className="deepLink" onClick={edit}><Localized>{"Update stability "}</Localized><ArrowUpRight size={16} />
           </button>
         </section>
       </div>
@@ -259,27 +232,23 @@ export default function Readiness() {
             <Target />
           </span>
           <div>
-            <p>Financial goal</p>
-            <h2>{p.goal}</h2>
+            <p><Localized>{"Financial goal"}</Localized></p>
+            <h2><Localized>{p.goal}</Localized></h2>
           </div>
         </div>
         <div>
-          <p>Target in {p.months} months</p>
+          <p><Localized>{"Target in "}</Localized><Localized>{p.months}</Localized><Localized>{" months"}</Localized></p>
           <h3>{money(p.target)}</h3>
         </div>
         <div>
-          <p>Per month from zero, no returns</p>
+          <p><Localized>{"Per month from zero, no returns"}</Localized></p>
           <h3>≈ {money(goalPace(p))}</h3>
         </div>
-        <Link className="deepLink" to="/adaptive-sip">
-          Compare contributions <ArrowRight size={16} />
+        <Link className="deepLink" to="/adaptive-sip"><Localized>{"Compare contributions "}</Localized><ArrowRight size={16} />
         </Link>
       </section>
       <p className="fine flex gap-2">
-        <Info size={16} />
-        This illustrative score is for education only. It is not a credit score,
-        regulated risk assessment or investment recommendation.
-      </p>
+        <Info size={16} /><Localized>{"This illustrative score is for education only. It is not a credit score, regulated risk assessment or investment recommendation. "}</Localized></p>
       <NextSteps />
     </>
   );

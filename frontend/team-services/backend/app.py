@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from .engine import DATA, connect, impact, seed, simulate
 
-app = FastAPI(title="Pehla Kadam Financial Intelligence")
+app = FastAPI(title="NiveshSetu Financial Intelligence")
 
 @contextmanager
 def database():

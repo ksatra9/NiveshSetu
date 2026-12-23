@@ -1,6 +1,8 @@
 """API routes for Feature 12 — Multilingual AI Financial Companion."""
 
 from typing import Optional
+from typing import Literal
+from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from app.database.auth import AuthenticatedUser, get_optional_user
 from app.schemas.common import FeatureResponse
@@ -20,6 +22,48 @@ from app.services.multilingual.service import (
 )
 
 router = APIRouter(prefix="/api/language", tags=["Multilingual Companion"])
+
+UILanguage = Literal["hi", "hinglish", "mr", "gu", "ta", "bn", "te", "kn", "ml", "pa", "od"]
+
+class UITranslation(BaseModel):
+    language: UILanguage
+    texts: list[str] = Field(min_length=1, max_length=20)
+
+@router.post("/ui")
+def translate_ui(payload: UITranslation):
+    """Translate application copy using Mayura. Return an explicit offline result if unavailable."""
+    from app.ai.sarvam_client import get_sarvam_client
+    client = get_sarvam_client()
+    if not client.is_live:
+        return {"available": False, "texts": []}
+    if any(not t.strip() or len(t) > 700 for t in payload.texts):
+        return {"available": False, "texts": []}
+    target = "hi" if payload.language == "hinglish" else payload.language
+    separator = "\n|||NVS|||\n"
+    groups, group = [], []
+    for text in payload.texts:
+        if group and len(separator.join([*group, text])) > 900:
+            groups.append(group)
+            group = []
+        group.append(text)
+    if group:
+        groups.append(group)
+    out = []
+    try:
+        for group in groups:
+            result = client.translate(
+                separator.join(group), source_language_code="en-IN",
+                target_language_code=target + "-IN",
+                mode="code-mixed" if payload.language == "hinglish" else "modern-colloquial",
+                output_script="roman" if payload.language == "hinglish" else None,
+            )
+            parts = result.get("translated_text", "").split(separator)
+            if result.get("mode") != "live" or len(parts) != len(group):
+                return {"available": False, "texts": []}
+            out.extend(p.strip() for p in parts)
+    except Exception:
+        return {"available": False, "texts": []}
+    return {"available": True, "texts": out}
 
 
 @router.get("/supported", response_model=FeatureResponse, summary="List supported languages and configured Sarvam models")

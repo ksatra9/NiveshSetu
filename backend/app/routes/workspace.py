@@ -68,8 +68,9 @@ def update(details: Details, user: AuthenticatedUser = User):
     return {"saved": True}
 
 
-Language = Literal["en", "hi", "mr", "hinglish"]
-codes = {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN", "hinglish": "hi-IN"}
+Language = Literal["en", "hi", "mr", "hinglish", "gu", "ta", "bn", "te", "kn", "ml", "pa", "od"]
+codes = {lang: lang + "-IN" for lang in ("en", "hi", "mr", "gu", "ta", "bn", "te", "kn", "ml", "pa", "od")}
+codes["hinglish"] = "hi-IN"
 
 
 class Speech(BaseModel):

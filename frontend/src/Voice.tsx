@@ -1,3 +1,4 @@
+import { Localized, translate } from "./locale";
 ﻿import { useState, useRef, useEffect } from "react";
 import { api } from "./api";
 export function Voice({
@@ -107,7 +108,7 @@ export function Playback({
         }
       }}
     >
-      {status}
+      <Localized>{status}</Localized>
     </button>
   );
 }

@@ -8,7 +8,7 @@
 6. Ask NiveshSetu for your financial readiness. Compare the metric with the overview. Ask "Simulate a 30% crash on 10000" and "Test my financial knowledge with five questions". Answer the latest card and refresh to restore the chart.
 7. Try Hindi or Marathi. Record a short question, review the text, send and select Listen. If offline, explain the warning and show the deterministic dashboards. Sign out.
 
-## Pehla Kadam · core demo and safe handling
+## NiveshSetu · core demo and safe handling
 
 Open `/presenter`. Confirm **AI-selected** and use **Fresh session**. Keep the presenter event inspector visible on a wide screen.
 

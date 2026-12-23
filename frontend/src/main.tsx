@@ -1,3 +1,4 @@
+import { Localized, translate } from "./locale";
 import { useMemo, useState, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -45,6 +46,7 @@ import "./responsive.css";
 import "./journey/journey.css";
 import { money } from "./math";
 import { Target, ArrowUpRight } from "lucide-react";
+import { LocaleProvider, LanguagePicker, useLocale } from "./locale";
 const Twin = lazy(async () => ({
   default: (await import("./Dashboards")).Twin,
 }));
@@ -114,6 +116,7 @@ const pages = [
   ],
 ] as const;
 function App({ sample }: { sample: boolean }) {
+  useLocale();
   const [data, assign] = useState<Workspace>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
@@ -167,7 +170,7 @@ function App({ sample }: { sample: boolean }) {
     return (
       <div className="card" role="status">
         {error || "Loading your workspace…"}
-        {error && <button onClick={() => location.reload()}>Retry</button>}
+        {error && <button onClick={() => location.reload()}><Localized>{"Retry"}</Localized></button>}
       </div>
     );
   const current = data;
@@ -247,36 +250,33 @@ function App({ sample }: { sample: boolean }) {
             strokeLinecap="round"
           />
           <path d="M5 32Q23 31 34 12L34 23Q23 34 5 32" fill="#45e6ff" />
-        </svg>
-        NiveshSetu <span>AI</span>
+        </svg><Localized>{"NiveshSetu "}</Localized><span><Localized>{"AI"}</Localized></span>
       </div>
-      <div className="caption">Your workspace</div>
+      <div className="caption"><Localized>{"Your workspace"}</Localized></div>
       <nav>
         {pages.map(([path, name, Icon]) => (
           <NavLink key={path} to={path} onClick={() => open(false)}>
             <Icon />
-            {name}
+            <Localized>{name}</Localized>
           </NavLink>
         ))}
-        <a href="/">Pehla Kadam</a>
-        <button onClick={logout}>Sign out</button>
+        <button onClick={logout}><Localized>{"Sign out"}</Localized></button>
       </nav>
       <div className="mt-auto">
         <button
           className="sideGoal"
           onClick={editor}
-          aria-label="Edit financial goal"
+          aria-label={translate("Edit financial goal")}
         >
           <span>
-            <Target size={16} /> Your goal <ArrowUpRight size={15} />
+            <Target size={16} /><Localized>{" Your goal "}</Localized><ArrowUpRight size={15} />
           </span>
-          <b>{demo.p.goal}</b>
+          <b><Localized>{demo.p.goal}</Localized></b>
           <span>
-            {money(demo.p.target)} · {demo.p.months} months
-          </span>
+            {money(demo.p.target)} · <Localized>{demo.p.months}</Localized><Localized>{" months "}</Localized></span>
         </button>
         <div className="demo">
-          <FlaskConical size={17} />{" "}
+          <FlaskConical size={17} /><Localized>{" "}</Localized>
           {sample ? "Synthetic demo · Virtual only" : "Virtual only"}
         </div>
         <button className="profile" onClick={editor}>
@@ -290,8 +290,8 @@ function App({ sample }: { sample: boolean }) {
               .toUpperCase()}
           </span>
           <span className="truncate">
-            {demo.p.name}
-            <small>Profile · Edit</small>
+            <Localized>{demo.p.name}</Localized>
+            <small><Localized>{"Profile · Edit"}</Localized></small>
           </span>
           <ChevronsUpDown size={17} className="ml-auto" />
         </button>
@@ -303,10 +303,10 @@ function App({ sample }: { sample: boolean }) {
       value={{ data, demo: sample, run, refresh, busy }}
     >
       <Context.Provider value={{ ...demo, update, edit: editor }}>
-        <aside>{sidebar}</aside>
+        <aside><Localized>{sidebar}</Localized></aside>
         {menu && (
-          <Modal title="Navigation" drawer close={() => open(false)}>
-            <div className="mobileNav">{sidebar}</div>
+          <Modal title={translate("Navigation")} drawer close={() => open(false)}>
+            <div className="mobileNav"><Localized>{sidebar}</Localized></div>
           </Modal>
         )}
         <main>
@@ -315,39 +315,42 @@ function App({ sample }: { sample: boolean }) {
               <div className="flex items-center gap-2">
                 <button
                   className="mobile"
-                  aria-label="Open navigation"
+                  aria-label={translate("Open navigation")}
                   onClick={() => open(true)}
                 >
                   <Menu />
                 </button>
                 <div>
-                  <h1>{page[1]}</h1>
+                  <h1><Localized>{page[1]}</Localized></h1>
                   <p>
-                    {page[4]}
+                    <Localized>{page[4]}</Localized>
                     {page === pages[0]
                       ? ", " + demo.p.name.trim().split(" ")[0] + "."
                       : ""}
                   </p>
                 </div>
               </div>
+              <div className="headerActions">
+              <LanguagePicker />
               <button
                 className="edit"
                 onClick={editor}
-                aria-label="Edit profile"
+                aria-label={translate("Edit profile")}
               >
                 <PencilLine size={17} />
-                <span>Edit profile</span>
+                <span><Localized>{"Edit profile"}</Localized></span>
               </button>
+              </div>
             </header>
             <div className="mobile text-xs mb-4">
-              {sample ? "Synthetic demo · Virtual only" : "Virtual only"}
+              <Localized>{sample ? "Synthetic demo · Virtual only" : "Virtual only"}</Localized>
             </div>
-            {error && <p role="alert">{error}</p>}
-            {busy && <p role="status">Updating…</p>}
+            {error && <p role="alert"><Localized>{error}</Localized></p>}
+            {busy && <p role="status"><Localized>{"Updating…"}</Localized></p>}
             <div key={version} className="stack">
-              <Suspense fallback={<p role="status">Loading dashboard…</p>}>
+              <Suspense fallback={<p role="status"><Localized>{"Loading dashboard…"}</Localized></p>}>
                 {!data.financial ? (
-                  <button onClick={editor}>Complete your profile</button>
+                  <button onClick={editor}><Localized>{"Complete your profile"}</Localized></button>
                 ) : (
                   <Routes>
                     {pages.map(([path, , , Screen]) => (
@@ -361,27 +364,20 @@ function App({ sample }: { sample: boolean }) {
                 )}
               </Suspense>
             </div>
-            <footer>
-              For education only. Market-linked investments can lose value.
-              Historical performance does not guarantee future results. No real
-              money moves. For personal securities advice, consult a{" "}
+            <footer><Localized>{"For education only. Market-linked investments can lose value. Historical performance does not guarantee future results. No real money moves. For personal securities advice, consult a"}</Localized><Localized>{" "}</Localized>
               <a
                 href="https://investor.sebi.gov.in/investment_advisor.html"
                 target="_blank"
                 rel="noreferrer"
-              >
-                SEBI-registered investment adviser
-              </a>
+              ><Localized>{"SEBI-registered investment adviser "}</Localized></a>
               .
-              <br />
-              Built for the Paytm Build for India AI Hackathon
             </footer>
           </div>
         </main>
-        {editing && <Editor close={() => edit(false)} reset={reset} />}{" "}
+        {editing && <Editor close={() => edit(false)} reset={reset} />}<Localized>{" "}</Localized>
         {toast && (
           <div className="toast" role="status">
-            {toast}
+            <Localized>{toast}</Localized>
           </div>
         )}
       </Context.Provider>
@@ -389,7 +385,7 @@ function App({ sample }: { sample: boolean }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
+  <LocaleProvider><BrowserRouter>
     <Session>{(sample) => <App sample={sample} />}</Session>
-  </BrowserRouter>,
+  </BrowserRouter></LocaleProvider>,
 );

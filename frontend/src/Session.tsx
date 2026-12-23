@@ -1,5 +1,7 @@
+import { Localized, translate } from "./locale";
 import { useState, useEffect, type ReactNode } from "react";
 import { api, sessionKey } from "./api";
+import { LanguagePicker } from "./locale";
 export default function Session({
   children,
 }: {
@@ -25,10 +27,10 @@ export default function Session({
   if (active && demo !== undefined) return children(demo);
   return (
     <div className="card stack" style={{ maxWidth: 460, margin: "12vh auto" }}>
-      <a href="/">← Pehla Kadam</a>
-      <h2>NiveshSetu AI</h2>
+      <LanguagePicker />
+      <h2><Localized>{"NiveshSetu AI"}</Localized></h2>
       {demo === undefined ? (
-        !error && <p>Connecting…</p>
+        !error && <p><Localized>{"Connecting…"}</Localized></p>
       ) : (
         <form
           className="stack"
@@ -59,20 +61,12 @@ export default function Session({
           }}
         >
           {demo ? (
-            <p>
-              Shared synthetic demo. Use sample details only. With live AI
-              enabled, Gemini and Sarvam process messages or audio. All
-              investments are virtual. Demo balances reset on server restart.
-            </p>
+            <p><Localized>{"Shared synthetic demo. Use sample details only. With live AI enabled, Gemini and Sarvam process messages or audio. All investments are virtual. Demo balances reset on server restart. "}</Localized></p>
           ) : (
             <>
-              <label>
-                Email
-                <input required type="email" name="email" />
+              <label><Localized>{"Email "}</Localized><input required type="email" name="email" />
               </label>
-              <label>
-                Password
-                <input required type="password" minLength={6} name="password" />
+              <label><Localized>{"Password "}</Localized><input required type="password" minLength={6} name="password" />
               </label>
               <button type="button" onClick={() => change(!signup)}>
                 {signup ? "Already registered? Sign in" : "Create account"}
@@ -84,7 +78,7 @@ export default function Session({
           </button>
         </form>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert"><Localized>{error}</Localized></p>}
     </div>
   );
 }

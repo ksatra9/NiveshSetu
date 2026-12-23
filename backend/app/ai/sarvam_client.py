@@ -134,6 +134,7 @@ class SarvamClient:
         source_language_code: str = "auto",
         target_language_code: str = "hi-IN",
         mode: str = "modern-colloquial",
+        output_script: str | None = None,
     ) -> dict[str, Any]:
         """Call POST /translate with chunking respecting model limits."""
         max_len = 1000 if self.translation_model == "mayura:v1" else 2000
@@ -156,6 +157,8 @@ class SarvamClient:
                 }
                 if self.translation_model == "mayura:v1":
                     payload["mode"] = mode
+                    if output_script:
+                        payload["output_script"] = output_script
                 res = self._post_json("/translate", payload)
                 translated_parts.append(res.get("translated_text", ""))
                 last_request_id = res.get("request_id")

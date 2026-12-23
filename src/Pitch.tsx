@@ -17,7 +17,7 @@ export function Pitch() {
       <header className="pitch-header"><Brand /><p>Theme 5 · Investments and Wealth</p></header>
       <h1>Rehearse a first investment with ₹100 of practice money</h1>
       <div className="pitch-sections">
-        <section><h2>1. Team and theme</h2><p><strong>Theme 5 · Investments and Wealth.</strong> Pehla Kadam is a multilingual practice flow for first-time savers.</p>
+        <section><h2>1. Team and theme</h2><p><strong>Theme 5 · Investments and Wealth.</strong> NiveshSetu is a multilingual practice flow for first-time savers.</p>
           <div className="team-fields"><label>Team name<input maxLength={64} placeholder="Team name" value={team} onChange={(event) => setTeam(event.target.value)} /><span>{team.trim() || '[Team name]'}</span></label><label>Members<input maxLength={180} placeholder="Member names" value={members} onChange={(event) => setMembers(event.target.value)} /><span>{members.trim() || '[Members]'}</span></label></div>
         </section>
         <section><h2>2. Customer and problem</h2><p>Indian adults who save in fixed deposits or gold and have never invested in securities may worry about losing money. A list of funds gives them options but leaves them guessing what a loss would look like.</p></section>

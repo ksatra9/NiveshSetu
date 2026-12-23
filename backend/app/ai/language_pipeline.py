@@ -136,6 +136,14 @@ class LanguagePipeline:
                 warnings=warnings,
             )
 
+        from app.ai.offline_translations import SIP_REPLY, SIP_TRANSLATIONS
+        if target_language in SIP_TRANSLATIONS and " ".join(text.split()) == " ".join(SIP_REPLY.split()):
+            translated = SIP_TRANSLATIONS[target_language]
+            return LocalisedOutput(
+                text=translated, language=target_language, translated_text=translated,
+                preservation_report=preserve_financial_values(text, translated),
+            )
+
         if target_language in _LANG_TO_BCP47 and target_language != "en":
             try:
                 raw = self.sarvam.translate(

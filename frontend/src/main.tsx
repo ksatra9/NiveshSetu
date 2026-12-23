@@ -158,7 +158,6 @@ function App({ sample }: { sample: boolean }) {
   async function refresh() {
     const fresh = await api<Workspace>("workspace");
     assign(fresh);
-    if (!fresh.financial) edit(true);
   }
   useEffect(() => {
     refresh().catch((e) => fail(e.message));
@@ -363,19 +362,15 @@ function App({ sample }: { sample: boolean }) {
             {busy && <p role="status"><Localized>{"Updating…"}</Localized></p>}
             <div key={version} className="stack">
               <Suspense fallback={<p role="status"><Localized>{"Loading dashboard…"}</Localized></p>}>
-                {!data.financial ? (
-                  <button onClick={editor}><Localized>{"Complete your profile"}</Localized></button>
-                ) : (
-                  <Routes>
-                    {pages.map(([path, , , Screen]) => (
-                      <Route key={path} path={path} element={<Screen />} />
-                    ))}
-                    <Route
-                      path="*"
-                      element={<Navigate replace to={pages[0][0]} />}
-                    />
-                  </Routes>
-                )}
+                <Routes>
+                  {pages.map(([path, , , Screen]) => (
+                    <Route key={path} path={path} element={<Screen />} />
+                  ))}
+                  <Route
+                    path="*"
+                    element={<Navigate replace to={pages[0][0]} />}
+                  />
+                </Routes>
               </Suspense>
             </div>
             <footer><Localized>{"For education only. Market-linked investments can lose value. Historical performance does not guarantee future results. No real money moves. For personal securities advice, consult a"}</Localized><Localized>{" "}</Localized>

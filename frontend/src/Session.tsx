@@ -6,11 +6,16 @@ export default function Session({
 }: {
   children: (demo: boolean) => ReactNode;
 }) {
-  const storedToken = sessionStorage.getItem(sessionKey);
-  // Demo sessions are intentionally short-lived and must not skip the login gate on a fresh visit.
-  if (storedToken?.startsWith("demo_token:")) sessionStorage.removeItem(sessionKey);
   const [demo, setDemo] = useState<boolean>(),
-    [active, setActive] = useState(!!storedToken && !storedToken.startsWith("demo_token:"));
+    [active, setActive] = useState(() => {
+      const token = sessionStorage.getItem(sessionKey);
+      // Clear only at initial mount. Clearing on every render invalidates the token just after login.
+      if (token?.startsWith("demo_token:")) {
+        sessionStorage.removeItem(sessionKey);
+        return false;
+      }
+      return !!token;
+    });
   const [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [signup, change] = useState(false);
@@ -56,7 +61,7 @@ export default function Session({
             const values = Object.fromEntries(new FormData(e.currentTarget));
             try {
               const result = await api(
-                demo ? "auth/demo" : signup ? "auth/signup" : "auth/login",
+                signup ? "auth/signup" : demo ? "auth/login" : "auth/login",
                 values,
               );
               if (result.access_token) {
@@ -75,21 +80,24 @@ export default function Session({
             }
           }}
         >
-          {demo ? (
-            <p><Localized>{"Shared synthetic demo. Use sample details only. With live AI enabled, Gemini and Sarvam process messages or audio. All investments are virtual. Demo balances reset on server restart. "}</Localized></p>
-          ) : (
-            <>
-              <label><Localized>{"Email "}</Localized><input required type="email" name="email" />
-              </label>
-              <label><Localized>{"Password "}</Localized><input required type="password" minLength={6} name="password" />
-              </label>
-              <button type="button" onClick={() => change(!signup)}>
-                <Localized>{signup ? "Already registered? Sign in" : "Create account"}</Localized>
-              </button>
-            </>
-          )}
+          {(!demo || signup) && <>
+            {signup && <label><Localized>{"Full name "}</Localized><input required type="text" name="full_name" minLength={2} maxLength={120} autoComplete="name" /></label>}
+            <label><Localized>{"Email "}</Localized><input required type="email" name="email" autoComplete="email" /></label>
+            <label><Localized>{"Password "}</Localized><input required type="password" name="password" minLength={6} maxLength={128} autoComplete={signup ? "new-password" : "current-password"} /></label>
+            {demo && <p><Localized>{"Demo accounts use temporary shared storage. Do not enter a real password."}</Localized></p>}
+          </>}
+          {demo && !signup && <p><Localized>{"Continue with a shared sample profile, or create a demo profile using sample credentials. Demo data is temporary and shared."}</Localized></p>}
+          <button type="button" onClick={() => change(!signup)}>
+            <Localized>{signup ? "Already registered? Sign in" : "Create account"}</Localized>
+          </button>
+          {demo && !signup && <button type="button" onClick={async () => {
+            wait(true); fail("");
+            try { const result = await api("auth/demo", {}); sessionStorage.setItem(sessionKey, result.access_token); setActive(true); }
+            catch { fail("Demo sign-in failed. Please retry."); }
+            finally { wait(false); }
+          }}><Localized>{"Continue as guest"}</Localized></button>}
           <button className="primary" disabled={busy}>
-            <Localized>{demo ? "Enter demo" : signup ? "Sign up" : "Sign in"}</Localized>
+            <Localized>{signup ? "Create account" : demo ? "Sign in to demo profile" : "Sign in"}</Localized>
           </button>
         </form>
       )}

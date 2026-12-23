@@ -9,6 +9,17 @@
   color: var(--ink);
   background: #f4f8fe;
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e6edf7;
+  --muted: #b9c8dc;
+  --brand: #78aaff;
+  --cyan: #45d7e8;
+  --line: #2a3c54;
+  --lift: 0 5px 18px #0005;
+  color: var(--ink);
+  background: #0b1220;
+}
 p,
 footer,
 small {
@@ -63,6 +74,28 @@ nav a.active {
   border-radius: var(--radius);
   box-shadow: var(--lift);
   border-color: #dce6f3;
+}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] dialog,
+:root[data-theme="dark"] .sideGoal,
+:root[data-theme="dark"] .note,
+:root[data-theme="dark"] .resultBlock,
+:root[data-theme="dark"] .answer,
+:root[data-theme="dark"] .threadRow {
+  background-color: #121e30;
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .caption,
+:root[data-theme="dark"] .sideGoal span,
+:root[data-theme="dark"] .sideGoal span:last-child,
+:root[data-theme="dark"] .deepLink,
+:root[data-theme="dark"] .positive {
+  color: #a9c8ff;
+}
+:root[data-theme="dark"] .warning,
+:root[data-theme="dark"] [role="alert"] {
+  color: #ffc2b8;
 }
 input:focus,
 select:focus {
@@ -623,4 +656,36 @@ tbody tr:hover {
 :root[data-theme="dark"] .deepLink,
 :root[data-theme="dark"] summary {
   color: #83b5ff;
+}
+
+/* The dashboard journey hero intentionally stays light in both themes. */
+:root[data-theme="dark"] .startPanel {
+  background: #f3f8ff;
+  border-color: #bcd4f1;
+}
+:root[data-theme="dark"] .pathHero h2 {
+  color: #0b2144;
+}
+:root[data-theme="dark"] .pathHero p {
+  color: #365171;
+}
+:root[data-theme="dark"] .pathHero .pathPrimary {
+  background: #105beb;
+  color: #fff;
+  border-color: transparent;
+}
+:root[data-theme="dark"] .pathHero .pathSecondary {
+  background: #fff;
+  color: #0b50ba;
+  border-color: #bdd7f6;
+}
+:root[data-theme="dark"] .pathHero .deepLink {
+  color: #0754cc;
+}
+:root[data-theme="dark"] .startPanel li a,
+:root[data-theme="dark"] .startPanel li a strong {
+  color: #17365f;
+}
+:root[data-theme="dark"] .startPanel li a small {
+  color: #526987;
 }

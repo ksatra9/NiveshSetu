@@ -1,0 +1,330 @@
+/* Shared semantic theme layer. Imported after page styles so page-specific
+   light surfaces retain dark text while dark surfaces get light text. */
+:root {
+  --ui-page: #f4f8fe;
+  --ui-surface: #ffffff;
+  --ui-surface-raised: #f7faff;
+  --ui-text: #10284c;
+  --ui-text-secondary: #526987;
+  --ui-border: #dce6f3;
+  --ui-input: #ffffff;
+  --ui-placeholder: #657b98;
+  --ui-link: #0754cc;
+  --ui-success: #087450;
+  --ui-warning: #8a4b00;
+  --ui-error: #a63829;
+  --ui-info-bg: #eaf4ff;
+  --ui-info-text: #164a87;
+}
+:root[data-theme="dark"] {
+  --ui-page: #0b1220;
+  --ui-surface: #111d2e;
+  --ui-surface-raised: #17263a;
+  --ui-text: #edf3fc;
+  --ui-text-secondary: #b6c5d9;
+  --ui-border: #2b3b52;
+  --ui-input: #17263a;
+  --ui-placeholder: #9dafc6;
+  --ui-link: #91bdff;
+  --ui-success: #79dfb4;
+  --ui-warning: #ffd18a;
+  --ui-error: #ffc2b8;
+  --ui-info-bg: #182d46;
+  --ui-info-text: #c5dfff;
+  color-scheme: dark;
+  color: var(--ui-text);
+  background: var(--ui-page);
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] main,
+:root[data-theme="dark"] .wrap,
+:root[data-theme="dark"] aside,
+:root[data-theme="dark"] .mobileNav {
+  color: var(--ui-text);
+  background-color: var(--ui-page);
+}
+:root[data-theme="dark"] aside,
+:root[data-theme="dark"] .mobileNav {
+  background-color: var(--ui-surface);
+  border-color: var(--ui-border);
+}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] dialog,
+:root[data-theme="dark"] details,
+:root[data-theme="dark"] .chatShell,
+:root[data-theme="dark"] .chatLog,
+:root[data-theme="dark"] .chatBase,
+:root[data-theme="dark"] .chatHead,
+:root[data-theme="dark"] .authShell,
+:root[data-theme="dark"] .threadRow,
+:root[data-theme="dark"] .resultBlock {
+  color: var(--ui-text);
+  background-color: var(--ui-surface);
+  border-color: var(--ui-border);
+}
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4,
+:root[data-theme="dark"] strong,
+:root[data-theme="dark"] label,
+:root[data-theme="dark"] nav a,
+:root[data-theme="dark"] .profile,
+:root[data-theme="dark"] .caption {
+  color: var(--ui-text);
+}
+:root[data-theme="dark"] p,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] footer,
+:root[data-theme="dark"] .demo,
+:root[data-theme="dark"] .muted {
+  color: var(--ui-text-secondary);
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] .languagePicker {
+  color: var(--ui-text);
+  background-color: var(--ui-input);
+  border-color: var(--ui-border);
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+  color: var(--ui-placeholder);
+  opacity: 1;
+}
+:root[data-theme="dark"] a,
+:root[data-theme="dark"] .deepLink,
+:root[data-theme="dark"] summary {
+  color: var(--ui-link);
+}
+:root[data-theme="dark"] nav a.active,
+:root[data-theme="dark"] .primary {
+  color: #ffffff;
+  background: linear-gradient(112deg, #1556e9, #087ff4);
+}
+/* The base stylesheet gives every hovered link a pale background and blue
+   text. Override that combination for the dark sidebar, including active links. */
+:root[data-theme="dark"] nav a:not(.active):hover {
+  color: #f4f8ff;
+  background: #263d5b;
+}
+:root[data-theme="dark"] nav a.active:hover,
+:root[data-theme="dark"] nav a.active:focus-visible {
+  color: #ffffff;
+  background: linear-gradient(112deg, #1556e9, #087ff4);
+}
+:root[data-theme="dark"] nav a:focus-visible {
+  color: #ffffff;
+  background: #263d5b;
+  outline-color: #a8ceff;
+}
+:root[data-theme="dark"] nav a:active {
+  color: #ffffff;
+  background: #31527a;
+}
+:root[data-theme="dark"] button:not(.primary):not(.pathPrimary):not(.pathSecondary):not(.userLine) {
+  color: var(--ui-text);
+}
+:root[data-theme="dark"] button:disabled {
+  color: #9eacc0;
+  background: #29384c;
+  border-color: #3a4a60;
+  opacity: 1;
+}
+:root[data-theme="dark"] button[aria-pressed="true"],
+:root[data-theme="dark"] .crisis button[aria-pressed="true"] {
+  color: #ffffff;
+  background: #1b4d89;
+  border-color: #73aaff;
+}
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] a:focus-visible,
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] select:focus-visible,
+:root[data-theme="dark"] textarea:focus-visible {
+  outline: 3px solid #84b8ff;
+  outline-offset: 2px;
+}
+:root[data-theme="dark"] [role="alert"],
+:root[data-theme="dark"] .warning,
+:root[data-theme="dark"] .negative { color: #ffd0c5; }
+:root[data-theme="dark"] .warning {
+  background: #3b2728;
+  border: 1px solid #70413e;
+}
+:root[data-theme="dark"] .positive,
+:root[data-theme="dark"] .success { color: var(--ui-success); }
+:root[data-theme="dark"] .comparisonRows > div { color: var(--ui-text-secondary); }
+:root[data-theme="dark"] .comparisonRows .statLabel,
+:root[data-theme="dark"] .comparisonRows b { color: var(--ui-text); }
+:root[data-theme="dark"] .comparisonRows svg { color: #91bdff; }
+:root[data-theme="dark"] .note,
+:root[data-theme="dark"] .marketLine,
+:root[data-theme="dark"] .infoPanel {
+  color: var(--ui-info-text);
+  background: var(--ui-info-bg);
+  border-color: var(--ui-border);
+}
+
+/* Light pastel surfaces remain light, so their text must remain dark. */
+:root[data-theme="dark"] .example,
+:root[data-theme="dark"] .cs-source,
+:root[data-theme="dark"] .cs-lesson,
+:root[data-theme="dark"] .cs-stat,
+:root[data-theme="dark"] .cs-results,
+:root[data-theme="dark"] .productTop,
+:root[data-theme="dark"] .thinking details {
+  color: #17365f;
+  border-color: #c3d8ef;
+}
+:root[data-theme="dark"] .example { background: #dff1ff; }
+:root[data-theme="dark"] .example p,
+:root[data-theme="dark"] .example h1,
+:root[data-theme="dark"] .example h2,
+:root[data-theme="dark"] .example h3,
+:root[data-theme="dark"] .example h4,
+:root[data-theme="dark"] .cs-source p,
+:root[data-theme="dark"] .cs-source h1,
+:root[data-theme="dark"] .cs-source h2,
+:root[data-theme="dark"] .cs-source h3,
+:root[data-theme="dark"] .cs-source h4,
+:root[data-theme="dark"] .cs-lesson dd,
+:root[data-theme="dark"] .cs-lesson h1,
+:root[data-theme="dark"] .cs-lesson h2,
+:root[data-theme="dark"] .cs-lesson h3,
+:root[data-theme="dark"] .cs-lesson h4,
+:root[data-theme="dark"] .cs-stat dt,
+:root[data-theme="dark"] .productTop p {
+  color: #365171;
+}
+:root[data-theme="dark"] .productTop h2,
+:root[data-theme="dark"] .productTop h3,
+:root[data-theme="dark"] .cs-lesson b,
+:root[data-theme="dark"] .cs-rate,
+:root[data-theme="dark"] .cs-answer,
+:root[data-theme="dark"] .cs-heading b {
+  color: #123b72;
+}
+:root[data-theme="dark"] .thinking details {
+  background: #e9f3ff;
+}
+:root[data-theme="dark"] .thinking summary { color: #214571; }
+:root[data-theme="dark"] .product section p { color: var(--ui-text-secondary); }
+:root[data-theme="dark"] .product section h3 { color: var(--ui-text); }
+:root[data-theme="dark"] .refs {
+  color: var(--ui-text);
+  background: var(--ui-surface-raised);
+}
+:root[data-theme="dark"] .lessonIndex button[aria-current] {
+  color: #ffffff;
+  background: #1556e9;
+}
+:root[data-theme="dark"] .lessonIndex button span {
+  color: #dceaff;
+  background: #263a55;
+}
+:root[data-theme="dark"] .lessonIndex button[aria-current] span {
+  color: #ffffff;
+  background: #0748b8;
+}
+:root[data-theme="dark"] .scenarioChoices button {
+  color: var(--ui-text);
+  background: var(--ui-surface-raised);
+  border-color: var(--ui-border);
+}
+:root[data-theme="dark"] .scenarioChoices button b { color: var(--ui-text); }
+:root[data-theme="dark"] .scenarioChoices button p { color: var(--ui-text-secondary); }
+:root[data-theme="dark"] .answer p,
+:root[data-theme="dark"] .mdBody,
+:root[data-theme="dark"] .mdBody h3,
+:root[data-theme="dark"] .mdBody h4,
+:root[data-theme="dark"] .mdBody strong,
+:root[data-theme="dark"] .mdTable th,
+:root[data-theme="dark"] .calcResult {
+  color: var(--ui-text);
+}
+:root[data-theme="dark"] .calcResult,
+:root[data-theme="dark"] .resultBlock,
+:root[data-theme="dark"] .mdTable,
+:root[data-theme="dark"] .mdTable th,
+:root[data-theme="dark"] .mdBody code {
+  background: var(--ui-surface-raised);
+  border-color: var(--ui-border);
+}
+:root[data-theme="dark"] .copyAction,
+:root[data-theme="dark"] .suggestions button,
+:root[data-theme="dark"] .suggestions button:first-child {
+  color: #e8f1ff;
+  background: #1b2b40;
+  border-color: #354a64;
+}
+:root[data-theme="dark"] .copyAction:hover,
+:root[data-theme="dark"] .suggestions button:hover {
+  color: #ffffff;
+  background: #263d5b;
+  border-color: #6b9ee4;
+}
+:root[data-theme="dark"] .welcome {
+  color: #edf3fc;
+  background:
+    radial-gradient(ellipse at 50% 0%, #1b3455 8%, transparent 72%),
+    linear-gradient(180deg, #152a46, #111d2e 96%);
+}
+:root[data-theme="dark"] .welcome h2 { color: #f2f7ff; }
+:root[data-theme="dark"] .welcome p { color: #c2d2e7; }
+:root[data-theme="dark"] .promptGrid button {
+  color: #edf3fc;
+  background: #17263a;
+  border-color: #344a66;
+}
+:root[data-theme="dark"] .promptGrid button p { color: #c2d2e7; }
+:root[data-theme="dark"] .promptGrid button > svg { color: #a8c9f8; }
+:root[data-theme="dark"] .recharts-cartesian-axis-tick-value,
+:root[data-theme="dark"] .recharts-legend-item-text {
+  fill: #c3d1e3 !important;
+  color: #c3d1e3 !important;
+}
+:root[data-theme="dark"] .recharts-cartesian-grid line {
+  stroke: #34445a;
+}
+:root[data-theme="dark"] .recharts-tooltip-wrapper .recharts-default-tooltip {
+  color: #edf3fc !important;
+  background: #17263a !important;
+  border-color: #536b89 !important;
+}
+:root[data-theme="dark"] .mdTable td,
+:root[data-theme="dark"] .mdTable th,
+:root[data-theme="dark"] .mdBody hr {
+  border-color: var(--ui-border);
+}
+:root[data-theme="dark"] .cs-deficit,
+:root[data-theme="dark"] .cs-results > div:last-child b { color: #ffc2b8; }
+:root[data-theme="dark"] .cs-track { background: #2b3b52; }
+:root[data-theme="dark"] .productTop .icon { color: #174273; background: #ffffff; }
+:root[data-theme="dark"] .pathHero h2 { color: #0b2144; }
+:root[data-theme="dark"] .pathHero p { color: #365171; }
+:root[data-theme="dark"] .startPanel {
+  color: #17365f;
+  background: #f3f8ff;
+  border-color: #bcd4f1;
+}
+:root[data-theme="dark"] .startPanel li a,
+:root[data-theme="dark"] .startPanel li a strong { color: #17365f; }
+:root[data-theme="dark"] .startPanel li a small { color: #526987; }
+:root[data-theme="dark"] .pathHero .pathPrimary {
+  color: #ffffff;
+  background: #105beb;
+  border-color: transparent;
+}
+:root[data-theme="dark"] .pathHero .pathSecondary {
+  color: #0b50ba;
+  background: #ffffff;
+  border-color: #bdd7f6;
+}
+
+@media (max-width: 720px) {
+  .headerActions { gap: 6px; }
+  .languagePicker { max-width: min(48vw, 190px); }
+  .languagePicker select { max-width: 120px; }
+}

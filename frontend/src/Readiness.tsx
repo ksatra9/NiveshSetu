@@ -20,12 +20,12 @@ export default function Readiness() {
   const { p, edit } = useDemo(),
     { surplus, ratio, expenses } = metrics(p);
   const latest = data.readiness?.latest;
-  if (!latest)
+  if (!latest && !demo)
     return (
       <button onClick={edit}><Localized>{"Enter positive income to calculate readiness "}</Localized></button>
     );
-  const score = latest.readiness_score,
-    coverage = latest.emergency_coverage_months;
+  const score = latest?.readiness_score ?? metrics(p).score,
+    coverage = latest?.emergency_coverage_months ?? metrics(p).coverage;
   const angle = Math.PI * (1 - score / 100);
   const rows = budget(p);
   return (
@@ -164,8 +164,8 @@ export default function Readiness() {
         </summary>
         <p><Localized>{"Monthly surplus is income minus essential and discretionary expenses and debt payments. Emergency coverage divides savings by essential expenses plus EMI. Debt ratio divides monthly payments by income. "}</Localized></p>
         <p><Localized>{"The score weights emergency coverage at 35%, savings rate at 25%, debt load at 20% and income stability at 20%. Six months of coverage and a 30% savings rate earn full points in those categories. Debt points fall to zero at 50% of income. "}</Localized></p>
-        <p><Localized>{"Savings rate "}</Localized>{(latest.savings_ratio * 100).toFixed(1)}<Localized>{"% · Stability"}</Localized><Localized>{" "}</Localized>
-          <Localized>{latest.income_stability_score}</Localized><Localized>{"/100 · Unallocated surplus"}</Localized><Localized>{" "}</Localized>
+        <p><Localized>{"Savings rate "}</Localized>{((latest?.savings_ratio ?? (p.income ? Math.max(0, surplus) / p.income : 0)) * 100).toFixed(1)}<Localized>{"% · Stability"}</Localized><Localized>{" "}</Localized>
+          <Localized>{latest?.income_stability_score ?? (p.stability === "Stable" ? 100 : p.stability === "Variable" ? 55 : 20)}</Localized><Localized>{"/100 · Unallocated surplus"}</Localized><Localized>{" "}</Localized>
           {money(Math.max(0, surplus))}
         </p>
         <h3><Localized>{"Readiness history"}</Localized></h3>

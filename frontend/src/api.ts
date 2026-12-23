@@ -2,6 +2,37 @@ import { createContext, useContext } from "react";
 import type { Demo, Profile } from "./demo";
 
 export const sessionKey = "nivesh-session";
+export const refreshKey = "nivesh-refresh";
+export const sessionKindKey = "nivesh-session-kind";
+
+function readStored(key: string) {
+  const saved = localStorage.getItem(key);
+  if (saved) return saved;
+  // Migrate sessions created by older releases without logging the user out.
+  const legacy = sessionStorage.getItem(key);
+  if (legacy) {
+    localStorage.setItem(key, legacy);
+    sessionStorage.removeItem(key);
+  }
+  return legacy;
+}
+
+export function saveSession(session: {
+  access_token?: string | null;
+  refresh_token?: string | null;
+}) {
+  if (session.access_token) localStorage.setItem(sessionKey, session.access_token);
+  if (session.refresh_token) localStorage.setItem(refreshKey, session.refresh_token);
+  else localStorage.removeItem(refreshKey);
+}
+
+export function clearSession() {
+  for (const key of [sessionKey, refreshKey, sessionKindKey]) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+}
+
 export async function api<T = any>(
   path: string,
   body?: unknown,
@@ -9,24 +40,50 @@ export async function api<T = any>(
   signal?: AbortSignal,
   delta?: (text: string) => void,
 ): Promise<T> {
+  const session = readStored(sessionKey);
+  let activeSession = session;
+  const refreshToken = readStored(refreshKey);
   const headers = new Headers();
-  const session = sessionStorage.getItem(sessionKey);
   if (session) headers.set("Authorization", "Bearer " + session);
-  if (body !== undefined && !(body instanceof FormData))
-    headers.set("Content-Type", "application/json");
+  if (body !== undefined && !(body instanceof FormData)) headers.set("Content-Type", "application/json");
+  const requestBody = body instanceof FormData ? body : JSON.stringify(body);
   const timeout = AbortSignal.timeout(90000);
-  const response = await fetch("/api/" + path, {
-    method,
-    headers,
-    body: body instanceof FormData ? body : JSON.stringify(body),
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-  });
+  const request = (token: string | null) => {
+    const requestHeaders = new Headers(headers);
+    if (token) requestHeaders.set("Authorization", "Bearer " + token);
+    return fetch("/api/" + path, {
+      method,
+      headers: requestHeaders,
+      body: requestBody,
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    });
+  };
+  let response = await request(session);
+  if (response.status === 401 && session && refreshToken && path !== "auth/refresh") {
+    try {
+      const refreshed = await fetch("/api/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      });
+      const tokens = await refreshed.json();
+      if (!refreshed.ok || !tokens.access_token) throw new Error("refresh failed");
+      saveSession(tokens);
+      activeSession = tokens.access_token;
+      response = await request(tokens.access_token);
+    } catch {
+      clearSession();
+      activeSession = null;
+      window.dispatchEvent(new Event("signed-out"));
+    }
+  }
   if (
     response.status === 401 &&
-    session &&
-    session === sessionStorage.getItem(sessionKey)
+    activeSession &&
+    activeSession === readStored(sessionKey)
   ) {
-    sessionStorage.removeItem(sessionKey);
+    clearSession();
     window.dispatchEvent(new Event("signed-out"));
   }
   if (
@@ -91,7 +148,7 @@ type RecordTx = {
 export type Workspace = {
   reading: { current: number; done: number[] };
   financial: Record<string, any> | null;
-  profile: { full_name: string; financial_data_consent: boolean } | null;
+  profile: { full_name: string; financial_data_consent: boolean; preferred_language?: string | null } | null;
   goals: {
     current_savings: number;
     goal_name: string;

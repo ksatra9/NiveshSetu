@@ -73,14 +73,18 @@ def verify_supabase_token(token: str) -> AuthenticatedUser:
         except Exception as exc:
             raise UnauthorizedError("Invalid or expired access token.") from None
 
-    # Offline / test / hackathon demo mode token verification
-    if not settings.DEMO_MODE or settings.APP_ENV == "production":
+    # Offline / test / hackathon demo mode token verification. Production may
+    # expose only the fixed synthetic guest identity; ephemeral account tokens
+    # are never accepted there because they cannot be persisted reliably.
+    if not settings.DEMO_MODE:
         raise UnauthorizedError("Live Supabase Auth is required outside local demo mode.")
 
     if token.startswith(DEMO_TOKEN_PREFIX):
         uid = token[len(DEMO_TOKEN_PREFIX):].strip()
         if not uid:
             raise UnauthorizedError("Invalid demo token.")
+        if settings.APP_ENV == "production" and uid != DEMO_USER_ID:
+            raise UnauthorizedError("Persistent account authentication is unavailable.")
         return AuthenticatedUser(
             user_id=uid,
             email="demo@niveshsetu.local" if uid == DEMO_USER_ID else f"{uid}@test.local",

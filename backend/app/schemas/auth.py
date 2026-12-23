@@ -3,7 +3,7 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 
-LanguageCode = Literal["en", "hi", "mr", "hinglish"]
+LanguageCode = Literal["en", "hi", "mr", "hinglish", "gu", "ta", "bn", "te", "kn", "ml", "pa", "od"]
 ExperienceLevel = Literal["beginner", "intermediate", "advanced"]
 IncomeType = Literal["salaried", "irregular", "merchant", "freelancer", "other"]
 RiskTolerance = Literal["conservative", "moderate", "growth"]
@@ -19,6 +19,10 @@ class SignupRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=1, max_length=128)
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=16, max_length=4096)
 
 
 class ResetPasswordRequest(BaseModel):

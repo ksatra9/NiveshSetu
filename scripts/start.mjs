@@ -1,17 +1,24 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { createServer } from "vite";
 import { setTimeout as wait } from "node:timers/promises";
-const python =
-  process.platform === "win32"
-    ? ".venv/Scripts/python.exe"
-    : ".venv/bin/python";
-if (!existsSync("backend/" + python))
-  throw Error("Install backend/.venv from backend/requirements.txt first.");
+const pythonCandidates = process.platform === "win32"
+  ? ["backend/.venv/Scripts/python.exe", ".venv/Scripts/python.exe"]
+  : ["backend/.venv/bin/python", ".venv/bin/python"];
+const python = pythonCandidates.map((candidate) => resolve(candidate)).find(existsSync);
+if (!python)
+  throw Error("Create a Python virtualenv at .venv/ or backend/.venv/ and install backend/requirements.txt.");
 const health = "http://127.0.0.1:8000/api/health/ready";
 if (await fetch(health).catch(() => null))
   throw Error("Port 8000 is occupied.");
-if (process.argv.includes("--ai")) process.env.LIVE_AI = "true";
+if (process.argv.includes("--ai")) {
+  process.env.LIVE_AI = "true";
+  process.env.DEMO_MODE ??= "false";
+} else {
+  process.env.LIVE_AI ??= "false";
+  process.env.DEMO_MODE ??= "true";
+}
 const api = spawn(
   python,
   [

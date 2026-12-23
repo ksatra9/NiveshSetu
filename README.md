@@ -19,17 +19,16 @@ The language picker applies across the workspace and remembers the selected lang
 
 ## Run locally
 
-Use Node.js 22.18+ and Python 3.13.
+Use Node.js 22.18+ and Python 3.13. Install dependencies from the repository root:
 
 ```powershell
 npm.cmd ci
-npm.cmd --prefix frontend ci
-py -3.13 -m venv backend/.venv
-backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+py -3.13 -m venv .venv
+.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
 npm.cmd run dev:demo
 ```
 
-Open http://127.0.0.1:5173/ and select **Enter demo**. The launcher starts the API on port 8000. For an already configured live AI environment, use `npm.cmd run dev:all`.
+Open http://127.0.0.1:5173/ and select **Continue as guest**. The demo launcher forces the isolated in-memory synthetic profile, even if Supabase credentials are present in `.env.local`; it does not contact Supabase. For live Supabase authentication and data, run `npm.cmd run dev:all` after confirming the database bootstrap has been applied and `DEMO_MODE=false` is set in the environment. The `dev:all` launcher enables live AI integrations when their server credentials are configured.
 
 ## Deployment
 

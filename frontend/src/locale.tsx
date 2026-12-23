@@ -3,6 +3,7 @@ import { Languages } from "lucide-react";
 import catalog from "./locale-catalog.json";
 import { bundled } from "./locale-bundled";
 import generated from "./locale-generated.json";
+import { api, sessionKindKey } from "./api";
 
 export const languages = [
   ["en", "English"], ["hi", "हिन्दी"], ["hinglish", "Hinglish"],
@@ -97,6 +98,11 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     failed.clear();
     set(l);
     try { localStorage.setItem(storageKey, l); } catch {}
+    if (localStorage.getItem(sessionKindKey) === "account") {
+      void api("profile", { preferred_language: l }, "PATCH").catch(() => {
+        // Keep the device preference even when the profile service is unavailable.
+      });
+    }
   }
   return <LocaleContext.Provider value={{ language, setLanguage, revision }}>{children}</LocaleContext.Provider>;
 }

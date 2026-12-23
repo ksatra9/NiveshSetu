@@ -29,7 +29,7 @@ import { initial, type Demo } from "./demo";
 import Session from "./Session";
 import {
   api,
-  sessionKey,
+  clearSession,
   mapData,
   saveProfile,
   WorkspaceContext,
@@ -38,17 +38,19 @@ import {
 import { Context, Editor, Modal } from "./ui";
 import Readiness from "./Readiness";
 
-import { Learn, Compare } from "./journey/Pages";
-import Chat from "./Chat";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./style.css";
 import "./design.css";
 import "./conversation.css";
 import "./responsive.css";
 import "./journey/journey.css";
+import "./theme.css";
 import { money } from "./math";
 import { Target, ArrowUpRight } from "lucide-react";
-import { LocaleProvider, LanguagePicker, useLocale } from "./locale";
+import { LanguagePicker, LocaleProvider, useLocale, languages, type Locale } from "./locale";
+const Learn = lazy(async () => ({ default: (await import("./journey/Pages")).Learn }));
+const Compare = lazy(async () => ({ default: (await import("./journey/Pages")).Compare }));
+const Chat = lazy(async () => ({ default: (await import("./Chat")).default }));
 const Twin = lazy(async () => ({
   default: (await import("./Dashboards")).Twin,
 }));
@@ -128,16 +130,19 @@ function ThemeToggle() {
     {dark ? <Sun size={17} /> : <Moon size={17} />}
   </button>;
 }
-function App({ sample }: { sample: boolean }) {
-  useLocale();
+function App({ guest }: { guest: boolean }) {
+  const { language, setLanguage } = useLocale();
   const [data, assign] = useState<Workspace>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [rate, setRate] = useState(5);
-  const demo = useMemo(
-    () => (data ? mapData(data, rate) : initial),
-    [data, rate],
-  );
+  const demo = useMemo(() => {
+    if (!data) return initial;
+    const mapped = mapData(data, rate);
+    // A guest always gets a useful, local synthetic snapshot even if the API
+    // has no seeded workspace yet. Registered accounts remain tied to their API data.
+    return guest && !data.financial ? { ...initial, p: { ...initial.p, name: "Guest Learner" }, rate } : mapped;
+  }, [data, rate, guest]);
   const [menu, open] = useState(false),
     [editing, edit] = useState(false),
     [version, bump] = useState(0),
@@ -162,6 +167,15 @@ function App({ sample }: { sample: boolean }) {
   useEffect(() => {
     refresh().catch((e) => fail(e.message));
   }, []);
+  useEffect(() => {
+    const preferred = data?.profile?.preferred_language;
+    if (!guest && !localStorage.getItem("niveshsetu-language") && languages.some(([code]) => code === preferred)) {
+      setLanguage(preferred as Locale);
+    }
+  }, [data?.profile?.preferred_language, guest, setLanguage]);
+  useEffect(() => {
+    if (data && !guest && !data.financial) edit(true);
+  }, [data, guest]);
   async function run(fn: () => Promise<unknown>, msg: string) {
     if (busy) return false;
     wait(true);
@@ -198,7 +212,7 @@ function App({ sample }: { sample: boolean }) {
           merchant_name: t.merchant,
           transaction_type: "debit",
           transaction_at: t.date + "T12:00:00Z",
-          source: sample ? "synthetic" : "manual_entry",
+          source: guest ? "synthetic" : "manual_entry",
           external_event_id: JSON.stringify([
             t.date,
             t.merchant,
@@ -218,7 +232,7 @@ function App({ sample }: { sample: boolean }) {
   }
   function reset() {
     if (
-      sample &&
+      guest &&
       window.confirm("Restore the sample profile? Transactions stay unchanged.")
     )
       void update(
@@ -243,7 +257,7 @@ function App({ sample }: { sample: boolean }) {
   }
   function logout() {
     void api("auth/logout", {}).catch(() => {});
-    sessionStorage.removeItem(sessionKey);
+    clearSession();
     location.assign("/");
   }
   function editor() {
@@ -289,7 +303,7 @@ function App({ sample }: { sample: boolean }) {
         </button>
         <div className="demo">
           <FlaskConical size={17} /><Localized>{" "}</Localized>
-          <Localized>{sample ? "Synthetic demo · Virtual only" : "Virtual only"}</Localized>
+          <Localized>{guest ? "Synthetic demo · Virtual only" : "Virtual only"}</Localized>
         </div>
         <button className="profile" onClick={editor}>
           <span className="avatar">
@@ -312,7 +326,7 @@ function App({ sample }: { sample: boolean }) {
   );
   return (
     <WorkspaceContext.Provider
-      value={{ data, demo: sample, run, refresh, busy }}
+      value={{ data, demo: guest, run, refresh, busy }}
     >
       <Context.Provider value={{ ...demo, update, edit: editor }}>
         <aside><Localized>{sidebar}</Localized></aside>
@@ -343,7 +357,7 @@ function App({ sample }: { sample: boolean }) {
                 </div>
               </div>
               <div className="headerActions">
-              <LanguagePicker />
+              {page[0] === "/financial-readiness" && <LanguagePicker />}
               <ThemeToggle />
               <button
                 className="edit"
@@ -356,7 +370,7 @@ function App({ sample }: { sample: boolean }) {
               </div>
             </header>
             <div className="mobile text-xs mb-4">
-              <Localized>{sample ? "Synthetic demo · Virtual only" : "Virtual only"}</Localized>
+              <Localized>{guest ? "Synthetic demo · Virtual only" : "Virtual only"}</Localized>
             </div>
             {error && <p role="alert"><Localized>{error}</Localized></p>}
             {busy && <p role="status"><Localized>{"Updating…"}</Localized></p>}
@@ -383,7 +397,7 @@ function App({ sample }: { sample: boolean }) {
             </footer>
           </div>
         </main>
-        {editing && <Editor close={() => edit(false)} reset={reset} />}<Localized>{" "}</Localized>
+        {editing && <Editor title={!guest && !current.financial ? "Profile setup" : "Edit profile"} close={() => edit(false)} reset={reset} />}<Localized>{" "}</Localized>
         {toast && (
           <div className="toast" role="status">
             <Localized>{toast}</Localized>
@@ -395,6 +409,6 @@ function App({ sample }: { sample: boolean }) {
 }
 createRoot(document.getElementById("root")!).render(
   <LocaleProvider><BrowserRouter>
-    <Session>{(sample) => <App sample={sample} />}</Session>
+    <Session>{(_sample, guest) => <App guest={guest} />}</Session>
   </BrowserRouter></LocaleProvider>,
 );

@@ -153,15 +153,17 @@ export function ProfileFields({
 export function Editor({
   close,
   reset,
+  title = "Edit profile",
 }: {
   close: () => void;
   reset: () => void;
+  title?: string;
 }) {
   const { demo, busy } = useWorkspace();
   const { p, update } = useDemo(),
     [draft, set] = useState(p);
   return (
-    <Modal title={translate("Edit profile")} close={close}>
+    <Modal title={translate(title)} close={close}>
       <p><Localized>{demo ? "Use sample details only." : ""}</Localized><Localized>{" Expenses are monthly."}</Localized></p>
       <form
         onSubmit={(e) => {
@@ -174,7 +176,7 @@ export function Editor({
         <div className="fields my-5">
           {(["name", "goal"] as const).map((k) => (
             <label key={k}>
-              <Localized>{k === "name" ? "Demo name" : "Financial goal"}</Localized>
+              <Localized>{k === "name" ? "Full name" : "Financial goal"}</Localized>
               <input
                 required
                 maxLength={40}

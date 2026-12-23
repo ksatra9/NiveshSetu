@@ -1,6 +1,9 @@
 """API routes for Supabase Auth, User Profile, Consent, and Financial Profile."""
 
 from fastapi import APIRouter, Depends
+import hashlib
+import hmac
+import secrets
 from app.config import get_settings
 from app.core.exceptions import InvalidInputError
 from app.database.auth import AuthenticatedUser, DEMO_TOKEN_PREFIX, get_current_user
@@ -11,6 +14,7 @@ from app.schemas.auth import (
     FinancialProfileUpsertRequest,
     LoginRequest,
     ProfileUpdateRequest,
+    RefreshRequest,
     ResetPasswordRequest,
     SignupRequest,
 )
@@ -27,7 +31,7 @@ router = APIRouter(tags=["Auth & Profiles"])
 @router.post("/api/auth/demo")
 def demo_session():
     settings = get_settings()
-    if not settings.DEMO_MODE or settings.APP_ENV == "production" or get_supabase_gateway().is_live:
+    if not settings.DEMO_MODE or get_supabase_gateway().is_live:
         raise InvalidInputError("Demo disabled.")
     return {"access_token": DEMO_TOKEN_PREFIX + DEMO_USER_ID}
 
@@ -41,15 +45,30 @@ def signup_endpoint(payload: SignupRequest) -> dict:
             "password": payload.password,
             "options": {"data": {"full_name": payload.full_name, "preferred_language": payload.preferred_language}},
         })
-        return {"user_id": str(res.user.id) if res.user else None, "session": bool(res.session), "mode": "live"}
+        return {
+            "user_id": str(res.user.id) if res.user else None,
+            "email": res.user.email if res.user else payload.email,
+            "access_token": res.session.access_token if res.session else None,
+            "refresh_token": res.session.refresh_token if res.session else None,
+            "session": bool(res.session),
+            "mode": "live",
+        }
 
     # Demo / offline mode signup
-    if not get_settings().DEMO_MODE:
+    settings = get_settings()
+    if not settings.DEMO_MODE or settings.APP_ENV == "production":
         raise InvalidInputError("Configure SUPABASE_URL to enable live signup.")
     import uuid
 
-    uid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"niveshsetu:{payload.email.lower()}"))
-    gw.memory_store.auth_users[payload.email.lower()] = {"id": uid, "email": payload.email, "full_name": payload.full_name}
+    email = payload.email.strip().lower()
+    if email in gw.memory_store.auth_users:
+        from fastapi import HTTPException
+        raise HTTPException(409, "An account with this email already exists.")
+    uid = str(uuid.uuid4())
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(payload.password.encode(), salt=salt, n=2**14, r=8, p=1)
+    gw.memory_store.auth_users[email] = {"id": uid, "email": email, "full_name": payload.full_name,
+                                         "password_salt": salt.hex(), "password_hash": digest.hex()}
     ProfileRepository(gw).upsert_profile(uid, {"full_name": payload.full_name, "preferred_language": payload.preferred_language, "is_demo_user": False})
     return {
         "user_id": uid,
@@ -73,20 +92,51 @@ def login_endpoint(payload: LoginRequest) -> dict:
             "user_id": str(res.user.id),
             "email": res.user.email,
             "access_token": res.session.access_token,
+            "refresh_token": res.session.refresh_token,
             "token_type": "bearer",
             "mode": "live",
         }
 
-    if not get_settings().DEMO_MODE:
+    settings = get_settings()
+    if not settings.DEMO_MODE or settings.APP_ENV == "production":
         raise InvalidInputError("Configure SUPABASE_URL to enable live login.")
-    user = gw.memory_store.auth_users.get(payload.email.lower())
-    uid = user["id"] if user else DEMO_USER_ID
+    user = gw.memory_store.auth_users.get(payload.email.strip().lower())
+    valid = False
+    if user and user.get("password_salt") and user.get("password_hash"):
+        digest = hashlib.scrypt(payload.password.encode(), salt=bytes.fromhex(user["password_salt"]), n=2**14, r=8, p=1)
+        valid = hmac.compare_digest(digest.hex(), user["password_hash"])
+    if not valid:
+        from fastapi import HTTPException
+        raise HTTPException(401, "Email or password is incorrect.")
+    uid = user["id"]
     return {
         "user_id": uid,
         "email": payload.email,
         "access_token": f"{DEMO_TOKEN_PREFIX}{uid}",
         "token_type": "bearer",
         "mode": "demo_offline",
+    }
+
+
+@router.post("/api/auth/refresh", summary="Refresh a Supabase Auth session")
+def refresh_endpoint(payload: RefreshRequest) -> dict:
+    gw = get_supabase_gateway()
+    if not gw.is_live:
+        raise InvalidInputError("Session refresh is unavailable in local demo mode.")
+    from fastapi import HTTPException
+    try:
+        res = auth_client().refresh_session(payload.refresh_token)
+        if not res.session or not res.user:
+            raise ValueError("Supabase returned no session")
+    except Exception:
+        raise HTTPException(401, "Session expired. Please sign in again.") from None
+    return {
+        "user_id": str(res.user.id),
+        "email": res.user.email,
+        "access_token": res.session.access_token,
+        "refresh_token": res.session.refresh_token,
+        "token_type": "bearer",
+        "mode": "live",
     }
 
 

@@ -15,6 +15,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.ai.gemini_client import GeminiClient, set_gemini_client
 from app.ai.sarvam_client import SarvamClient, set_sarvam_client
+from app.config import get_settings
 from app.database import Base, SupabaseGateway, get_db, set_supabase_gateway
 from app.main import create_app
 
@@ -94,7 +95,10 @@ def demo_sarvam():
 
 
 @pytest.fixture(autouse=True)
-def in_memory_supabase():
+def in_memory_supabase(monkeypatch):
+    # Test clients intentionally use the isolated synthetic store, even when a
+    # developer's .env.local contains real Supabase credentials.
+    monkeypatch.setattr(get_settings(), "DEMO_MODE", True)
     gw = SupabaseGateway(force_in_memory=True)
     set_supabase_gateway(gw)
     yield gw

@@ -7,6 +7,9 @@ from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = BACKEND_ROOT.parent
+# Local project-root settings take precedence over the older backend/.env file.
+load_dotenv(PROJECT_ROOT / ".env.local", override=False)
 load_dotenv(BACKEND_ROOT / ".env", override=False)
 
 
@@ -14,7 +17,7 @@ class Settings(BaseSettings):
     """Runtime settings for NiveshSetu AI backend."""
 
     model_config = SettingsConfigDict(
-        env_file=str(BACKEND_ROOT / ".env"),
+        env_file=(str(BACKEND_ROOT / ".env"), str(PROJECT_ROOT / ".env.local")),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -42,7 +45,9 @@ class Settings(BaseSettings):
     SARVAM_TRANSLATION_MODEL: str = "mayura:v1"
 
     DATABASE_URL: str = "sqlite:////tmp/niveshsetu.db" if os.getenv("VERCEL") else "sqlite:///./niveshsetu.db"
-    DEMO_MODE: bool = True
+    # Live Supabase is the default when credentials are configured. Enable
+    # DEMO_MODE explicitly only for an isolated synthetic local session.
+    DEMO_MODE: bool = False
     ALLOWED_ORIGINS: str = "http://localhost:3000"
     CHAT_CONTEXT_MESSAGE_LIMIT: int = 20
     CHAT_CONTEXT_TOKEN_BUDGET: int = 12000

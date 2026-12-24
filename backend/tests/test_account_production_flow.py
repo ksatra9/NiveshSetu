@@ -84,6 +84,35 @@ def test_resend_confirmation_uses_the_allowed_public_origin(client, monkeypatch)
     }]
 
 
+def test_signup_redirects_email_verification_back_to_the_public_app(client, monkeypatch):
+    captured = []
+
+    class FakeAuth:
+        def sign_up(self, payload):
+            captured.append(payload)
+            return SimpleNamespace(user=None, session=None)
+
+    monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
+    monkeypatch.setattr(auth_routes, "auth_client", lambda: FakeAuth())
+    settings = get_settings()
+    monkeypatch.setattr(settings, "ALLOWED_ORIGINS", "http://localhost:3000")
+    monkeypatch.setattr(settings, "PUBLIC_APP_URL", "")
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+
+    response = client.post(
+        "/api/auth/signup",
+        headers={"Origin": "https://niveshsetu-ai.vercel.app"},
+        json={
+            "email": "learner@example.com",
+            "password": "safe-password-123",
+            "full_name": "Learner",
+        },
+    )
+
+    assert response.status_code == 200
+    assert captured[0]["options"]["email_redirect_to"] == "https://niveshsetu-ai.vercel.app/"
+
+
 def test_resend_confirmation_rejects_unconfigured_production_redirect(client, monkeypatch):
     monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
     monkeypatch.setattr(auth_routes, "auth_client", lambda: SimpleNamespace(resend=lambda _: None))

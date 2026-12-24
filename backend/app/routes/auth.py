@@ -70,14 +70,20 @@ def demo_session():
 
 
 @router.post("/api/auth/signup", summary="Sign up via Supabase Auth")
-def signup_endpoint(payload: SignupRequest) -> dict:
+def signup_endpoint(payload: SignupRequest, request: Request) -> dict:
     gw = get_supabase_gateway()
     if gw.is_live:
+        redirect_origin = _auth_redirect_origin(request)
+        if not redirect_origin:
+            raise InvalidInputError("Configure PUBLIC_APP_URL for verification redirects.")
         try:
             res = auth_client().sign_up({
                 "email": payload.email,
                 "password": payload.password,
-                "options": {"data": {"full_name": payload.full_name, "preferred_language": payload.preferred_language}},
+                "options": {
+                    "data": {"full_name": payload.full_name, "preferred_language": payload.preferred_language},
+                    "email_redirect_to": redirect_origin + "/",
+                },
             })
         except Exception as exc:
             status_code, message = _safe_auth_error(exc, "signup")

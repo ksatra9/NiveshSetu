@@ -124,3 +124,38 @@ def test_resend_confirmation_accepts_only_the_canonical_deployment_when_env_is_m
 
     assert response.status_code == 200
     assert sent[0]["options"]["email_redirect_to"] == "https://niveshsetu-ai.vercel.app/"
+
+
+def test_signup_explains_supabase_default_smtp_restriction_without_leaking_provider_error(client, monkeypatch):
+    class FakeAuth:
+        def sign_up(self, _payload):
+            raise RuntimeError("Email address not authorized by provider internals")
+
+    monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
+    monkeypatch.setattr(auth_routes, "auth_client", lambda: FakeAuth())
+
+    response = client.post(
+        "/api/auth/signup",
+        json={"email": "learner@example.com", "password": "safe-password-123", "full_name": "Learner"},
+    )
+
+    assert response.status_code == 503
+    assert "custom SMTP" in response.json()["detail"]
+    assert "provider internals" not in response.json()["detail"]
+
+
+def test_login_points_unverified_users_to_email_verification(client, monkeypatch):
+    class FakeAuth:
+        def sign_in_with_password(self, _payload):
+            raise RuntimeError("Email not confirmed")
+
+    monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
+    monkeypatch.setattr(auth_routes, "auth_client", lambda: FakeAuth())
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": "learner@example.com", "password": "safe-password-123"},
+    )
+
+    assert response.status_code == 403
+    assert "Email verification is required" in response.json()["detail"]

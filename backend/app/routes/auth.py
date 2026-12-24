@@ -47,6 +47,20 @@ def _auth_redirect_origin(request: Request) -> str:
     return ""
 
 
+def _safe_auth_error(exc: Exception, flow: str) -> tuple[int, str]:
+    """Translate known Supabase Auth failures without returning provider details."""
+    message = str(exc).lower()
+    if "email address not authorized" in message or "email_address_not_authorized" in message:
+        return 503, "Supabase email delivery is restricted for this address. Configure a custom SMTP provider in Supabase Auth, then retry."
+    if "over_email_send_rate_limit" in message or "email rate limit exceeded" in message:
+        return 429, "Too many verification emails were requested. Wait before retrying or configure a custom SMTP provider."
+    if flow == "login" and "email not confirmed" in message:
+        return 403, "Email verification is required. Check your inbox or request a new verification link."
+    if flow == "login":
+        return 401, "Sign-in failed. Check your email and password, or create an account if you have not registered yet."
+    return 400, "Account request failed. Check your details and try again."
+
+
 @router.post("/api/auth/demo")
 def demo_session():
     settings = get_settings()
@@ -65,8 +79,9 @@ def signup_endpoint(payload: SignupRequest) -> dict:
                 "password": payload.password,
                 "options": {"data": {"full_name": payload.full_name, "preferred_language": payload.preferred_language}},
             })
-        except Exception:
-            raise HTTPException(400, "Account creation failed. Check the email or try signing in.") from None
+        except Exception as exc:
+            status_code, message = _safe_auth_error(exc, "signup")
+            raise HTTPException(status_code, message) from None
         return {
             "user_id": str(res.user.id) if res.user else None,
             "email": res.user.email if res.user else payload.email,
@@ -84,7 +99,6 @@ def signup_endpoint(payload: SignupRequest) -> dict:
 
     email = payload.email.strip().lower()
     if email in gw.memory_store.auth_users:
-        from fastapi import HTTPException
         raise HTTPException(409, "An account with this email already exists.")
     uid = str(uuid.uuid4())
     salt = secrets.token_bytes(16)
@@ -115,8 +129,9 @@ def resend_confirmation_endpoint(payload: ResendConfirmationRequest, request: Re
             "email": payload.email,
             "options": {"email_redirect_to": redirect_origin + "/"},
         })
-    except Exception:
-        raise HTTPException(400, "Verification email could not be sent. Try again later or sign in.") from None
+    except Exception as exc:
+        status_code, message = _safe_auth_error(exc, "resend")
+        raise HTTPException(status_code, message) from None
     return {"status": "verification_email_requested", "mode": "live"}
 
 
@@ -127,8 +142,9 @@ def login_endpoint(payload: LoginRequest) -> dict:
         from fastapi import HTTPException
         try:
             res = auth_client().sign_in_with_password({"email": payload.email, "password": payload.password})
-        except Exception:
-            raise HTTPException(401, "Sign-in failed.") from None
+        except Exception as exc:
+            status_code, message = _safe_auth_error(exc, "login")
+            raise HTTPException(status_code, message) from None
         return {
             "user_id": str(res.user.id),
             "email": res.user.email,
@@ -147,7 +163,6 @@ def login_endpoint(payload: LoginRequest) -> dict:
         digest = hashlib.scrypt(payload.password.encode(), salt=bytes.fromhex(user["password_salt"]), n=2**14, r=8, p=1)
         valid = hmac.compare_digest(digest.hex(), user["password_hash"])
     if not valid:
-        from fastapi import HTTPException
         raise HTTPException(401, "Email or password is incorrect.")
     uid = user["id"]
     return {

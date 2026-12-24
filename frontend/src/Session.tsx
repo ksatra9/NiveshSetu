@@ -2,6 +2,7 @@ import { Localized } from "./locale";
 import { useState, useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, clearSession, saveSession, sessionKey, sessionKindKey } from "./api";
+import { parseAuthCallback } from "./auth-callback";
 
 export default function Session({
   children,
@@ -34,12 +35,8 @@ export default function Session({
   }, [dark]);
 
   useEffect(() => {
-    const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const { accessToken, refreshToken, type: authType, error: authError } = parseAuthCallback(window.location);
     const query = new URLSearchParams(window.location.search);
-    const accessToken = fragment.get("access_token");
-    const refreshToken = fragment.get("refresh_token");
-    const authType = fragment.get("type") || query.get("type");
-    const authError = fragment.get("error_code") || query.get("error_code") || fragment.get("error") || query.get("error");
     if (authError) {
       clearSession();
       setActive(false);
@@ -63,7 +60,7 @@ export default function Session({
         setActive(true);
         navigate("/financial-readiness", { replace: true });
       }
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      window.history.replaceState(null, "", window.location.pathname);
     }
     api("health/ready")
       .then(async (d) => {
@@ -145,8 +142,8 @@ export default function Session({
               e.preventDefault(); wait(true); fail(""); setNotice("");
               const values: Record<string, FormDataEntryValue> = Object.fromEntries(new FormData(e.currentTarget));
               try {
-                if (signup && values.password !== values.confirm_password) {
-                  fail("Passwords do not match.");
+                if ((signup || recoveryLink) && values.password !== values.confirm_password) {
+                  fail(recoveryLink ? "New passwords do not match." : "Passwords do not match.");
                   return;
                 }
                 delete values.confirm_password;
@@ -184,7 +181,10 @@ export default function Session({
               {!recoveryLink && <label><Localized>{"Email "}</Localized><input required type="email" name="email" autoComplete="email" /></label>}
               {!resetting && <label><Localized>{"Password "}</Localized><input required type="password" name="password" minLength={signup ? 8 : 1} maxLength={128} autoComplete={signup ? "new-password" : "current-password"} /></label>}
               {signup && <label><Localized>{"Confirm password "}</Localized><input required type="password" name="confirm_password" minLength={8} maxLength={128} autoComplete="new-password" /></label>}
-              {recoveryLink && <label><Localized>{"New password "}</Localized><input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" /></label>}
+              {recoveryLink && <>
+                <label><Localized>{"New password "}</Localized><input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" /></label>
+                <label><Localized>{"Confirm new password "}</Localized><input required type="password" name="confirm_password" minLength={8} maxLength={128} autoComplete="new-password" /></label>
+              </>}
               {demo && !resetting && <p><Localized>{"Demo accounts use temporary shared storage. Do not enter a real password."}</Localized></p>}
               <button className="primary" disabled={busy}>
                 <Localized>{recoveryLink ? "Update password" : resetting ? "Send password reset email" : signup ? "Create account" : "Sign in"}</Localized>

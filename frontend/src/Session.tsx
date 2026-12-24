@@ -20,6 +20,8 @@ export default function Session({
     [accountLogin, setAccountLogin] = useState(false),
     [resetting, setResetting] = useState(false);
   const [recoveryLink, setRecoveryLink] = useState(false);
+  const [verificationPending, setVerificationPending] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState("");
   const [sessionChecking, setSessionChecking] = useState(
     () => !!localStorage.getItem(sessionKey) && localStorage.getItem(sessionKindKey) === "account",
   );
@@ -32,10 +34,23 @@ export default function Session({
 
   useEffect(() => {
     const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const query = new URLSearchParams(window.location.search);
     const accessToken = fragment.get("access_token");
     const refreshToken = fragment.get("refresh_token");
-    const authType = fragment.get("type");
-    if (accessToken && (authType === "recovery" || authType === "signup")) {
+    const authType = fragment.get("type") || query.get("type");
+    const authError = fragment.get("error_code") || query.get("error_code") || fragment.get("error") || query.get("error");
+    if (authError) {
+      clearSession();
+      setActive(false);
+      setNotice("That email link has expired or is invalid. Request a new link and try again.");
+      setVerificationEmail(query.get("email") || "");
+      if (authType === "recovery") {
+        setResetting(true);
+      } else {
+        setVerificationPending(true);
+      }
+      window.history.replaceState(null, "", window.location.pathname);
+    } else if (accessToken && (authType === "recovery" || authType === "signup")) {
       saveSession({ access_token: accessToken, refresh_token: refreshToken });
       localStorage.setItem(sessionKindKey, "account");
       if (authType === "recovery") {
@@ -43,6 +58,7 @@ export default function Session({
         setResetting(true);
         setActive(false);
       } else {
+        setVerificationPending(false);
         setActive(true);
         navigate("/financial-readiness", { replace: true });
       }
@@ -82,7 +98,7 @@ export default function Session({
   }
 
   const chooseAccount = (create: boolean) => {
-    setSignup(create); setAccountLogin(!create); setResetting(false); fail(""); setNotice("");
+    setSignup(create); setAccountLogin(!create); setResetting(false); setVerificationPending(false); fail(""); setNotice("");
   };
 
   return (
@@ -91,7 +107,23 @@ export default function Session({
         <button type="button" onClick={() => setDark(v => !v)}><Localized>{dark ? "Light mode" : "Dark mode"}</Localized></button>
       </div>
       <h2><Localized>{"NiveshSetu AI"}</Localized></h2>
-      {!(signup || accountLogin || resetting) ? (
+      {verificationPending ? (
+        <div className="stack" aria-live="polite">
+          <p><Localized>{"Check your email for a verification link before signing in. If it expired, request another link."}</Localized></p>
+          <label><Localized>{"Email "}</Localized><input type="email" required autoComplete="email" value={verificationEmail} onChange={event => setVerificationEmail(event.target.value)} /></label>
+          <button className="primary" type="button" disabled={busy || !verificationEmail.trim()} onClick={async () => {
+            wait(true); fail(""); setNotice("");
+            try {
+              await api("auth/resend-confirmation", { email: verificationEmail.trim() });
+              setNotice("If the account still needs verification, a new email has been requested.");
+            } catch (e) {
+              fail((e as Error).message || "Verification email could not be sent.");
+            } finally { wait(false); }
+          }}><Localized>{"Resend verification email"}</Localized></button>
+          <button type="button" onClick={() => { setVerificationPending(false); setResetting(true); setAccountLogin(false); fail(""); }}><Localized>{"I need a password reset link"}</Localized></button>
+          <button type="button" onClick={() => { setVerificationPending(false); setAccountLogin(true); setSignup(false); fail(""); }}><Localized>{"Back to sign in"}</Localized></button>
+        </div>
+      ) : !(signup || accountLogin || resetting) ? (
         <>
           <p><Localized>{"Explore a sample financial profile with fictional data. The demo stays on this device and does not need an account."}</Localized></p>
           <button className="primary" type="button" disabled={busy} onClick={() => void enterGuest()}>
@@ -111,6 +143,11 @@ export default function Session({
               e.preventDefault(); wait(true); fail(""); setNotice("");
               const values: Record<string, FormDataEntryValue> = Object.fromEntries(new FormData(e.currentTarget));
               try {
+                if (signup && values.password !== values.confirm_password) {
+                  fail("Passwords do not match.");
+                  return;
+                }
+                delete values.confirm_password;
                 if (recoveryLink) {
                   await api("auth/update-password", { password: values.password });
                   clearSession();
@@ -132,8 +169,10 @@ export default function Session({
                   setGuest(false); setActive(true);
                   navigate("/financial-readiness", { replace: true });
                 } else {
-                  setSignup(false); setAccountLogin(true);
-                  setNotice("Check your email to confirm registration, then sign in.");
+                  setSignup(false); setAccountLogin(false); setResetting(false);
+                  setVerificationEmail(String(values.email || ""));
+                  setVerificationPending(true);
+                  setNotice("Check your email to verify the new account.");
                 }
               } catch (e) {
                 fail((e as Error).message || "Authentication failed. Please retry.");
@@ -142,6 +181,7 @@ export default function Session({
               {signup && <label><Localized>{"Full name "}</Localized><input required type="text" name="full_name" minLength={2} maxLength={120} autoComplete="name" /></label>}
               {!recoveryLink && <label><Localized>{"Email "}</Localized><input required type="email" name="email" autoComplete="email" /></label>}
               {!resetting && <label><Localized>{"Password "}</Localized><input required type="password" name="password" minLength={signup ? 8 : 1} maxLength={128} autoComplete={signup ? "new-password" : "current-password"} /></label>}
+              {signup && <label><Localized>{"Confirm password "}</Localized><input required type="password" name="confirm_password" minLength={8} maxLength={128} autoComplete="new-password" /></label>}
               {recoveryLink && <label><Localized>{"New password "}</Localized><input required type="password" name="password" minLength={8} maxLength={128} autoComplete="new-password" /></label>}
               {demo && !resetting && <p><Localized>{"Demo accounts use temporary shared storage. Do not enter a real password."}</Localized></p>}
               <button className="primary" disabled={busy}>

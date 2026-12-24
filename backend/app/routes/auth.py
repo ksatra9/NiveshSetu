@@ -14,6 +14,7 @@ from app.schemas.auth import (
     FinancialProfileUpsertRequest,
     LoginRequest,
     ProfileUpdateRequest,
+    ResendConfirmationRequest,
     RefreshRequest,
     ResetPasswordRequest,
     SignupRequest,
@@ -27,6 +28,23 @@ def auth_client():
 
 
 router = APIRouter(tags=["Auth & Profiles"])
+_CANONICAL_APP_ORIGIN = "https://niveshsetu-ai.vercel.app"
+
+
+def _auth_redirect_origin(request: Request) -> str:
+    settings = get_settings()
+    request_origin = request.headers.get("origin", "").rstrip("/")
+    allowed = {origin.rstrip("/") for origin in settings.allowed_origins_list}
+    if request_origin and request_origin in allowed:
+        return request_origin
+    if request_origin == _CANONICAL_APP_ORIGIN:
+        return request_origin
+    configured_origin = settings.PUBLIC_APP_URL.rstrip("/")
+    if configured_origin:
+        return configured_origin
+    if settings.APP_ENV != "production":
+        return "http://127.0.0.1:5173"
+    return ""
 
 
 @router.post("/api/auth/demo")
@@ -41,11 +59,14 @@ def demo_session():
 def signup_endpoint(payload: SignupRequest) -> dict:
     gw = get_supabase_gateway()
     if gw.is_live:
-        res = auth_client().sign_up({
-            "email": payload.email,
-            "password": payload.password,
-            "options": {"data": {"full_name": payload.full_name, "preferred_language": payload.preferred_language}},
-        })
+        try:
+            res = auth_client().sign_up({
+                "email": payload.email,
+                "password": payload.password,
+                "options": {"data": {"full_name": payload.full_name, "preferred_language": payload.preferred_language}},
+            })
+        except Exception:
+            raise HTTPException(400, "Account creation failed. Check the email or try signing in.") from None
         return {
             "user_id": str(res.user.id) if res.user else None,
             "email": res.user.email if res.user else payload.email,
@@ -78,6 +99,25 @@ def signup_endpoint(payload: SignupRequest) -> dict:
         "token_type": "bearer",
         "mode": "demo_offline",
     }
+
+
+@router.post("/api/auth/resend-confirmation", summary="Resend a Supabase signup verification email")
+def resend_confirmation_endpoint(payload: ResendConfirmationRequest, request: Request) -> dict:
+    gateway = get_supabase_gateway()
+    if not gateway.is_live:
+        raise InvalidInputError("Email verification requires live Supabase Auth.")
+    redirect_origin = _auth_redirect_origin(request)
+    if not redirect_origin:
+        raise InvalidInputError("Configure PUBLIC_APP_URL for verification redirects.")
+    try:
+        auth_client().resend({
+            "type": "signup",
+            "email": payload.email,
+            "options": {"email_redirect_to": redirect_origin + "/"},
+        })
+    except Exception:
+        raise HTTPException(400, "Verification email could not be sent. Try again later or sign in.") from None
+    return {"status": "verification_email_requested", "mode": "live"}
 
 
 @router.post("/api/auth/login", summary="Log in via Supabase Auth")
@@ -156,19 +196,16 @@ def logout_endpoint(user: AuthenticatedUser = Depends(get_current_user)) -> dict
 def reset_password_endpoint(payload: ResetPasswordRequest, request: Request) -> dict:
     gw = get_supabase_gateway()
     if gw.is_live:
-        settings = get_settings()
-        allowed = set(settings.allowed_origins_list)
-        request_origin = request.headers.get("origin", "").rstrip("/")
-        app_origin = settings.PUBLIC_APP_URL.rstrip("/")
-        redirect_origin = request_origin if request_origin in allowed else app_origin
-        if not redirect_origin and settings.APP_ENV != "production":
-            redirect_origin = "http://127.0.0.1:5173"
+        redirect_origin = _auth_redirect_origin(request)
         if not redirect_origin:
             raise InvalidInputError("Configure PUBLIC_APP_URL for password reset redirects.")
-        auth_client().reset_password_email(
-            payload.email,
-            {"redirect_to": redirect_origin + "/"},
-        )
+        try:
+            auth_client().reset_password_email(
+                payload.email,
+                {"redirect_to": redirect_origin + "/"},
+            )
+        except Exception:
+            raise HTTPException(400, "Password reset email could not be requested. Try again later.") from None
         return {"status": "reset_email_requested", "mode": "live"}
     return {"status": "reset_email_requested", "mode": "demo_offline"}
 

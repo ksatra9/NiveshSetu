@@ -1,5 +1,10 @@
 """Account settings and onboarding contracts exercised against isolated storage."""
 
+from types import SimpleNamespace
+
+from app.config import get_settings
+from app.routes import auth as auth_routes
+
 
 def test_account_profile_settings_accept_supported_languages_and_theme(client):
     headers = {"Authorization": "Bearer demo_token:settings-user"}
@@ -48,3 +53,74 @@ def test_saving_first_financial_profile_completes_onboarding(client):
     profile = client.get("/api/profile", headers=headers)
     assert profile.status_code == 200
     assert profile.json()["profile"]["onboarding_completed"] is True
+
+
+def test_resend_confirmation_uses_the_allowed_public_origin(client, monkeypatch):
+    sent = []
+
+    class FakeAuth:
+        def resend(self, payload):
+            sent.append(payload)
+
+    monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
+    monkeypatch.setattr(auth_routes, "auth_client", lambda: FakeAuth())
+    settings = get_settings()
+    monkeypatch.setattr(settings, "ALLOWED_ORIGINS", "https://niveshsetu-ai.vercel.app")
+    monkeypatch.setattr(settings, "PUBLIC_APP_URL", "")
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+
+    response = client.post(
+        "/api/auth/resend-confirmation",
+        headers={"Origin": "https://niveshsetu-ai.vercel.app"},
+        json={"email": "learner@example.com"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "verification_email_requested", "mode": "live"}
+    assert sent == [{
+        "type": "signup",
+        "email": "learner@example.com",
+        "options": {"email_redirect_to": "https://niveshsetu-ai.vercel.app/"},
+    }]
+
+
+def test_resend_confirmation_rejects_unconfigured_production_redirect(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
+    monkeypatch.setattr(auth_routes, "auth_client", lambda: SimpleNamespace(resend=lambda _: None))
+    settings = get_settings()
+    monkeypatch.setattr(settings, "ALLOWED_ORIGINS", "http://localhost:3000")
+    monkeypatch.setattr(settings, "PUBLIC_APP_URL", "")
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+
+    response = client.post(
+        "/api/auth/resend-confirmation",
+        headers={"Origin": "https://untrusted.example"},
+        json={"email": "learner@example.com"},
+    )
+
+    assert response.status_code == 400
+    assert "PUBLIC_APP_URL" in response.json()["message"]
+
+
+def test_resend_confirmation_accepts_only_the_canonical_deployment_when_env_is_missing(client, monkeypatch):
+    sent = []
+
+    class FakeAuth:
+        def resend(self, payload):
+            sent.append(payload)
+
+    monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
+    monkeypatch.setattr(auth_routes, "auth_client", lambda: FakeAuth())
+    settings = get_settings()
+    monkeypatch.setattr(settings, "ALLOWED_ORIGINS", "http://localhost:3000")
+    monkeypatch.setattr(settings, "PUBLIC_APP_URL", "")
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+
+    response = client.post(
+        "/api/auth/resend-confirmation",
+        headers={"Origin": "https://niveshsetu-ai.vercel.app"},
+        json={"email": "learner@example.com"},
+    )
+
+    assert response.status_code == 200
+    assert sent[0]["options"]["email_redirect_to"] == "https://niveshsetu-ai.vercel.app/"

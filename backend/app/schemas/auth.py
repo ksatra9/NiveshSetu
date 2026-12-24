@@ -30,6 +30,10 @@ class ResetPasswordRequest(BaseModel):
     email: EmailStr
 
 
+class ResendConfirmationRequest(BaseModel):
+    email: EmailStr
+
+
 class UpdatePasswordRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
 

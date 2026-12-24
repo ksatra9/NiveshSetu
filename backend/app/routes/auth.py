@@ -1,6 +1,6 @@
 """API routes for Supabase Auth, User Profile, Consent, and Financial Profile."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request
 import hashlib
 import hmac
 import secrets
@@ -17,6 +17,7 @@ from app.schemas.auth import (
     RefreshRequest,
     ResetPasswordRequest,
     SignupRequest,
+    UpdatePasswordRequest,
 )
 
 def auth_client():
@@ -152,12 +153,42 @@ def logout_endpoint(user: AuthenticatedUser = Depends(get_current_user)) -> dict
 
 
 @router.post("/api/auth/reset-password", summary="Trigger Supabase Auth password reset email")
-def reset_password_endpoint(payload: ResetPasswordRequest) -> dict:
+def reset_password_endpoint(payload: ResetPasswordRequest, request: Request) -> dict:
     gw = get_supabase_gateway()
     if gw.is_live:
-        auth_client().reset_password_email(payload.email)
+        settings = get_settings()
+        allowed = set(settings.allowed_origins_list)
+        request_origin = request.headers.get("origin", "").rstrip("/")
+        app_origin = settings.PUBLIC_APP_URL.rstrip("/")
+        redirect_origin = request_origin if request_origin in allowed else app_origin
+        if not redirect_origin and settings.APP_ENV != "production":
+            redirect_origin = "http://127.0.0.1:5173"
+        if not redirect_origin:
+            raise InvalidInputError("Configure PUBLIC_APP_URL for password reset redirects.")
+        auth_client().reset_password_email(
+            payload.email,
+            {"redirect_to": redirect_origin + "/"},
+        )
         return {"status": "reset_email_requested", "mode": "live"}
     return {"status": "reset_email_requested", "mode": "demo_offline"}
+
+
+@router.post("/api/auth/update-password", summary="Set a new password from a verified recovery session")
+def update_password_endpoint(
+    payload: UpdatePasswordRequest,
+    user: AuthenticatedUser = Depends(get_current_user),
+) -> dict:
+    gateway = get_supabase_gateway()
+    if not gateway.is_live:
+        raise InvalidInputError("Password updates require live Supabase Auth.")
+    try:
+        gateway.raw_client.auth.admin.update_user_by_id(
+            user.user_id,
+            {"password": payload.password},
+        )
+    except Exception:
+        raise HTTPException(400, "Password could not be updated. Request a new reset link.") from None
+    return {"status": "password_updated"}
 
 
 @router.get("/api/auth/me", summary="Return authenticated user derived strictly from token")

@@ -148,7 +148,7 @@ type RecordTx = {
 export type Workspace = {
   reading: { current: number; done: number[] };
   financial: Record<string, any> | null;
-  profile: { full_name: string; financial_data_consent: boolean; preferred_language?: string | null } | null;
+  profile: { full_name: string; financial_data_consent: boolean; preferred_language?: string | null; theme_preference?: "light" | "dark" | null } | null;
   goals: {
     current_savings: number;
     goal_name: string;
@@ -198,6 +198,7 @@ export const WorkspaceContext = createContext<{
   busy: boolean;
   refresh: () => Promise<void>;
   run: (fn: () => Promise<unknown>, msg: string) => Promise<boolean>;
+  updateGuest: (update: (current: Workspace) => Workspace, message: string) => boolean;
 }>(null!);
 export const useWorkspace = () => useContext(WorkspaceContext);
 export function mapData(data: Workspace, rate: number): Demo {

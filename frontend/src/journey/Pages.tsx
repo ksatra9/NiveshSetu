@@ -104,7 +104,7 @@ function Quiz() {
 
 import { api, useWorkspace } from "../api";
 export function Learn() {
-  const { data, refresh } = useWorkspace();
+  const { data, refresh, demo } = useWorkspace();
   const queue = useRef(Promise.resolve());
   const [state, set] = useState(data.reading),
     [saved, store] = useState(true),
@@ -116,6 +116,10 @@ export function Learn() {
   const [title, description, example, reason, source] = lessons[current];
   function save(next: Progress) {
     set(next);
+    if (demo) {
+      store(true);
+      return;
+    }
     queue.current = queue.current
       .then(async () => {
         await api("workspace/reading", next, "PUT");

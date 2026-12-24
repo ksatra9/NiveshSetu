@@ -7,11 +7,12 @@ LanguageCode = Literal["en", "hi", "mr", "hinglish", "gu", "ta", "bn", "te", "kn
 ExperienceLevel = Literal["beginner", "intermediate", "advanced"]
 IncomeType = Literal["salaried", "irregular", "merchant", "freelancer", "other"]
 RiskTolerance = Literal["conservative", "moderate", "growth"]
+ThemePreference = Literal["light", "dark"]
 
 
 class SignupRequest(BaseModel):
     email: EmailStr
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(..., min_length=8, max_length=128)
     full_name: str = Field(default="", max_length=120)
     preferred_language: LanguageCode = "en"
 
@@ -29,11 +30,16 @@ class ResetPasswordRequest(BaseModel):
     email: EmailStr
 
 
+class UpdatePasswordRequest(BaseModel):
+    password: str = Field(..., min_length=8, max_length=128)
+
+
 class ProfileUpdateRequest(BaseModel):
     full_name: Optional[str] = Field(default=None, max_length=120)
     age: Optional[int] = Field(default=None, ge=13, le=120)
     occupation: Optional[str] = Field(default=None, max_length=120)
     preferred_language: Optional[LanguageCode] = None
+    theme_preference: Optional[ThemePreference] = None
     investment_experience: Optional[ExperienceLevel] = None
     investment_preference: Optional[list[str]] = None
     onboarding_completed: Optional[bool] = None

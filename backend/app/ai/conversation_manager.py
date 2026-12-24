@@ -110,7 +110,7 @@ class ConversationManager:
         from app.database.supabase_client import get_supabase_gateway
         self._live = get_supabase_gateway().is_live
         self._session_factory = session_factory or SessionLocal
-        if session_factory is None:
+        if session_factory is None and not self._live:
             _ensure_tables()
 
     @contextmanager

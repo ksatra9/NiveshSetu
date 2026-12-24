@@ -151,7 +151,7 @@ export default function Chat() {
     if (follow.current && list.current)
       list.current.scrollTop = list.current.scrollHeight;
   }, [messages, busy]);
-  const { refresh, run } = useWorkspace();
+  const { refresh, run, demo: guest } = useWorkspace();
   const [thread, choose] = useState(""),
     [query, search] = useState(""),
     [cursor, page] = useState<number>(),
@@ -190,6 +190,11 @@ export default function Chat() {
     }
   }
   useEffect(() => {
+    if (guest) {
+      describe("Sample preview · sign in to chat");
+      wait(false);
+      return;
+    }
     wait(true);
     void (async () => {
       const h = await api("health");
@@ -206,7 +211,7 @@ export default function Chat() {
       .catch((e) => fail(e.message))
       .finally(() => wait(false));
     return () => controller.current?.abort();
-  }, []);
+  }, [guest]);
   async function ask(
     question: string,
     action_type?: string,
@@ -311,6 +316,17 @@ export default function Chat() {
       fail((e as Error).message);
     }
   }
+  if (guest) return (
+    <section className="card stack" aria-label={translate("Companion chat")}>
+      <h2><Localized>{"Ask NiveshSetu"}</Localized></h2>
+      <p><Localized>{"Chat and voice need an account. You can explore the sample dashboard and lessons without signing in."}</Localized></p>
+      <div className="actions">
+        <Link className="primary" to="/learn-investing"><Localized>{"Explore sample lessons"}</Localized></Link>
+        <Link to="/financial-readiness"><Localized>{"View sample overview"}</Localized></Link>
+      </div>
+      <p className="text-sm"><Localized>{"This preview uses fictional data and does not save personal information."}</Localized></p>
+    </section>
+  );
   return (
     <>
       <details className="card">

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "NiveshSetu AI"
     APP_VERSION: str = "2.0.0"
     APP_ENV: str = "development"
+    PUBLIC_APP_URL: str = ""
     APP_THEME: str = "Money that grows, for people who have never invested."
     APP_TAGLINE: str = "Experience investing before risking a single rupee."
 

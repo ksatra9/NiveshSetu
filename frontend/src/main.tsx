@@ -32,6 +32,7 @@ import {
   clearSession,
   mapData,
   saveProfile,
+  useWorkspace,
   WorkspaceContext,
   type Workspace,
 } from "./api";
@@ -120,19 +121,86 @@ const pages = [
   ],
 ] as const;
 function ThemeToggle() {
+  const { data, demo } = useWorkspace();
   const [dark, setDark] = useState(() => localStorage.getItem("niveshsetu-theme") === "dark");
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     localStorage.setItem("niveshsetu-theme", dark ? "dark" : "light");
   }, [dark]);
+  useEffect(() => {
+    if (!demo && data.profile?.theme_preference) {
+      setDark(data.profile.theme_preference === "dark");
+    }
+  }, [data.profile?.theme_preference, demo]);
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    if (!demo) {
+      void api("profile", { theme_preference: next ? "dark" : "light" }, "PATCH").catch(() => {});
+    }
+  }
   return <button aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-    title={dark ? "Light mode" : "Dark mode"} onClick={() => setDark(v => !v)}>
+    title={dark ? "Light mode" : "Dark mode"} onClick={toggleTheme}>
     {dark ? <Sun size={17} /> : <Moon size={17} />}
   </button>;
 }
+function guestWorkspace(): Workspace {
+  const now = new Date();
+  const transactions: Workspace["transactions"] = initial.tx.map((t, i) => {
+    const at = new Date(now.getFullYear(), now.getMonth() - (i % 3), 2 + (i % 24));
+    const amount = t.paise / 100;
+    return {
+      amount,
+      category: t.category,
+      merchant_name: t.merchant,
+      transaction_at: at.toISOString(),
+      transaction_type: "debit",
+      virtual_roundup_amount: Math.ceil(amount / 50) * 50 - amount,
+      source: "synthetic",
+    };
+  });
+  const targetDate = new Date(now.getFullYear(), now.getMonth() + 36, 1);
+  return {
+    reading: { current: 0, done: [] },
+    financial: {
+      monthly_income: initial.p.income,
+      monthly_essential_expenses: initial.p.essential,
+      monthly_discretionary_expenses: initial.p.extra,
+      monthly_emi: initial.p.debt,
+      emergency_fund: initial.p.savings,
+      cash_savings: 12000,
+      income_type: "salaried",
+      risk_tolerance: "conservative",
+    },
+    profile: { full_name: "Guest Learner", financial_data_consent: false, preferred_language: null },
+    goals: [{
+      current_savings: 60000,
+      goal_name: "Education fund",
+      target_amount: initial.p.target,
+      target_date: targetDate.toISOString().slice(0, 10),
+    }],
+    transactions,
+    anomalies: [],
+    readiness: {
+      latest: { readiness_score: 64, emergency_coverage_months: 1.25, savings_ratio: 0.2, income_stability_score: 80 },
+      history: [0, 1, 2].map((m) => {
+        const d = new Date(now.getFullYear(), now.getMonth() - (2 - m), 1);
+        return { created_at: d.toISOString(), readiness_score: 58 + m * 3 };
+      }),
+    },
+    wallet: {
+      wallet: { virtual_cash_balance: 470.3 },
+      portfolio_total_value: 2502.57,
+      ledger: [],
+      holdings: [{ asset_type: "index_basket", asset_name: "Sample diversified basket", invested_amount: 2470.3, current_value: 2502.57 }],
+    },
+    sip: { plan: { target_monthly_amount: 2000 }, history: [] },
+    simulations: [],
+  };
+}
 function App({ guest }: { guest: boolean }) {
   const { language, setLanguage } = useLocale();
-  const [data, assign] = useState<Workspace>(),
+  const [data, assign] = useState<Workspace | undefined>(() => guest ? guestWorkspace() : undefined),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [rate, setRate] = useState(5);
@@ -161,15 +229,16 @@ function App({ guest }: { guest: boolean }) {
     }
   }, [toast]);
   async function refresh() {
+    if (guest) return;
     const fresh = await api<Workspace>("workspace");
     assign(fresh);
   }
   useEffect(() => {
-    refresh().catch((e) => fail(e.message));
-  }, []);
+    if (!guest) refresh().catch((e) => fail(e.message));
+  }, [guest]);
   useEffect(() => {
     const preferred = data?.profile?.preferred_language;
-    if (!guest && !localStorage.getItem("niveshsetu-language") && languages.some(([code]) => code === preferred)) {
+    if (!guest && languages.some(([code]) => code === preferred)) {
       setLanguage(preferred as Locale);
     }
   }, [data?.profile?.preferred_language, guest, setLanguage]);
@@ -178,6 +247,10 @@ function App({ guest }: { guest: boolean }) {
   }, [data, guest]);
   async function run(fn: () => Promise<unknown>, msg: string) {
     if (busy) return false;
+    if (guest) {
+      tell("Guest preview only. Create an account to save personal changes.");
+      return false;
+    }
     wait(true);
     fail("");
     try {
@@ -192,6 +265,12 @@ function App({ guest }: { guest: boolean }) {
       wait(false);
     }
   }
+  function updateGuest(update: (current: Workspace) => Workspace, message: string) {
+    if (!guest) return false;
+    assign((current) => update(current!));
+    tell(message);
+    return true;
+  }
   if (!data)
     return (
       <div className="card" role="status">
@@ -203,6 +282,49 @@ function App({ guest }: { guest: boolean }) {
   async function update(d: Partial<Demo>, msg = "") {
     if (d.rate !== undefined) setRate(d.rate);
     if (!d.p && !d.tx) return true;
+    if (guest) {
+      assign((current) => {
+        if (!current) return current;
+        let next = current;
+        if (d.p) next = {
+          ...next,
+          profile: { ...next.profile, full_name: d.p.name, financial_data_consent: next.profile?.financial_data_consent ?? false },
+          financial: {
+            ...next.financial,
+            monthly_income: d.p.income,
+            monthly_essential_expenses: d.p.essential,
+            monthly_discretionary_expenses: d.p.extra,
+            monthly_emi: d.p.debt,
+            emergency_fund: d.p.savings,
+          },
+          goals: [{ current_savings: d.p.savings, goal_name: d.p.goal, target_amount: d.p.target, target_date: new Date(Date.now() + d.p.months * 30 * 86400000).toISOString().slice(0, 10) }],
+        };
+        if (d.tx) {
+          const added = d.tx.slice(demo.tx.length).map((t) => ({
+            amount: t.paise / 100,
+            category: t.category,
+            merchant_name: t.merchant,
+            transaction_at: t.date + "T12:00:00Z",
+            transaction_type: "debit",
+            virtual_roundup_amount: (t.roundup ?? 0) / 100,
+            source: "synthetic",
+          }));
+          const bonus = added.reduce((sum, t) => sum + t.virtual_roundup_amount, 0);
+          next = {
+            ...next,
+            transactions: [...next.transactions, ...added],
+            wallet: {
+              ...next.wallet,
+              wallet: { virtual_cash_balance: next.wallet.wallet.virtual_cash_balance + bonus },
+              ledger: bonus ? [{ entry_type: "virtual_roundup", amount: bonus, balance_after: next.wallet.wallet.virtual_cash_balance + bonus }, ...next.wallet.ledger] : next.wallet.ledger,
+            },
+          };
+        }
+        return next;
+      });
+      tell(msg || "Synthetic profile updated");
+      return true;
+    }
     return run(async () => {
       if (d.p) await saveProfile(d.p, current);
       if (d.tx) {
@@ -256,12 +378,16 @@ function App({ guest }: { guest: boolean }) {
       });
   }
   function logout() {
-    void api("auth/logout", {}).catch(() => {});
+    if (!guest) void api("auth/logout", {}).catch(() => {});
     clearSession();
     location.assign("/");
   }
   function editor() {
     open(false);
+    if (guest) {
+      tell("Guest preview only. Create an account to save personal changes.");
+      return;
+    }
     edit(true);
   }
   const sidebar = (
@@ -286,7 +412,7 @@ function App({ guest }: { guest: boolean }) {
             <Localized>{name}</Localized>
           </NavLink>
         ))}
-        <button onClick={logout}><Localized>{"Sign out"}</Localized></button>
+        <button onClick={logout}><Localized>{guest ? "Exit demo" : "Sign out"}</Localized></button>
       </nav>
       <div className="mt-auto">
         <button
@@ -326,7 +452,7 @@ function App({ guest }: { guest: boolean }) {
   );
   return (
     <WorkspaceContext.Provider
-      value={{ data, demo: guest, run, refresh, busy }}
+      value={{ data, demo: guest, run, refresh, busy, updateGuest }}
     >
       <Context.Provider value={{ ...demo, update, edit: editor }}>
         <aside><Localized>{sidebar}</Localized></aside>

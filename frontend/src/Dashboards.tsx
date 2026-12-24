@@ -250,7 +250,7 @@ export function Twin() {
   );
 }
 export function Shadow() {
-  const { data, demo, run, busy } = useWorkspace();
+  const { data, demo, run, busy, updateGuest } = useWorkspace();
   const wallet = data.wallet;
   const { tx, rate, update } = useDemo(),
     [amount, set] = useState(NaN);
@@ -364,6 +364,30 @@ export function Shadow() {
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy || walletBlocked || !(walletAmtPaise > 0)) return;
+            if (demo) {
+              const value = walletAmtPaise / 100;
+              const deposit = walletOp === "deposit";
+              const invest = walletOp === "invest";
+              const cash = wallet.wallet.virtual_cash_balance + (deposit ? value : invest ? -value : value);
+              const total = wallet.portfolio_total_value + (invest ? value : walletOp === "redeem" ? -value : 0);
+              const holdings = wallet.holdings.map((holding) => {
+                if (holding.asset_type !== walletAsset || deposit) return holding;
+                const sign = invest ? 1 : -1;
+                return { ...holding, invested_amount: Math.max(0, holding.invested_amount + sign * value), current_value: Math.max(0, holding.current_value + sign * value) };
+              });
+              if (invest && !holdings.some((holding) => holding.asset_type === walletAsset)) {
+                holdings.push({ asset_type: walletAsset, asset_name: walletAsset.replaceAll("_", " "), invested_amount: value, current_value: value });
+              }
+              updateGuest((current) => ({ ...current, wallet: {
+                ...current.wallet,
+                wallet: { virtual_cash_balance: cash },
+                portfolio_total_value: total,
+                holdings,
+                ledger: [{ entry_type: deposit ? "virtual_adjustment" : invest ? "virtual_purchase" : "virtual_redemption", amount: deposit ? value : invest ? -value : value, balance_after: cash }, ...current.wallet.ledger],
+              } }), deposit ? "Virtual funds added" : invest ? "Virtual investment increased" : "Virtual investment reduced");
+              setWalletAmount(NaN);
+              return;
+            }
             const saved = await run(
               () =>
                 api("dashboards/shadow-wallet/" + walletOp, {
@@ -500,8 +524,8 @@ export function Shadow() {
               const fields = new FormData(form);
               const entry = {
                 merchant_name: String(fields.get("merchant")).trim(),
-                category: fields.get("category"),
-                transaction_at: fields.get("date") + "T12:00:00Z",
+                category: String(fields.get("category") ?? "Other"),
+                transaction_at: String(fields.get("date") ?? new Date().toISOString().slice(0, 10)) + "T12:00:00Z",
                 amount: cost / 100,
                 transaction_type: "debit",
                 source: demo ? "synthetic" : "manual_entry",
@@ -510,6 +534,28 @@ export function Shadow() {
               const signature = JSON.stringify(entry);
               if (pending.current?.signature !== signature)
                 pending.current = { signature, id: crypto.randomUUID() };
+              if (demo) {
+                const roundup = Math.ceil(entry.amount / 50) * 50 - entry.amount;
+                const eventId = pending.current.id;
+                updateGuest((current) => {
+                  const cash = Math.max(0, current.wallet.wallet.virtual_cash_balance - (payFromWallet ? entry.amount : 0) + roundup);
+                  return {
+                    ...current,
+                    transactions: [...current.transactions, { ...entry, virtual_roundup_amount: roundup, external_event_id: eventId }],
+                    wallet: {
+                      ...current.wallet,
+                      wallet: { virtual_cash_balance: cash },
+                      ledger: [{ entry_type: "virtual_roundup", amount: roundup, balance_after: cash }, ...current.wallet.ledger],
+                    },
+                  };
+                }, "Transaction recorded · Virtual money added");
+                setRewardNotice({ added: roundup, amount: entry.amount, merchant: entry.merchant_name, fromWallet: payFromWallet });
+                pending.current = null;
+                show("All");
+                form.reset();
+                set(NaN);
+                return;
+              }
               const external_event_id = pending.current.id;
               let added = 0;
               const saved = await run(
@@ -687,7 +733,7 @@ export function Shadow() {
 }
 export function Sip() {
   const { p } = useDemo();
-  const { data, run, busy } = useWorkspace();
+  const { data, demo, run, busy, updateGuest } = useWorkspace();
   const [fixed, change] = useState(
       data.sip.plan?.target_monthly_amount ?? data.financial?.monthly_sip ?? 0,
     ),
@@ -734,6 +780,18 @@ export function Sip() {
               e.preventDefault();
               change(f);
               length(n);
+              if (demo) {
+                if (draft !== p) updateGuest((current) => ({ ...current, financial: {
+                  ...current.financial,
+                  monthly_income: draft.income,
+                  monthly_essential_expenses: draft.essential,
+                  monthly_discretionary_expenses: draft.extra,
+                  monthly_emi: draft.debt,
+                  emergency_fund: draft.savings,
+                } }), "Synthetic budget updated");
+                else updateGuest((current) => current, "Virtual SIP comparison updated");
+                return;
+              }
               void run(async () => {
                 if (draft !== p) await saveProfile(draft, data);
                 await api("dashboards/adaptive-sip/plan", {

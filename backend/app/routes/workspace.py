@@ -57,7 +57,10 @@ def update(details: Details, user: AuthenticatedUser = User):
     year, month = divmod(today.month - 1 + details.months, 12)
     goal = dict(goal_name=details.goal, target_amount=details.target,
                 target_date=date(today.year+year, month+1, 1).isoformat())
-    ProfileRepository().upsert_profile(uid, {"full_name": details.name})
+    ProfileRepository().upsert_profile(uid, {
+        "full_name": details.name,
+        "onboarding_completed": True,
+    })
     if details.transaction_consent is not None:
         ProfileRepository().update_consent(uid, details.transaction_consent)
     FinancialProfileRepository().upsert_for_user(uid, details.financial.model_dump())

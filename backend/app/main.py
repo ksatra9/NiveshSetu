@@ -38,8 +38,11 @@ async def lifespan(app: FastAPI):
     # Initialize SQLite agent conversation tables and Supabase gateway
     if settings.APP_ENV == "production" and settings.DEMO_MODE:
         raise RuntimeError("Disable DEMO_MODE before starting production.")
-    init_db()
-    get_supabase_gateway()
+    gateway = get_supabase_gateway()
+    # Authenticated conversation state is stored in Supabase. SQLite tables are
+    # only needed for the isolated local demo and legacy compatibility routes.
+    if not gateway.is_live:
+        init_db()
     yield
 
 

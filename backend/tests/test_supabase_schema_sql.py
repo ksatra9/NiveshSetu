@@ -1,4 +1,4 @@
-"""Structural validation tests for Supabase migrations (001–020), schema.sql, and seed.sql."""
+"""Structural checks for the consolidated schema and additive user preference migration."""
 
 import re
 from pathlib import Path
@@ -53,9 +53,9 @@ EXPECTED_FUNCTIONS = [
 ]
 
 
-def test_all_20_migrations_exist_in_order():
+def test_migrations_exist_in_order():
     files = sorted(p.name for p in MIGRATIONS_DIR.glob("*.sql"))
-    assert len(files) == 20
+    assert len(files) == 21
     for idx, name in enumerate(files, start=1):
         assert name.startswith(f"{idx:03d}_"), f"Out-of-order migration: {name}"
 
@@ -63,8 +63,19 @@ def test_all_20_migrations_exist_in_order():
 def test_consolidated_schema_matches_individual_migrations():
     schema_sql = (SUPABASE_DIR / "schema.sql").read_text(encoding="utf-8")
     for mf in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        if mf.name.startswith("021_"):
+            continue
         assert mf.name in schema_sql
         assert mf.read_text(encoding="utf-8").strip() in schema_sql
+
+
+def test_user_preference_migration_is_additive_and_updates_signup_locale():
+    migration = (MIGRATIONS_DIR / "021_persist_account_preferences.sql").read_text(encoding="utf-8")
+    assert "ADD COLUMN IF NOT EXISTS theme_preference" in migration
+    assert "'gu', 'ta', 'bn', 'te', 'kn', 'ml', 'pa', 'od'" in migration
+    assert "SET search_path = ''" in migration
+    assert "DROP TABLE" not in migration.upper()
+    assert "TRUNCATE" not in migration.upper()
 
 
 def test_all_27_tables_and_constraints_present():

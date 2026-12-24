@@ -44,7 +44,7 @@ def _auth_redirect_origin(request: Request) -> str:
         return configured_origin
     if settings.APP_ENV != "production":
         return "http://127.0.0.1:5173"
-    return ""
+    return _CANONICAL_APP_ORIGIN
 
 
 def _safe_auth_error(exc: Exception, flow: str) -> tuple[int, str]:

@@ -113,9 +113,15 @@ def test_signup_redirects_email_verification_back_to_the_public_app(client, monk
     assert captured[0]["options"]["email_redirect_to"] == "https://niveshsetu-ai.vercel.app/"
 
 
-def test_resend_confirmation_rejects_unconfigured_production_redirect(client, monkeypatch):
+def test_resend_confirmation_ignores_untrusted_origin_and_uses_production_domain(client, monkeypatch):
+    sent = []
+
+    class FakeAuth:
+        def resend(self, payload):
+            sent.append(payload)
+
     monkeypatch.setattr(auth_routes, "get_supabase_gateway", lambda: SimpleNamespace(is_live=True))
-    monkeypatch.setattr(auth_routes, "auth_client", lambda: SimpleNamespace(resend=lambda _: None))
+    monkeypatch.setattr(auth_routes, "auth_client", lambda: FakeAuth())
     settings = get_settings()
     monkeypatch.setattr(settings, "ALLOWED_ORIGINS", "http://localhost:3000")
     monkeypatch.setattr(settings, "PUBLIC_APP_URL", "")
@@ -127,8 +133,8 @@ def test_resend_confirmation_rejects_unconfigured_production_redirect(client, mo
         json={"email": "learner@example.com"},
     )
 
-    assert response.status_code == 400
-    assert "PUBLIC_APP_URL" in response.json()["message"]
+    assert response.status_code == 200
+    assert sent[0]["options"]["email_redirect_to"] == "https://niveshsetu-ai.vercel.app/"
 
 
 def test_resend_confirmation_accepts_only_the_canonical_deployment_when_env_is_missing(client, monkeypatch):

@@ -11,6 +11,7 @@ export default function Session({
   const navigate = useNavigate();
   const [demo, setDemo] = useState<boolean>(),
     [backendReady, setBackendReady] = useState<boolean>(),
+    [accountReady, setAccountReady] = useState<boolean>(),
     [active, setActive] = useState(() => !!localStorage.getItem(sessionKey) || localStorage.getItem(sessionKindKey) === "guest"),
     [guest, setGuest] = useState(() => localStorage.getItem(sessionKindKey) === "guest");
   const [error, fail] = useState(""),
@@ -66,7 +67,7 @@ export default function Session({
     }
     api("health/ready")
       .then(async (d) => {
-        setDemo(d.demo); setBackendReady(!!d.ready);
+        setDemo(d.demo); setBackendReady(!!d.ready); setAccountReady(!!d.demo || !!d.auth_configured);
         if (d.ready && localStorage.getItem(sessionKindKey) === "account" && localStorage.getItem(sessionKey) && authType !== "recovery") {
           try {
             await api("auth/me");
@@ -129,14 +130,15 @@ export default function Session({
           <button className="primary" type="button" disabled={busy} onClick={() => void enterGuest()}>
             <Localized>{"Enter demo"}</Localized>
           </button>
-          <button type="button" disabled={!backendReady} onClick={() => chooseAccount(false)}>
+          <button type="button" disabled={!backendReady || accountReady === false} onClick={() => chooseAccount(false)}>
             <Localized>{"Sign in"}</Localized>
           </button>
-          <button type="button" disabled={!backendReady} onClick={() => chooseAccount(true)}>
+          <button type="button" disabled={!backendReady || accountReady === false} onClick={() => chooseAccount(true)}>
             <Localized>{"Create account"}</Localized>
           </button>
           {backendReady === undefined && <p role="status"><Localized>{"Checking account services…"}</Localized></p>}
           {backendReady === false && <p role="status"><Localized>{"Account services are temporarily unavailable. You can still enter the demo."}</Localized></p>}
+          {backendReady && accountReady === false && <p role="status"><Localized>{"Secure account sign-in is not configured on this deployment. You can still enter the demo."}</Localized></p>}
         </>
       ) : (
             <form className="stack" onSubmit={async (e) => {

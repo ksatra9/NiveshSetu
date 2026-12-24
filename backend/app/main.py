@@ -117,6 +117,7 @@ def create_app() -> FastAPI:
         return JSONResponse({
             "ready": available, "demo": settings.DEMO_MODE,
             "database": "memory" if settings.DEMO_MODE else ("reachable" if available else "unavailable"),
+            "auth_configured": bool(settings.SUPABASE_URL and settings.SUPABASE_PUBLISHABLE_KEY),
             "gemini_configured": bool(settings.GEMINI_API_KEY),
             "sarvam_configured": bool(settings.SARVAM_API_KEY),
             "tools": len(AgentToolRegistry(user_id="health").allowlist),
